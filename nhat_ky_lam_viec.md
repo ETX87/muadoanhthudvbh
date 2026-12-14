@@ -1,5 +1,14 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-14 — v0.003 · Lên bản thật lần đầu
+
+**Yêu cầu nguyên văn:** "key đã thêm trong file .env" · "Đồng ý, làm hết"
+
+**Đã làm:** chặn `.env` khỏi git; thêm `muadoanhthudvbh` vào danh sách worker của công cụ `dat-khoa` (bản sao lưu cũ giữ trên máy);
+tạo D1 thật `muadoanhthudvbh-db` (APAC) + migration 0001–0002; nạp danh mục (986 KTV, 922 mã KT, 7 công ty nộp thay, 166 vùng) và số dư đầu kỳ
+202612 (345 KTV, tổng −2.608.306.744 = nợ chốt Excel T11); deploy Worker; đặt khoá GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / SESSION_SECRET /
+DVBH_MUA_LK_API_KEY qua `dat-khoa` (kho etx87-khoa trước, Cloudflare sau).
+
 ## 2026-12-14 — v0.002 · Thêm cột Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu từ DVBH
 
 **Yêu cầu nguyên văn:** "data xin từ dvbh thêm cột "mô tả lỗi" + nhóm cầu + loại yêu cầu"

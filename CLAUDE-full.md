@@ -49,6 +49,12 @@ Khi chưa có API: nút "Đồng bộ DVBH" báo `CHUA_CO_KHOA_DVBH` → dùng m
 - Tiền cắt mã = đã mua. Trừ lương do Admin import. Hoá đơn từ app Linh kiện qua DVBH.
 - Số dư đầu kỳ 202612 = Nợ chốt kỳ file `BC mua LK 1026-1125 (update 1130).xlsx` (bản chốt T11).
 
+## Bản thật
+
+- D1 `muadoanhthudvbh-db` (id trong `wrangler.jsonc`), Worker `muadoanhthudvbh`. Nạp danh mục + số dư 202612 bằng
+  `wrangler d1 execute DB --remote --file seed/nap_danh_muc.sql` (file sinh từ `scripts/tao_sql_nap.py`, không commit).
+- Khoá: `muadoanhthudvbh__GOOGLE_CLIENT_ID`, `__GOOGLE_CLIENT_SECRET`, `__SESSION_SECRET`, `__DVBH_MUA_LK_API_KEY` (dùng chung với `dvbh__MUA_LK_API_KEY`) trong kho etx87-khoa.
+
 ## Kiểm thử đã chạy (2026-12-14, local)
 
 - Kỳ 202611 (17.465 ca từ Excel + file MISA 30/11): Đã mua 995.224.204, Tổng cần mua 980.636.369, Nợ chốt (ON) −2.624.358.299,

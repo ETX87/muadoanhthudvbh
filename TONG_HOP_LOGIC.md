@@ -1,6 +1,6 @@
 # TỔNG HỢP LOGIC — App tính tiền mua linh kiện (DVBH)
 
-> Hiện trạng (2026-12-14, v0.001, chạy local — CHƯA lên bản thật): app đã cài đúng logic dưới đây, đối chiếu kỳ 202611 khớp Excel 0 lệch.
+> Hiện trạng (2026-12-14, v0.003, đã lên bản thật muadoanhthudvbh.dichvu3t.workers.dev): app đã cài đúng logic dưới đây, đối chiếu kỳ 202611 khớp Excel 0 lệch.
 > Mục 0 = logic app (nguồn sự thật: `backend/src/lib/tinh.ts`, `lib/ky.ts`). Mục 1–7 = logic Excel cũ làm chuẩn đối chiếu.
 
 ## 0. Logic app đang chạy

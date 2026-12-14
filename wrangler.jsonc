@@ -6,9 +6,8 @@
   "compatibility_flags": ["nodejs_compat"],
   // run_worker_first: /api/* phai vao Worker truoc (khong de assets SPA nuot) - dung xoa.
   "assets": { "directory": "./frontend/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  // CHUA TAO D1 THAT: truoc lan deploy dau tien chay `wrangler d1 create muadoanhthudvbh-db` (hoi chu he thong truoc khi tao
-  // tai nguyen Cloudflare) roi dien database_id. Chay local (--local) khong can id that.
-  "d1_databases": [{ "binding": "DB", "database_name": "muadoanhthudvbh-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  // D1 that tao 2026-12-14 (chu he thong dong y), region APAC.
+  "d1_databases": [{ "binding": "DB", "database_name": "muadoanhthudvbh-db", "database_id": "583a49aa-802f-4007-922a-478ea064f4d7", "migrations_dir": "migrations" }],
   // Service Binding toi Worker "dvbh" - fetch() thang workers.dev cung tai khoan bi loi 1042 (xem skill qlbh3t-cf-integrations).
   "services": [{ "binding": "DVBH_SERVICE", "service": "dvbh" }],
   "vars": {
