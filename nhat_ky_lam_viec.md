@@ -13,6 +13,8 @@
 
 **Kiểm thử (local):** kỳ 11 — 25 việc, không ID nào lặp; bỏ qua thiếu lý do → `CAN_LY_DO`; bỏ qua 2 ID → ẩn, `bo_qua` có số ca; khôi phục → hiện lại. Typecheck sạch.
 
+**Đã lên bản thật** 14/12/2026 (giờ VN) · v0.005 · commit `2773b40` · Worker version `aac44f11` · migration 0004 đã chạy trên D1 thật. Kiểm bản thật kỳ 12: Cần xử lý 9 → 8 (gộp dòng), không ID lặp, thẻ "Đã bỏ qua" + hộp Bỏ qua hiển thị đúng (mở thử, không lưu).
+
 ## 2026-12-14 — v0.004 · Nạp dữ liệu kỳ 11 lên bản thật · Phân quyền tài khoản · Nhắc nhở dữ liệu chưa đủ
 
 **Yêu cầu nguyên văn:** "sao không thấy dữ liệu chốt tháng 11" · "2. thêm chức năng phân quyền tài khoản" ·
