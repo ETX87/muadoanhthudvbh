@@ -1,0 +1,28 @@
+export interface Env {
+  DB: D1Database;
+  ASSETS: Fetcher;
+  DVBH_SERVICE: Fetcher;
+  BOOTSTRAP_ADMIN_EMAIL: string;
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
+  GOOGLE_REDIRECT_URI: string;
+  FRONTEND_URL: string;
+  SESSION_SECRET: string;
+  DVBH_API_BASE: string;
+  DVBH_MUA_LK_API_KEY?: string;
+  LOCAL_DEV_BYPASS_AUTH?: string;
+}
+
+export interface AppUser {
+  email: string;
+  ten: string | null;
+  vai_tro: string | null;
+  trang_thai_duyet: string;
+}
+
+declare module "hono" {
+  interface ContextVariableMap {
+    email: string;
+    user: AppUser;
+  }
+}

@@ -1,0 +1,134 @@
+# TỔNG HỢP LOGIC — App tính tiền mua linh kiện (DVBH)
+
+> Hiện trạng (2026-12-14, v0.001, chạy local — CHƯA lên bản thật): app đã cài đúng logic dưới đây, đối chiếu kỳ 202611 khớp Excel 0 lệch.
+> Mục 0 = logic app (nguồn sự thật: `backend/src/lib/tinh.ts`, `lib/ky.ts`). Mục 1–7 = logic Excel cũ làm chuẩn đối chiếu.
+
+## 0. Logic app đang chạy
+
+**Kỳ**: doanh thu = ca hoàn thành 26/(N-1) → 25/N; tiền về = ngày hạch toán 1/N → cuối tháng N; tuần thứ 6 → thứ 5.
+Báo cáo = cộng dồn từ đầu kỳ đến ngày chọn ("Chốt đến ngày"); bỏ trống = cả kỳ.
+
+**Mỗi ca** (theo thứ tự, gặp điều kiện đầu tiên thì dừng): B2B (`nhom_ca` = B2B) và chưa bật "Vẫn cần mua" → không mua ·
+tỉnh thuộc "tỉnh không mua" (Hà Nội, Hồ Chí Minh, Bình Dương, Đồng Nai) → không mua · `Tỉnh All` / `Tỉnh Huyện` trong vùng không cần mua
+(bỏ tiền tố Tỉnh/Thành phố/Huyện/Quận/Thị xã, so không phân biệt hoa thường) → không mua · có xuất hoá đơn → không mua.
+Còn lại: **phải mua = tỷ lệ × DT linh kiện** (55,5%; HN/HCM 90% — hiện không dùng). Ca chuyển kỳ tính vào kỳ được chuyển.
+
+**Mỗi phiếu thu MISA** (logic sheet A3): Mã NV trống → không tính · Mã NV = Mã đối tượng, hoặc Tên đối tượng = Tên NV, hoặc cặp
+(Mã đối tượng, Mã NV) trong "Công ty nộp thay" → Mua linh kiện, ngược lại Xuất hoá đơn · Mua LK + Mã NV có trong "Mã kế toán" + nhóm thuộc
+"nhóm phải mua" (Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h) → **tính đã mua**. Mua LK chưa có mã → cảnh báo "chưa có mã KT".
+1 số chứng từ có thể nhiều dòng (khoá số CT + thứ tự dòng). Import lại file (luỹ kế) = thay toàn bộ phiếu của tháng đến ngày cuối file.
+
+**Mỗi KTV**: Tổng cần mua = Σ phải mua + điều chỉnh tay · Đã mua = tiền về hợp lệ + tiền cắt mã ·
+Nợ chốt = Tổng cần mua + Còn thiếu kỳ trước − Đã mua − Trừ lương · Cần đặt hàng = Nợ chốt nếu > 0 và KTV không trong danh sách đã nghỉ.
+Còn thiếu kỳ trước = số dư nhập tay của kỳ (kỳ 202612 = nợ chốt Excel T11) nếu có, không thì Nợ chốt đã chốt của kỳ trước.
+
+**Chốt kỳ**: lưu ảnh số từng KTV (`chot_ky_ktv`). Kỳ đã chốt: mọi sửa (đồng bộ, import, điều chỉnh ca, khoản tay, chốt lại) cần lý do + ghi nhật ký,
+chỉ được khi kỳ kế tiếp chưa chốt. Kỳ kế tiếp đã chốt → khoá hẳn (sai sót điều chỉnh ở kỳ đang mở).
+
+**Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
+truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"
+thấp hơn Excel 24,4 tr.
+
+## 1. Kỳ tính
+
+| Khái niệm | Quy tắc |
+|---|---|
+| Kỳ N (vd 202611) | Ca DVBH có **thời gian hoàn thành** từ 26/(N-1) 00:00 đến hết 25/N |
+| Tiền về kỳ N | Phiếu thu kế toán có **ngày hạch toán** trong tháng N (1 → cuối tháng N) |
+| Tuần | Thứ 6 → hết thứ 5 (Tuần 44 = 26/10–29/10, Tuần 45 = 30/10–05/11 …); tuần đầu/cuối kỳ bị cắt theo mốc 26 và 25 |
+
+## 2. Doanh thu cần mua (từ dữ liệu DVBH)
+
+Cột DVBH thực sự dùng: Mã yêu cầu, Tỉnh, Quận/Huyện, KTV (ID trong ngoặc), Thời gian hoàn thành,
+Doanh thu linh kiện (`XLSC Doanh thu linh kiện`), Doanh thu sản phẩm, Doanh thu dịch vụ, Km/phí di chuyển, Nhóm (quản lý khu vực).
+
+Mỗi ca:
+- **DT linh kiện** = giá trị trong `FIX DT` (sửa tay theo mã ca) nếu có, không thì `XLSC Doanh thu linh kiện`.
+- **Thuộc kỳ** = mã ca nằm trong `Chuyển kỳ Bitrix` → theo kỳ được chuyển; không thì theo thời gian hoàn thành.
+- **Khu vực cần mua** = KHÔNG phải B2B, KHÔNG nằm trong `DS KHÔNG CẦN MUA` (Tỉnh + " All" hoặc Tỉnh + " " + Huyện),
+  và KHÔNG thuộc Hà Nội / HCM / Bình Dương / Đồng Nai (HN, HCM chỉ còn tính với ca hoàn thành trước 16/12/2024).
+- **Không có hoá đơn đỏ** = mã ca không nằm trong sheet `HÓA ĐƠN ĐỎ`.
+- **Tỷ lệ** = 55,5% (tỉnh); 90% (HN/HCM).
+- **Tiền phải mua** = Tỷ lệ × DT linh kiện, nếu đủ 3 điều kiện (thuộc kỳ, khu vực cần mua, không hoá đơn đỏ); ngược lại 0.
+
+**Truy thu / truy lĩnh kỳ trước**: nạp lại dữ liệu DVBH kỳ trước, so DT linh kiện mới (sau FIX / DS không cần mua) với DT đã tính
+→ chênh lệch × tỷ lệ cộng vào kỳ này. Ca có hoá đơn đỏ xuất sau → trừ lại phần đã tính.
+
+**Truy thu riêng** (sheet `TRUY THU`): khoản tay theo KTV + kỳ, × 55,5%.
+
+## 3. Tiền đã mua (từ kế toán)
+
+Phiếu thu (`TIEN VE`) được tính cho KTV khi:
+- Kỳ = tháng ngày hạch toán, hoặc kỳ ghi đè trong `ĐỔI KỲ TIỀN VỀ` (theo số chứng từ, có thể đổi luôn KTV + số tiền).
+- Nhóm KHÔNG phải: Sửa BH HN/HCM, Dịch vụ HN/HCM, TN, trống.
+- Và (mã đối tượng = mã nhân viên — tức KTV tự nộp) hoặc tên đối tượng có trong danh sách tính tiền về (`SETTINGS` cột I).
+- Gán KTV theo cột ID (kế toán lập sẵn); một số ID gộp cố định (phint.mn2→longnt.mn, truongvh.mn2→thobd.mb, bảng chuyển ID ở SETTINGS K:L).
+
+## 4. Tổng hợp theo KTV (sheet `TỔNG HỢP`)
+
+```
+Tổng cần mua (R)  = Tiền phải mua kỳ này + Truy thu kỳ trước + Truy thu riêng
+Nợ chốt kỳ (V)    = R + Còn thiếu kỳ trước (G) − Đã mua trong kỳ (S) − Tiền đã giữ/trừ lương (T)
+Cần đặt hàng (U)  = V nếu V > 0 và KTV đang hoạt động (không trong ĐÃ NGHỈ), ngược lại 0
+```
+- `G` lấy từ sheet `KỲ TRƯỚC` (số còn thiếu chốt kỳ trước, có thể âm = mua dư).
+- `T` lấy từ `TRU LUONG` (số tiền đã trừ vào lương, theo kỳ xem trừ lương).
+- Dòng kiểm tra đầu bảng đối chiếu tổng từng cột với tổng sheet nguồn.
+
+## 5. Đối chiếu file MISA mới với Excel kỳ 202611 (kiểm 2026-12-13)
+
+File `So_tien_gui_ngan_hang 261130.xlsx` (4.000 dòng, tháng 11/2026), so theo Số chứng từ với sheet `TIEN VE`:
+- Tổng tiền về được tính trong Excel = **995.224.204 đ**. Hầu hết là "Thu từ linh kiện MĐBĐ" có Mã đối tượng = Mã NV (381 phiếu, 824,7 tr).
+- 26 phiếu (150,8 tr) Mã đối tượng là công ty / mã số thuế nộp thay nhưng **Mã nhân viên là mã KTV** → Excel vẫn tính (qua danh sách tên ở SETTINGS).
+  ⇒ App nhận diện KTV theo **Mã nhân viên**.
+- Excel còn tính lẻ: 3 phiếu "Thu từ DVBH" (0,85 tr), 4 phiếu "Thu nhận ký quỹ" (8,1 tr), 5 phiếu "Thu từ B2B", 1 "Thu từ PTDV" — vì luật cũ chỉ xét Mã đối tượng = Mã NV.
+- Không tính: "Thu từ linh kiện Miền Tây" (CTV DRS), PTDV, GS — mã không có trong danh sách KTV.
+
+### 5b. Mô phỏng logic "A3. DATA TIEN VE" (chuẩn chủ hệ thống chọn) trên cùng file tháng 11/2026
+
+| Phân loại A3 · nhóm | Phiếu | Tiền | Excel mua LK cũ |
+|---|---|---|---|
+| Mua LK · Tỉnh MN | 206 | 555.827.108 | tính |
+| Mua LK · Tỉnh MB | 119 | 259.727.356 | tính |
+| Mua LK · BH HCM | 33 | 69.708.700 | tính |
+| Mua LK · CTV 24h | 26 | 28.571.150 | tính |
+| Mua LK · BH HN | 25 | 7.438.950 | tính |
+| **Xuất HĐ** · Tỉnh MN + MB (công ty của KTV nộp thay, chưa có trong bảng J:L) | 12 | 73.950.940 | **tính** |
+| Mua LK · DRS MN, Khác, PBH, Dịch vụ B2B/HCM, KDTT, QL | 31 | 99.288.039 | không |
+
+→ A3 + nhóm phải mua = 921.273.264 đ; cộng 12 phiếu công ty nộp thay = **995.224.204 đ = đúng số Excel cũ**.
+Bảng "Công ty nộp thay" (SETTINGS J:L) chỉ có 2 cặp (TRAM0057). **Chủ hệ thống chốt 2026-12-13: bổ sung vào bảng** 5 cặp
+(0402251941→CTV0156, 2401058787→CTV0366, 1801697257→TRAM0008, B979875→CTV0224, 6001436304→CTV0214) — lưu ở `seed/cong_ty_nop_thay.csv`.
+Kiểm lại: A3 + bảng đã bổ sung + nhóm phải mua = **421 phiếu, 995.224.204 đ — khớp từng đồng Excel chốt T11**; không còn phiếu
+"Mua linh kiện" nào thiếu mã kế toán.
+
+### 5c. Dữ liệu khởi tạo (`seed/`, CSV UTF-8)
+
+| File | Nguồn | Dòng |
+|---|---|---|
+| `ma_ke_toan.csv` | Báo cáo tiền 3T 261130 › SETTINGS A:D | 922 |
+| `tinh_nhom_dich_vu.csv` | SETTINGS G:H | 55 |
+| `cong_ty_nop_thay.csv` | SETTINGS J:L + 5 cặp bổ sung | 7 |
+| `so_du_dau_ky_202612.csv` | BC mua LK (chốt T11) › TỔNG HỢP cột V "Nợ chốt kỳ" + trạng thái | 445 (cần đặt hàng KTV đang hoạt động = 63.347.090 đ, khớp ô U4) |
+| `ds_khong_can_mua.csv` | BC mua LK › DS KHÔNG CẦN MUA | 166 |
+| `da_nghi.csv` | BC mua LK › ĐÃ NGHỈ | 253 |
+
+## 6. Quyết định chủ hệ thống cho app (2026-12-13)
+
+- Tiền đã mua tính theo logic sheet "A3. DATA TIEN VE"; bảng mã lấy từ sheet "SETTINGS" (file "Báo cáo tiền 3T tháng 261130").
+- Địa chỉ app: `muadoanhthudvbh`. API DVBH mới: được làm, khoá phải lưu đủ vào kho etx87-khoa.
+- File `BC mua LK 1026-1125 (update 1130).xlsx` là bản chốt kỳ T11 → số dư đầu kỳ 202612.
+
+- Ca **B2B** (theo phân loại sẵn có của DVBH) mặc định **không cần mua**; Admin có nút "Vẫn cần mua" cho ngoại lệ.
+- Lệch kỳ là cố ý: DVBH 26 → 25, tiền về 1 → cuối tháng (KTV có 5–6 ngày để mua).
+- Số âm (mua dư) luỹ kế sang các kỳ sau.
+- Báo cáo = cộng dồn từ đầu kỳ đến thời điểm làm báo cáo.
+- Kỳ đã chốt không quay lại sửa; sai thì điều chỉnh kỳ sau. Kỳ vừa chốt vẫn sửa được (có nhật ký) tới khi kỳ kế tiếp chốt.
+- Tiền cắt mã = 1 khoản **đã mua**. Tiền trừ lương do Admin import.
+- Hoá đơn đỏ lấy từ app Linh kiện (đơn có hoá đơn của ca, không phải hoá đơn xuất cho Trạm) — DVBH đã có sẵn cờ này.
+- FIX DT lấy từ DVBH (số sửa doanh thu đã ghi thẳng vào DT của ca). Chỉ Admin dùng app.
+
+## 7. Bảng danh mục / điều chỉnh tay (Excel cũ)
+
+`SETTINGS` (KTV → khu vực, tỉnh, trưởng nhóm, danh sách tính tiền về, chuyển ID), `DS KTV` (ID ↔ tên kế toán),
+`ĐÃ NGHỈ`, `DS KHÔNG CẦN MUA`, `FIX DT`, `Chuyển kỳ Bitrix`, `ĐỔI KỲ TIỀN VỀ`, `TRUY THU`, `HÓA ĐƠN ĐỎ`, `TRU LUONG`, `GHI CHÚ`.

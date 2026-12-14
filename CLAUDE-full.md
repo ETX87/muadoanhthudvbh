@@ -1,0 +1,57 @@
+# CLAUDE-full.md — Mua doanh thu DVBH (chi tiết)
+
+## Kiến trúc
+
+- `backend/src/index.ts` — Hono: `/api/auth/*` (Google OAuth, `dev-login` chỉ local), `/api/*` (routes/api.ts, middleware `verifySessionMiddleware` + `chiAdmin`).
+- `migrations/0001_init.sql` — bảng: users, login_log, ktv, ma_ke_toan, cong_ty_nop_thay, vung_khong_can_mua, cau_hinh, ky, so_du_dau_ky,
+  ca_dvbh, ca_dieu_chinh, tien_ve (khoá `so_ct, dong`), khoan_khac, chot_ky_ktv, lan_chay, nhat_ky.
+- `frontend/` — React 18 + react-router + react-query; bộ khung 3T (skill `khung-giao-dien-3t`), `theme.css` đổi thương hiệu sang xanh.
+
+## API (`/api`, chỉ Admin)
+
+| Route | Việc |
+|---|---|
+| `GET /ky` | danh sách kỳ + trạng thái + kỳ mặc định (kỳ cũ nhất chưa chốt) |
+| `GET /tong-hop?ky&den` | số theo KTV + đếm ca / phiếu + lần chạy gần nhất |
+| `GET /ktv/:id?ky&den` | chi tiết KTV: ca, phiếu thu, khoản tay |
+| `GET /ca`, `GET /tien-ve`, `GET /theo-tuan` | bảng ca / phiếu / tuần |
+| `PUT /ca/dieu-chinh` | `{ids, van_can_mua?, chuyen_ky?, ghi_chu?, ly_do?}` |
+| `POST /dong-bo-dvbh` | `{ky}` kéo ca qua Service Binding `DVBH_SERVICE` |
+| `POST /import/dvbh` | dự phòng: file Excel ca DVBH (trình duyệt đọc → JSON) |
+| `POST /import/misa` | file Sổ tiền gửi ngân hàng (luỹ kế) → thay phiếu của tháng đến ngày cuối file |
+| `POST /import/khoan` | `{loai: tru_luong|cat_ma|dieu_chinh, ky, rows, thay_the}` |
+| `GET/POST /danh-muc/:bang`, `POST /danh-muc/:bang/xoa` | ktv, ma-ke-toan, cong-ty-nop-thay, vung-khong-can-mua |
+| `GET/PUT /cau-hinh` | tỷ lệ, tỉnh không mua, nhóm phải mua |
+| `POST /so-du-dau-ky` | số dư đầu kỳ nhập tay |
+| `POST /chot-ky` | chốt / chốt lại (lưu `chot_ky_ktv`) |
+| `GET /nhat-ky`, `GET /lan-chay`, `GET /tim-nhanh?q` | |
+
+## Hợp đồng API phía DVBH (CHƯA làm bên repo `cloudflare smarttrade base`)
+
+```
+GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (X-API-Key = DVBH_MUA_LK_API_KEY)
+→ { total, page, pageSize, rows: [{ id, ktv, khu_vuc, tinh, quan_huyen, thoi_gian_tiep_nhan, thoi_gian_hoan_thanh,
+     dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don }] }
+```
+- `dt_*` = số đã sửa (module "Sửa DT · HĐ · BH" ghi thẳng vào `case_dvbh.dt_*`).
+- `nhom_ca` = `nhomCaExpr` của `lib/phanLoaiCa.ts` (B2B | ĐMX | KRF | Nước khác).
+- `xuat_hoa_don` = COALESCE(`case_hd_bh.xuat_hoa_don`, có ≥1 dòng `don_hoa_don_lk` của ca) — đơn HĐ xuất cho Trạm đã bị loại ở `lib/hoaDonLk.ts`.
+- Lọc theo `thoi_gian_hoan_thanh` (giờ VN), bỏ ca huỷ / lưu trữ; `ktv` dạng "(id) Tên" hoặc id.
+Khi chưa có API: nút "Đồng bộ DVBH" báo `CHUA_CO_KHOA_DVBH` → dùng mục dự phòng tải file Excel ca DVBH.
+
+## Quyết định đã chốt (chủ hệ thống 2026-12-13)
+
+- B2B mặc định không cần mua, có nút "Vẫn cần mua" cho ngoại lệ (`ca_dieu_chinh.van_can_mua`).
+- Lệch kỳ cố ý: doanh thu 26→25, tiền về 1→31. Số âm luỹ kế. Báo cáo cộng dồn từ đầu kỳ tới ngày chọn.
+- Kỳ đã chốt không tính lại; sửa được (lý do + nhật ký) tới khi kỳ kế tiếp chốt, rồi "Chốt lại".
+- Tiền về theo logic sheet "A3. DATA TIEN VE" (file Báo cáo tiền 3T), bảng mã từ sheet SETTINGS; bổ sung 5 cặp công ty nộp thay.
+- Tiền cắt mã = đã mua. Trừ lương do Admin import. Hoá đơn từ app Linh kiện qua DVBH.
+- Số dư đầu kỳ 202612 = Nợ chốt kỳ file `BC mua LK 1026-1125 (update 1130).xlsx` (bản chốt T11).
+
+## Kiểm thử đã chạy (2026-12-14, local)
+
+- Kỳ 202611 (17.465 ca từ Excel + file MISA 30/11): Đã mua 995.224.204, Tổng cần mua 980.636.369, Nợ chốt (ON) −2.624.358.299,
+  Cần đặt hàng 63.347.090 — **0 KTV lệch** so với Excel. Số ca theo tuần khớp sheet CHECK TUẦN.
+- Lỗi tìm ra khi đối chiếu: so vùng không cần mua phải KHÔNG phân biệt hoa thường ("Lai châu All"); 1 số chứng từ MISA có nhiều dòng → khoá (so_ct, dong).
+- Import MISA lần 2 cùng file: không cộng trùng. Chốt kỳ → kỳ sau lấy số dư; sửa kỳ đã chốt không lý do → 409.
+- Điện thoại 375px: 7 màn không tràn ngang.

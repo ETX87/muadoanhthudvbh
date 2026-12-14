@@ -1,0 +1,61 @@
+# NHẬT KÝ LÀM VIỆC
+
+## 2026-12-14 — v0.001 · Dựng app lần đầu (chạy local, chưa lên bản thật)
+
+**Yêu cầu nguyên văn:** "Dựng trước, repo sau" · repo: "https://github.com/ETX87/muadoanhthudvbh"
+
+**Đã làm:**
+- Worker Hono + D1 (`migrations/0001_init.sql`), đăng nhập Google (chỉ Admin), tính toán ở `backend/src/lib/tinh.ts`.
+- Màn: Tổng hợp KTV (+ tấm chi tiết KTV luồng ngang + ▾ Xem chi tiết), Theo tuần, Ca DVBH (tick → Vẫn cần mua / chuyển kỳ / ghi chú),
+  Tiền về + khoản tay, Đồng bộ & Import (DVBH, MISA, trừ lương / cắt mã / điều chỉnh, file mẫu), Chốt kỳ, Nhật ký, Danh mục (KTV, mã KT,
+  công ty nộp thay, vùng không cần mua, cấu hình). Khung 3 cột kiểu Apple, màu xanh; bảng Excel dùng chung; ô chọn kỳ + "chốt đến ngày" trên thanh trên.
+- Script `scripts/tao_sql_nap.py` (nạp danh mục + số dư 202612; dữ liệu thử 202611), `scripts/doi_chieu_202611.py` (so với Excel).
+
+**Kiểm thử (local):** kỳ 202611 khớp Excel 0 KTV lệch (đã mua 995.224.204 · cần mua 980.636.369 · nợ chốt −2.624.358.299 · cần đặt 63.347.090);
+số ca theo tuần khớp CHECK TUẦN; import MISA 2 lần không trùng; chốt kỳ → kỳ 202612 lấy số dư; sửa kỳ đã chốt không lý do bị chặn;
+điện thoại 375px không tràn ngang. Lỗi sửa trong lúc kiểm: so vùng không phân biệt hoa thường; chứng từ MISA nhiều dòng.
+
+**Việc còn dở:**
+- Phía DVBH chưa có API `GET /api/partner/mua-lk/ca` (hợp đồng ở `CLAUDE-full.md`) → nút Đồng bộ chưa chạy thật; tạm dùng tải file Excel ca DVBH.
+- Chưa tạo D1 thật, chưa đặt secret (qua `dat-khoa`, kho etx87-khoa trước), chưa thêm redirect URI Google OAuth → chưa deploy.
+- 7 KTV "ĐÃ NGHỈ" nhưng Excel T11 để ON (xem `TONG_HOP_LOGIC.md` mục 0) — chờ chủ hệ thống xác nhận.
+
+## 2026-12-13 (lần 3) — Chốt logic tiền về theo A3 + bảng SETTINGS
+
+**Yêu cầu nguyên văn:** "1. Cách tính các khoản tiền được tính theo logic trong báo cáo "Báo cáo tiền 3T tháng 261130" sheet "A3. DATA TIEN VE"
+2. đặt link "muadoanhthudvbh" 3. OK. nhưng phải đẩy đầy đủ key lên kho etx87. 4. Lấy từ file "Báo cáo tiền 3T tháng 261130" sheet "settings"
+5. Bản này là bản chốt kỳ T11"
+
+**Đã làm:** đọc file `Báo cáo tiền 3T tháng 261130.xlsm` (sheet A3, SETTINGS 922 mã, A4 trích lương); mô phỏng logic A3 trên dữ liệu
+tháng 11 → 921,3 tr, lệch 73,95 tr (12 phiếu công ty nộp thay) so với Excel mua LK cũ 995,2 tr; ghi vào `TONG_HOP_LOGIC.md` 5b; cập nhật SRS.
+
+**Còn chờ:** xử lý 12 phiếu công ty nộp thay; repo GitHub cho app mới; duyệt kế hoạch dựng.
+
+**Bổ sung cùng ngày — "Bổ sung vào bảng":** thêm 5 cặp công ty nộp thay; xuất 6 file dữ liệu khởi tạo vào `seed/`; kiểm luật mới trên
+file MISA 30/11 = 421 phiếu / 995.224.204 đ, khớp Excel chốt T11. Còn chờ: tên repo GitHub (remote etx87) để bắt đầu dựng app.
+
+## 2026-12-13 (lần 2) — Chốt yêu cầu, viết SRS nháp
+
+**Yêu cầu (tóm tắt trả lời của chủ hệ thống):** B2B mặc định không cần mua + nút "vẫn cần mua"; lệch kỳ DVBH 26→25 / tiền về 1→31 là đúng;
+số âm luỹ kế; DVBH chỉ kéo cột cần khi bấm Đồng bộ; mẫu kế toán = file `So_tien_gui_ngan_hang 261130.xlsx`; trừ lương do người dùng import;
+hoá đơn từ app Linh kiện (không tính HĐ xuất cho trạm); báo cáo cộng dồn từ đầu kỳ tới lúc làm; kỳ đã chốt không sửa lại (kỳ vừa chốt
+sửa được có log tới khi kỳ sau chốt); tiền cắt mã = đã mua; chỉ Admin dùng; FIX DT đồng bộ từ DVBH.
+
+**Đã làm:** đọc file MISA mẫu; khảo sát app DVBH (API `/api/partner/cases`, module Sửa DT · HĐ · BH, phân loại B2B `phanLoaiCa.ts`) và
+app Linh kiện (`ktv_lien_he.ma_misa`); đối chiếu file MISA với Excel → KTV nhận theo Mã nhân viên; viết `SRS_tong_hop.md`, cập nhật `TONG_HOP_LOGIC.md`.
+
+**Câu hỏi còn lại:** (1) mục thu/chi nào tính "đã mua"; (2) app riêng hay module; (3) thêm API gọn phía DVBH; (4) nguồn bảng mã MISA ↔ ID KTV;
+(5) số dư đầu kỳ 202612 lấy từ Excel 202611.
+
+## 2026-12-13 — Phân tích báo cáo Excel mua linh kiện (chưa có phiên bản app)
+
+**Yêu cầu nguyên văn:** "đây là 1 báo cáo chi phí mua linh kiện của công ty: Dữ liệu lấy hàng tháng từ data dvbh: từ 26 (tháng n-1)
+đến hết 25 tháng N. tiền mua lấy từ báo cáo kế toán chốt hết tháng. => từ đó tính toán tự động chi phí cần mua => so sánh với tiền
+đã mua thực tế => đẩy ra số tiền còn thiếu cần mua. => phân tích báo cáo, chỗ nào thiếu hỏi tôi. tôi cần xây dựng 1 app tự động 100%
+dữ liệu, chỉ cần đẩy data kế toán vào ngày thứ 6 là sẽ có số chốt đến hết tuần (từ tính thứ 6 tuần trước -hết thứ 5)"
++ "dữ liệu dvbh chúng ta ko cần full cột, chỉ cần 1 số cột chính như ID, tỉnh, xã, ktv, ngày tiếp nhận, ngày hoàn thành, doanh thu...."
+
+**Đã làm:** đọc 18 sheet + công thức file `BC mua LK 1026-1125 (update 1130).xlsx`, dựng `TONG_HOP_LOGIC.md` theo hiện trạng Excel.
+
+**Việc còn dở:** chờ trả lời các câu hỏi (nguồn dữ liệu, cách chốt tuần, B2B, mapping mã kế toán ↔ ID KTV, nguồn hoá đơn đỏ / trừ lương,
+nền tảng app) → viết `SRS_tong_hop.md` → dựng app.

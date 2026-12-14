@@ -1,0 +1,31 @@
+/* Mau thuong hieu app "Mua doanh thu DVBH" = xanh duong (giong Doi soat B2B) - khac vang EO Mua hang. Nap SAU demo.css + bo-sung.css. */
+:root{--brand:#0071e3;--brand-h:#0062c4;--brand-dk:#0058b0;--brand-soft:#e8f1fc;--brand-ink:#ffffff;--brand-ring:rgba(0,113,227,.35)}
+.gd .nav{background:linear-gradient(180deg,#4aa0f6 0%,#2f86e6 55%,#2275d6 100%);border-right:1px solid rgba(20,60,120,.18)}
+.gd .nav a{color:#fff}
+.gd .nav a svg{stroke:#fff}
+.gd .nav a:hover{background:rgba(255,255,255,.18)}
+.gd .nav a.on{background:#fff;color:#1d1d1f}
+.gd .nav a.on svg{stroke:#0071e3}
+.gd .nav .bd{box-shadow:0 0 0 2px #2f86e6}
+.gd .mbar{background:linear-gradient(90deg,#4aa0f6,#2275d6);color:#fff}
+.gd .nav .logo,.gd .mbar .logo{background:#fff}
+/* o chon ky + ngay chot tren thanh tren */
+.gd-p .kychon{display:flex;align-items:center;gap:6px;flex:none}
+.gd-p .kychon select,.gd-p .kychon input{height:30px;border-radius:9px;border:1px solid var(--line2);background:#fff;padding:0 8px;font-size:13px}
+.gd-p .kychon .tt{font-size:11.5px;font-weight:650;border-radius:99px;padding:2px 8px}
+.gd-p .kychon .tt.mo{background:var(--amber-100);color:var(--amber-700)}
+.gd-p .kychon .tt.chot{background:var(--teal-100);color:var(--teal-600)}
+.gd-p .g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.gd-p .kpi{padding:9px 14px}
+.gd-p .kpi b{font-size:21px}
+.gd-p .so-am{color:var(--teal-600)}
+.gd-p .so-duong{color:var(--coral-600)}
+.gd-p .form-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.gd-p .form-luoi label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink5)}
+.gd-p .form-luoi input,.gd-p .form-luoi select,.gd-p .form-luoi textarea{height:34px;border-radius:10px;border:1px solid var(--line2);padding:0 10px;font-size:14px;color:var(--ink)}
+.gd-p .form-luoi textarea{height:64px;padding:8px 10px}
+.gd-p .ghichu{font-size:12.5px;color:var(--ink5);line-height:1.55}
+.gd-p .kq{font-size:13px;background:var(--s100);border-radius:12px;padding:10px 12px;white-space:pre-wrap}
+.dang-nhap{min-height:100vh;display:grid;place-items:center;background:#f5f5f7;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.dang-nhap .the{background:#fff;border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.1);padding:34px 36px;text-align:center;max-width:380px}
+.dang-nhap a{display:inline-block;margin-top:18px;background:#0071e3;color:#fff;border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:600}
