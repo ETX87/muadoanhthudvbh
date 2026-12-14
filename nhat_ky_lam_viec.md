@@ -9,6 +9,12 @@ tạo D1 thật `muadoanhthudvbh-db` (APAC) + migration 0001–0002; nạp danh 
 202612 (345 KTV, tổng −2.608.306.744 = nợ chốt Excel T11); deploy Worker; đặt khoá GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / SESSION_SECRET /
 DVBH_MUA_LK_API_KEY qua `dat-khoa` (kho etx87-khoa trước, Cloudflare sau).
 
+**Đã lên bản thật** 14/12/2026 12:25 (giờ VN) · v0.003 · commit `69fdd3f` · Worker version `7b0f56e4`.
+Kiểm: trang chủ 200, `/api/auth/me` chưa đăng nhập → 401, `/api/auth/login` chuyển sang Google đúng redirect URI; 4 khoá có ở cả kho và Worker.
+
+**Còn dở:** chủ hệ thống đăng nhập Google lần đầu (tài khoản bootstrap tự thành Admin) → bấm Đồng bộ DVBH kỳ 202612 → import file MISA tháng 12.
+Xoá file `.env` trên máy sau khi xác nhận đăng nhập chạy (bản gốc khoá đã ở kho).
+
 ## 2026-12-14 — v0.002 · Thêm cột Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu từ DVBH
 
 **Yêu cầu nguyên văn:** "data xin từ dvbh thêm cột "mô tả lỗi" + nhóm cầu + loại yêu cầu"
