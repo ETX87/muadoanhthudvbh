@@ -41,6 +41,7 @@ Kéo ca hoàn thành trong kỳ từ app DVBH (`dvbh.dichvu3t.workers.dev`), ch�
 | DT sản phẩm, DT linh kiện, DT dịch vụ | DT đã gồm số **sửa doanh thu** trên DVBH (module "Sửa DT · HĐ · BH") |
 | Nhóm ca (B2B / ĐMX / KRF / Nước khác) | B2B mặc định không cần mua |
 | Có xuất hoá đơn | Đơn linh kiện có hoá đơn của ca, **không phải hoá đơn xuất cho Trạm** (DVBH đã kéo từ app Linh kiện) |
+| Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu | Hiển thị / lọc ở màn Ca DVBH và chi tiết KTV (không dùng để tính tiền) — thêm 2026-12-14 |
 | Trạng thái huỷ / lưu trữ | Bỏ ca huỷ |
 
 Đồng bộ lại nhiều lần trong kỳ: ghi đè theo ID ca. Kỳ đã chốt không đồng bộ lại.

@@ -31,7 +31,7 @@ export type LyDoKhong = "B2B" | "Tỉnh không mua" | "Vùng không cần mua" |
 export interface CaTinh {
   id: string; ky: string; ky_goc: string; id_ktv: string; ktv: string | null; khu_vuc: string | null; tinh: string | null; huyen: string | null;
   tiep_nhan: string | null; hoan_thanh: string; dt_sp: number; dt_lk: number; dt_dv: number;
-  la_b2b: number; xuat_hd: number; van_can_mua: number; chuyen_ky: string | null; ghi_chu: string | null;
+  la_b2b: number; xuat_hd: number; mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null; van_can_mua: number; chuyen_ky: string | null; ghi_chu: string | null;
   ly_do: LyDoKhong; ty_le: number; can_mua: number; tuan: string;
 }
 export type LoaiTienVe = "mua" | "hoa_don" | "khong_nv" | "chua_ma" | "ngoai_nhom";
@@ -106,7 +106,7 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
     return {
       id: c.id, ky, ky_goc: c.ky, id_ktv: c.id_ktv ?? "", ktv: c.ktv, khu_vuc: c.khu_vuc, tinh: c.tinh, huyen: c.huyen,
       tiep_nhan: c.tiep_nhan, hoan_thanh: c.hoan_thanh, dt_sp: Number(c.dt_sp) || 0, dt_lk, dt_dv: Number(c.dt_dv) || 0,
-      la_b2b: c.la_b2b, xuat_hd: c.xuat_hd, van_can_mua: c.van_can_mua ?? 0, chuyen_ky: c.chuyen_ky ?? null, ghi_chu: c.ghi_chu ?? null,
+      la_b2b: c.la_b2b, xuat_hd: c.xuat_hd, mo_ta_loi: c.mo_ta_loi ?? null, nhom_yeu_cau: c.nhom_yeu_cau ?? null, loai_yeu_cau: c.loai_yeu_cau ?? null, van_can_mua: c.van_can_mua ?? 0, chuyen_ky: c.chuyen_ky ?? null, ghi_chu: c.ghi_chu ?? null,
       ly_do, ty_le, can_mua: ly_do ? 0 : r2(ty_le * dt_lk), tuan: dauTuan(c.hoan_thanh),
     };
   });

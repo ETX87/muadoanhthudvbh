@@ -72,8 +72,9 @@ def thu_202611(bclk, seed):
         if not ht: continue
         la_b2b = 1 if s(r[6]) == "B2B" else 0
         xuat_hd = 0 if r[85] is True else 1  # CH = khong co hoa don do
-        out.append("INSERT OR REPLACE INTO ca_dvbh (id, ky, id_ktv, ktv, khu_vuc, tinh, huyen, tiep_nhan, hoan_thanh, dt_sp, dt_lk, dt_dv, la_b2b, xuat_hd, nguon, dong_bo_luc) VALUES "
-                   f"({q(r[0])}, '202611', {q(r[74])}, {q(r[33])}, {q(r[75])}, {q(r[9])}, {q(r[10])}, {q(ngay(r[12]))}, {q(ht)}, {q(so(r[68]))}, {q(so(r[69]))}, {q(so(r[70]))}, {la_b2b}, {xuat_hd}, 'excel', '2026-12-14 00:00:00');")
+        out.append("INSERT OR REPLACE INTO ca_dvbh (id, ky, id_ktv, ktv, khu_vuc, tinh, huyen, tiep_nhan, hoan_thanh, dt_sp, dt_lk, dt_dv, la_b2b, xuat_hd, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau, nguon, dong_bo_luc) VALUES "
+                   f"({q(r[0])}, '202611', {q(r[74])}, {q(r[33])}, {q(r[75])}, {q(r[9])}, {q(r[10])}, {q(ngay(r[12]))}, {q(ht)}, {q(so(r[68]))}, {q(so(r[69]))}, {q(so(r[70]))}, {la_b2b}, {xuat_hd}, "
+                   f"{q(s(r[14])[:500])}, {q(s(r[19]))}, {q(s(r[20]))}, 'excel', '2026-12-14 00:00:00');")
         n += 1
     th = wb["TỔNG HỢP"]
     dc = {}

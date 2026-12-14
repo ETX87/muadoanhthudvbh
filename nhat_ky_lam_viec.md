@@ -1,5 +1,17 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-14 — v0.002 · Thêm cột Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu từ DVBH
+
+**Yêu cầu nguyên văn:** "data xin từ dvbh thêm cột "mô tả lỗi" + nhóm cầu + loại yêu cầu"
+
+**Đã làm:** migration `0002_ca_mo_ta_loi.sql` (3 cột `ca_dvbh`); nhận 3 trường từ API DVBH (`mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau`)
+và từ file Excel dự phòng (tiêu đề "Mô tả lỗi" / "Mô tả tình trạng lỗi của sản phẩm", "Nhóm yêu cầu", "Loại yêu cầu"); hiện + lọc ở màn Ca DVBH
+và bảng ca trong chi tiết KTV; cập nhật hợp đồng API (đã báo phiên đang làm API phía DVBH).
+
+**Kiểm thử (local):** dữ liệu thử 202611 có đủ 3 cột (vd "XLSC chung" / "Rò nước"); đối chiếu Excel vẫn 0 KTV lệch; typecheck sạch.
+
+**Còn dở:** phía DVBH chưa có API (phiên riêng đang làm); chưa deploy.
+
 ## 2026-12-14 — v0.001 · Dựng app lần đầu (chạy local, chưa lên bản thật)
 
 **Yêu cầu nguyên văn:** "Dựng trước, repo sau" · repo: "https://github.com/ETX87/muadoanhthudvbh"

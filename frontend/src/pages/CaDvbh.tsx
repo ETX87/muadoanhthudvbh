@@ -9,6 +9,7 @@ import { kyCong, kyNhan, ngayDu, thamSo, tien, useKy } from "../lib/ky";
 interface Ca {
   id: string; ky: string; ky_goc: string; id_ktv: string; ktv: string | null; khu_vuc: string | null; tinh: string | null; huyen: string | null;
   tiep_nhan: string | null; hoan_thanh: string; dt_sp: number; dt_lk: number; dt_dv: number; la_b2b: number; xuat_hd: number;
+  mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null;
   van_can_mua: number; chuyen_ky: string | null; ghi_chu: string | null; ly_do: string; ty_le: number; can_mua: number; tuan: string;
 }
 
@@ -27,6 +28,9 @@ export default function CaDvbh() {
     { k: "khu_vuc", l: "Khu vực", t: "set" },
     { k: "tinh", l: "Tỉnh", t: "set" },
     { k: "huyen", l: "Quận / Huyện", t: "text" },
+    { k: "nhom_yeu_cau", l: "Nhóm yêu cầu", t: "set", v: (r) => r.nhom_yeu_cau ?? "" },
+    { k: "loai_yeu_cau", l: "Loại yêu cầu", t: "set", v: (r) => r.loai_yeu_cau ?? "" },
+    { k: "mo_ta_loi", l: "Mô tả lỗi", t: "text", r: (r) => <span className="o-gon" title={r.mo_ta_loi ?? ""}>{r.mo_ta_loi ?? ""}</span> },
     { k: "tiep_nhan", l: "Tiếp nhận", t: "date", v: (r) => r.tiep_nhan?.slice(0, 10) ?? "" },
     { k: "hoan_thanh", l: "Hoàn thành", t: "date", v: (r) => r.hoan_thanh.slice(0, 10) },
     { k: "dt_sp", l: "DT sản phẩm", t: "num", al: "r", r: (r) => tien(r.dt_sp) },

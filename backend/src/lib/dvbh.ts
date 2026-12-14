@@ -2,7 +2,7 @@
  * Keo ca DVBH qua API gon ben app DVBH (SRS 4.1). Hop dong (phia DVBH can lam - xem SRS_tong_hop.md muc 4.1):
  *   GET {DVBH_API_BASE}/api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   header X-API-Key
  *   -> { total, page, pageSize, rows: [{ id, ktv, khu_vuc, tinh, quan_huyen, thoi_gian_tiep_nhan, thoi_gian_hoan_thanh,
- *        dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don }] }
+ *        dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau }] }
  *   dt_* = so da sua (module Sua DT), nhom_ca = B2B | ĐMX | KRF | Nước khác, xuat_hoa_don = 1 khi co don HD (khong tinh HD xuat cho Tram)
  *   hoac GS danh dau tay. Ca huy / luu tru khong tra ve.
  * Goi qua Service Binding (fetch workers.dev cung tai khoan bi loi 1042).
@@ -16,9 +16,11 @@ export interface CaVao {
   thoi_gian_tiep_nhan?: string | null; thoi_gian_hoan_thanh: string;
   dt_san_pham?: number | string | null; dt_linh_kien?: number | string | null; dt_dich_vu?: number | string | null;
   nhom_ca?: string | null; xuat_hoa_don?: number | boolean | string | null;
+  mo_ta_loi?: string | null; nhom_yeu_cau?: string | null; loai_yeu_cau?: string | null;
 }
 
 const so = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) ? n : 0; };
+const chu = (v: unknown) => (v == null || String(v).trim() === "" ? null : String(v).trim());
 const co = (v: unknown) => v === true || v === 1 || /^(1|true|có|co|x)$/i.test(String(v ?? "").trim());
 
 /** chuan hoa ngay gio ve 'YYYY-MM-DD HH:MM:SS' (nhan ca dd/mm/yyyy HH:mm) */
@@ -33,7 +35,8 @@ export function chuanNgay(v: unknown): string | null {
 }
 
 export interface CaGhi { id: string; ky: string; id_ktv: string; ktv: string | null; khu_vuc: string | null; tinh: string | null; huyen: string | null;
-  tiep_nhan: string | null; hoan_thanh: string; dt_sp: number; dt_lk: number; dt_dv: number; la_b2b: number; xuat_hd: number }
+  tiep_nhan: string | null; hoan_thanh: string; dt_sp: number; dt_lk: number; dt_dv: number; la_b2b: number; xuat_hd: number;
+  mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null }
 
 export function chuanCa(r: CaVao): CaGhi | null {
   const ht = chuanNgay(r.thoi_gian_hoan_thanh);
@@ -44,6 +47,7 @@ export function chuanCa(r: CaVao): CaGhi | null {
     tinh: r.tinh ?? null, huyen: r.quan_huyen ?? null, tiep_nhan: chuanNgay(r.thoi_gian_tiep_nhan), hoan_thanh: ht,
     dt_sp: so(r.dt_san_pham), dt_lk: so(r.dt_linh_kien), dt_dv: so(r.dt_dich_vu),
     la_b2b: String(r.nhom_ca ?? "").trim().toUpperCase() === "B2B" ? 1 : 0, xuat_hd: co(r.xuat_hoa_don) ? 1 : 0,
+    mo_ta_loi: chu(r.mo_ta_loi), nhom_yeu_cau: chu(r.nhom_yeu_cau), loai_yeu_cau: chu(r.loai_yeu_cau),
   };
 }
 
@@ -67,11 +71,12 @@ export async function ghiCaKy(db: D1Database, ky: string, ds: CaGhi[], nguon: "a
   const stmts: D1PreparedStatement[] = [db.prepare("DELETE FROM ca_dvbh WHERE ky = ?").bind(ky)];
   for (let i = 0; i < cua.length; i += 400) {
     stmts.push(db.prepare(
-      `INSERT OR REPLACE INTO ca_dvbh (id, ky, id_ktv, ktv, khu_vuc, tinh, huyen, tiep_nhan, hoan_thanh, dt_sp, dt_lk, dt_dv, la_b2b, xuat_hd, nguon, dong_bo_luc)
+      `INSERT OR REPLACE INTO ca_dvbh (id, ky, id_ktv, ktv, khu_vuc, tinh, huyen, tiep_nhan, hoan_thanh, dt_sp, dt_lk, dt_dv, la_b2b, xuat_hd, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau, nguon, dong_bo_luc)
        SELECT json_extract(value,'$.id'), json_extract(value,'$.ky'), json_extract(value,'$.id_ktv'), json_extract(value,'$.ktv'),
               json_extract(value,'$.khu_vuc'), json_extract(value,'$.tinh'), json_extract(value,'$.huyen'), json_extract(value,'$.tiep_nhan'),
               json_extract(value,'$.hoan_thanh'), json_extract(value,'$.dt_sp'), json_extract(value,'$.dt_lk'), json_extract(value,'$.dt_dv'),
-              json_extract(value,'$.la_b2b'), json_extract(value,'$.xuat_hd'), ?, ?
+              json_extract(value,'$.la_b2b'), json_extract(value,'$.xuat_hd'),
+              json_extract(value,'$.mo_ta_loi'), json_extract(value,'$.nhom_yeu_cau'), json_extract(value,'$.loai_yeu_cau'), ?, ?
        FROM json_each(?)`).bind(nguon, luc, JSON.stringify(cua.slice(i, i + 400))));
   }
   for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));

@@ -31,11 +31,12 @@
 ```
 GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (X-API-Key = DVBH_MUA_LK_API_KEY)
 → { total, page, pageSize, rows: [{ id, ktv, khu_vuc, tinh, quan_huyen, thoi_gian_tiep_nhan, thoi_gian_hoan_thanh,
-     dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don }] }
+     dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau }] }
 ```
 - `dt_*` = số đã sửa (module "Sửa DT · HĐ · BH" ghi thẳng vào `case_dvbh.dt_*`).
 - `nhom_ca` = `nhomCaExpr` của `lib/phanLoaiCa.ts` (B2B | ĐMX | KRF | Nước khác).
 - `xuat_hoa_don` = COALESCE(`case_hd_bh.xuat_hoa_don`, có ≥1 dòng `don_hoa_don_lk` của ca) — đơn HĐ xuất cho Trạm đã bị loại ở `lib/hoaDonLk.ts`.
+- `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (thêm 2026-12-14, migration 0002): chỉ hiển thị / lọc, không dùng để tính tiền.
 - Lọc theo `thoi_gian_hoan_thanh` (giờ VN), bỏ ca huỷ / lưu trữ; `ktv` dạng "(id) Tên" hoặc id.
 Khi chưa có API: nút "Đồng bộ DVBH" báo `CHUA_CO_KHOA_DVBH` → dùng mục dự phòng tải file Excel ca DVBH.
 

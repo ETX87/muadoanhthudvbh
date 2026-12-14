@@ -30,7 +30,7 @@ ds = []
 for r in rows[hi + 1:]:
     o = {cot[h]: (v.strftime("%Y-%m-%d") if isinstance(v, datetime.datetime) else v) for h, v in zip(hd, r) if h in cot}
     if o.get("so_ct"): ds.append(o)
-print("Import MISA:", goi("/api/import/misa", {"rows": ds, "ten_file": "So_tien_gui_ngan_hang 261130.xlsx"}))
+print("Import MISA:", goi("/api/import/misa", {"rows": ds, "ten_file": "So_tien_gui_ngan_hang 261130.xlsx", "ly_do": "doi chieu voi Excel T11"}))
 
 th = goi("/api/tong-hop?ky=202611")
 app = {d["id_ktv"]: d for d in th["ktv"]}

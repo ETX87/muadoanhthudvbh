@@ -58,11 +58,11 @@ export default function NhapLieu() {
         <div className="card" style={{ padding: 16 }}>
           <div className="sec">1. Đồng bộ DVBH — {ky ? kyNhan(ky) : "—"}</div>
           <p className="ghichu">Kéo ca hoàn thành từ 26 tháng trước đến hôm nay (tối đa 25 tháng này) từ app DVBH: mã ca, KTV, tỉnh, huyện, ngày tiếp nhận / hoàn thành,
-            doanh thu (đã gồm số sửa DT), nhóm B2B, cờ xuất hoá đơn. Ghi đè ca của kỳ; điều chỉnh tay (vẫn cần mua, chuyển kỳ) giữ nguyên.</p>
+            doanh thu (đã gồm số sửa DT), nhóm B2B, cờ xuất hoá đơn, mô tả lỗi, nhóm / loại yêu cầu. Ghi đè ca của kỳ; điều chỉnh tay (vẫn cần mua, chuyển kỳ) giữ nguyên.</p>
           <button className="btn pri" disabled={!!dang || !ky} onClick={dongBo}>{dang === "dvbh" ? "Đang đồng bộ…" : "Đồng bộ DVBH"}</button>
           <details style={{ marginTop: 10 }}><summary className="ghichu">Dự phòng: tải file Excel ca DVBH</summary>
-            <p className="ghichu">Cột: ID, KTV, Khu vực, Tỉnh, Quận/Huyện, Thời gian tiếp nhận, Thời gian hoàn thành, DT sản phẩm, DT linh kiện, DT dịch vụ, Nhóm ca, Xuất hóa đơn.</p>
-            {oFile("dvbh", importDvbh)} <button className="lnk" onClick={() => taiMau("mau_ca_dvbh.xlsx", Object.keys(MAP_DVBH).filter((k) => !["Mã yêu cầu", "Kỹ thuật viên", "Quận/ huyện", "Thời gian CSKH tiếp nhận"].includes(k)))}>Tải file mẫu</button>
+            <p className="ghichu">Cột: ID, KTV, Khu vực, Tỉnh, Quận/Huyện, Thời gian tiếp nhận, Thời gian hoàn thành, DT sản phẩm, DT linh kiện, DT dịch vụ, Nhóm ca, Xuất hóa đơn, Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu.</p>
+            {oFile("dvbh", importDvbh)} <button className="lnk" onClick={() => taiMau("mau_ca_dvbh.xlsx", Object.keys(MAP_DVBH).filter((k) => !["Mã yêu cầu", "Kỹ thuật viên", "Quận/ huyện", "Thời gian CSKH tiếp nhận", "Mô tả tình trạng lỗi của sản phẩm"].includes(k)))}>Tải file mẫu</button>
           </details>
         </div>
         <div className="card" style={{ padding: 16 }}>

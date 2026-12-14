@@ -8,6 +8,9 @@
 **Kỳ**: doanh thu = ca hoàn thành 26/(N-1) → 25/N; tiền về = ngày hạch toán 1/N → cuối tháng N; tuần thứ 6 → thứ 5.
 Báo cáo = cộng dồn từ đầu kỳ đến ngày chọn ("Chốt đến ngày"); bỏ trống = cả kỳ.
 
+**Dữ liệu ca DVBH** lưu: mã ca, KTV, khu vực, tỉnh, huyện, tiếp nhận, hoàn thành, DT SP / LK / DV, nhóm ca (B2B), xuất hoá đơn,
+mô tả lỗi, nhóm yêu cầu, loại yêu cầu (3 cột cuối chỉ để xem / lọc).
+
 **Mỗi ca** (theo thứ tự, gặp điều kiện đầu tiên thì dừng): B2B (`nhom_ca` = B2B) và chưa bật "Vẫn cần mua" → không mua ·
 tỉnh thuộc "tỉnh không mua" (Hà Nội, Hồ Chí Minh, Bình Dương, Đồng Nai) → không mua · `Tỉnh All` / `Tỉnh Huyện` trong vùng không cần mua
 (bỏ tiền tố Tỉnh/Thành phố/Huyện/Quận/Thị xã, so không phân biệt hoa thường) → không mua · có xuất hoá đơn → không mua.

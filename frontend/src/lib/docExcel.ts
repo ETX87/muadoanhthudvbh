@@ -37,6 +37,7 @@ export const MAP_DVBH: Record<string, string> = {
   "ID": "id", "Mã yêu cầu": "id", "KTV": "ktv", "Kỹ thuật viên": "ktv", "Khu vực": "khu_vuc", "Tỉnh": "tinh", "Quận/Huyện": "quan_huyen", "Quận/ huyện": "quan_huyen",
   "Thời gian tiếp nhận": "thoi_gian_tiep_nhan", "Thời gian CSKH tiếp nhận": "thoi_gian_tiep_nhan", "Thời gian hoàn thành": "thoi_gian_hoan_thanh",
   "DT sản phẩm": "dt_san_pham", "DT linh kiện": "dt_linh_kien", "DT dịch vụ": "dt_dich_vu", "Nhóm ca": "nhom_ca", "Xuất hóa đơn": "xuat_hoa_don",
+  "Mô tả lỗi": "mo_ta_loi", "Mô tả tình trạng lỗi của sản phẩm": "mo_ta_loi", "Nhóm yêu cầu": "nhom_yeu_cau", "Loại yêu cầu": "loai_yeu_cau",
 };
 export const MAP_KHOAN: Record<string, string> = { "ID KTV": "id_ktv", "Số tiền": "so_tien", "Ghi chú": "ghi_chu", "Ngày": "ngay" };
 

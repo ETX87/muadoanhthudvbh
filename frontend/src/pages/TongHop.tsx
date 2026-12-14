@@ -112,7 +112,9 @@ function ChiTietKtv({ id, ky, den, onClose }: { id: string; ky: string; den: str
         {mo && <>
           <BangDemo id="ktv-ca" lenTren={false} tieuDe="Ca DVBH" dong={q.data.ca} khoa={(r: any) => r.id} max={500} tenFile={`ca-${id}-${ky}`}
             cot={[{ k: "id", l: "Mã ca", t: "text" }, { k: "hoan_thanh", l: "Hoàn thành", t: "date", r: (r: any) => ngayDu(r.hoan_thanh) },
-              { k: "tinh", l: "Tỉnh", t: "set" }, { k: "huyen", l: "Huyện", t: "set" }, { k: "dt_lk", l: "DT LK", t: "num", al: "r", r: (r: any) => tien(r.dt_lk) },
+              { k: "tinh", l: "Tỉnh", t: "set" }, { k: "huyen", l: "Huyện", t: "set" },
+              { k: "loai_yeu_cau", l: "Loại yêu cầu", t: "set", v: (r: any) => r.loai_yeu_cau ?? "" },
+              { k: "mo_ta_loi", l: "Mô tả lỗi", t: "text", r: (r: any) => <span className="o-gon" title={r.mo_ta_loi ?? ""}>{r.mo_ta_loi ?? ""}</span> }, { k: "dt_lk", l: "DT LK", t: "num", al: "r", r: (r: any) => tien(r.dt_lk) },
               { k: "ly_do", l: "Không cần mua vì", t: "set", v: (r: any) => r.ly_do || "Cần mua" }, { k: "can_mua", l: "Phải mua", t: "num", al: "r", r: (r: any) => tien(r.can_mua) }]} />
           <div style={{ height: 12 }} />
           <BangDemo id="ktv-tv" lenTren={false} tieuDe="Phiếu thu kế toán" dong={q.data.tien_ve} khoa={(r: any) => `${r.so_ct}#${r.dong}`} max={500} tenFile={`tien-ve-${id}-${ky}`}
