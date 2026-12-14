@@ -22,6 +22,8 @@ tự hạ quyền → chặn; nhắc nhở kỳ 11 ra 26 việc (5 cần xử l�
 **Còn dở:** khoá `LINHKIEN_API_KEY` chưa có — Quản trị app Linh kiện cấp khoá đối tác rồi đặt qua `dat-khoa muadoanhthudvbh LINHKIEN_API_KEY`.
 Kỳ 11 trên bản thật đang "Đang mở" — bấm Chốt kỳ để chốt.
 
+**Đã lên bản thật** 14/12/2026 (giờ VN) · v0.004 · commit `63cb511` · Worker version `21410fe3` · migration 0003 đã chạy trên D1 thật.
+
 ## 2026-12-14 — v0.003 · Lên bản thật lần đầu
 
 **Yêu cầu nguyên văn:** "key đã thêm trong file .env" · "Đồng ý, làm hết"
