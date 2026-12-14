@@ -92,6 +92,47 @@ def thu_202611(bclk, seed):
     open(p, "w", encoding="utf-8").write("\n".join(out) + "\n")
     print(p, n, "ca;", len(out), "lenh")
 
+def misa(file_misa, seed):
+    """File So tien gui ngan hang MISA -> SQL tien_ve, CUNG quy tac route /api/import/misa: khoa (so_ct, dong), ky = thang ngay hach toan,
+    thay toan bo phieu cua thang den ngay lon nhat cua file. Dung khi nap lich su ma khong qua giao dien."""
+    import openpyxl
+    rows = list(openpyxl.load_workbook(file_misa, read_only=True).worksheets[0].iter_rows(values_only=True))
+    hi = next(i for i, r in enumerate(rows) if r and "Số chứng từ" in [str(x or "").strip() for x in r])
+    hd = [str(x or "").strip() for x in rows[hi]]
+    cot = {"Ngày hạch toán": "ngay_ht", "Ngày chứng từ": "ngay_ct", "Số chứng từ": "so_ct", "Diễn giải": "dien_giai", "TK đối ứng": "tk_doi_ung",
+           "Thu": "so_tien", "Mã đối tượng": "ma_dt", "Tên đối tượng": "ten_dt", "Mã nhân viên": "ma_nv", "Tên nhân viên": "ten_nv",
+           "Mục thu/chi": "muc", "Tên mục thu/chi": "ten_muc"}
+    def ngay(v):
+        if isinstance(v, datetime.datetime): return v.strftime("%Y-%m-%d")
+        s = str(v or "").strip()
+        if len(s) >= 10 and s[4] == "-": return s[:10]
+        if "/" in s:
+            d, m, y = s.split()[0].split("/"); return f"{y}-{m.zfill(2)}-{d.zfill(2)}"
+        return None
+    chu = lambda v: None if v is None or str(v).strip() == "" else (str(int(v)) if isinstance(v, float) and v.is_integer() else str(v))
+    lan, ds = {}, []
+    for r in rows[hi + 1:]:
+        o = {cot[h]: v for h, v in zip(hd, r) if h in cot}
+        so_ct = str(o.get("so_ct") or "").strip(); ht = ngay(o.get("ngay_ht"))
+        if not so_ct or not ht: continue
+        lan[so_ct] = lan.get(so_ct, 0) + 1
+        o.update(so_ct=so_ct, dong=lan[so_ct], ngay_ht=ht, ngay_ct=ngay(o.get("ngay_ct")), ky=ht[:4] + ht[5:7])
+        try: o["so_tien"] = float(str(o.get("so_tien") or 0).replace(",", ""))
+        except ValueError: o["so_tien"] = 0.0
+        ds.append(o)
+    out = []
+    for k in sorted({x["ky"] for x in ds}):
+        mx = max(x["ngay_ht"] for x in ds if x["ky"] == k)
+        out.append(f"DELETE FROM tien_ve WHERE ky = '{k}' AND ngay_ht <= '{mx}';")
+    for x in ds:
+        out.append("INSERT OR REPLACE INTO tien_ve (so_ct, dong, ky, ngay_ht, ngay_ct, dien_giai, tk_doi_ung, so_tien, ma_dt, ten_dt, ma_nv, ten_nv, muc, ten_muc) VALUES "
+                   f"({q(x['so_ct'])}, {x['dong']}, {q(x['ky'])}, {q(x['ngay_ht'])}, {q(x['ngay_ct'])}, {q(x.get('dien_giai'))}, {q(chu(x.get('tk_doi_ung')))}, {q(x['so_tien'])}, "
+                   f"{q(chu(x.get('ma_dt')))}, {q(x.get('ten_dt'))}, {q(chu(x.get('ma_nv')))}, {q(x.get('ten_nv'))}, {q(chu(x.get('muc')))}, {q(x.get('ten_muc'))});")
+    p = os.path.join(seed, "misa.sql")
+    open(p, "w", encoding="utf-8").write("\n".join(out) + "\n")
+    print(p, len(ds), "dong phieu")
+
 if __name__ == "__main__":
     if sys.argv[1] == "danh-muc": danh_muc(sys.argv[2])
     elif sys.argv[1] == "thu-202611": thu_202611(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "misa": misa(sys.argv[2], sys.argv[3])

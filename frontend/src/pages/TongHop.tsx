@@ -6,6 +6,8 @@ import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi } from "../gd/Khoi";
 import { TamTruot, useThanhTren } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
+import { useNhacNho } from "./NhacNho";
 import { ngayDu, ngayNgan, thamSo, tien, useKy, kyNhan } from "../lib/ky";
 
 export interface DongKtv {
@@ -26,6 +28,9 @@ export default function TongHop() {
   const [sp, setSp] = useSearchParams();
   const nav = useNavigate();
   const ktvMo = sp.get("ktv");
+  const { nhap } = useQuyen();
+  const nn = useNhacNho();
+  const soCao = (nn.data?.viec ?? []).filter((v) => v.muc_do === "cao").length;
   const q = useQuery({ queryKey: ["tong-hop", ky, den], queryFn: () => api.get<TongHopRes>(`/tong-hop?${thamSo(ky!, den)}`), enabled: !!ky });
   const d = q.data;
   useThanhTren({ tieuDe: "Tổng hợp theo KTV", phu: d ? `DT ${ngayNgan(d.khoang_dt[0])}→${ngayNgan(d.khoang_dt[1])} · Tiền về ${ngayNgan(d.khoang_tv[0])}→${ngayNgan(d.khoang_tv[1])}` : undefined }, [d?.khoang_dt?.[1], d?.khoang_tv?.[1]]);
@@ -69,6 +74,7 @@ export default function TongHop() {
         </div>
         <div className="muted" style={{ fontSize: 12.5, margin: "0 2px 10px" }}>
           {kyNhan(ky)} · Đồng bộ DVBH gần nhất: {lanCuoi("dong_bo") ?? lanCuoi("import_dvbh") ?? "chưa"} · Import MISA gần nhất: {lanCuoi("import_misa") ?? "chưa"}
+          {soCao > 0 && <> · <a className="lnk" style={{ color: "var(--coral-600)" }} onClick={() => nav(`/nhac-nho?${thamSo(ky, den)}`)}>⚠ {soCao} dữ liệu chưa khai báo đủ — xem Nhắc nhở</a></>}
           {(tv.chua_ma?.n ?? 0) > 0 && <> · <a className="lnk" onClick={() => nav(`/tien-ve?${thamSo(ky, den)}`)}>⚠ {tv.chua_ma!.n} phiếu mua LK chưa có mã kế toán</a></>}
         </div>
         <BangDemo id="tong-hop-ktv" cot={cot} dong={d?.ktv ?? []} tieuDe="KTV / CTV / Trạm" khoa={(r) => r.id_ktv} soDongTrang={[20, 50, 100, 500]}
@@ -78,10 +84,10 @@ export default function TongHop() {
             da_mua: tien(rs.reduce((s, x) => s + x.da_mua, 0)), tru_luong: tien(rs.reduce((s, x) => s + x.tru_luong, 0)),
             no_chot: tien(rs.reduce((s, x) => s + x.no_chot, 0)), can_dat: tien(rs.reduce((s, x) => s + x.can_dat, 0)) })}
           trong={q.isLoading ? "Đang tính…" : "Chưa có số liệu kỳ này"} />
-        <ThanhViec buoc={d?.trang_thai === "da_chot" ? "Đã chốt" : "Đang mở"} vaiTro="Admin"
+        {nhap && <ThanhViec buoc={d?.trang_thai === "da_chot" ? "Đã chốt" : "Đang mở"} vaiTro={<VaiTroToi />}
           moTa={d?.trang_thai === "da_chot" ? "Kỳ đã chốt — số liệu sửa sau sẽ cần lý do" : "Thứ 6: đồng bộ DVBH + import file MISA → số chốt đến hết thứ 5"}
           chinh={{ label: "Đồng bộ & Import", onClick: () => nav(`/nhap?${thamSo(ky, den)}`) }}
-          phu={[{ label: "Chốt kỳ", onClick: () => nav(`/chot-ky?${thamSo(ky, den)}`) }, { label: "Theo tuần", onClick: () => nav(`/theo-tuan?${thamSo(ky, den)}`) }]} />
+          phu={[{ label: "Chốt kỳ", onClick: () => nav(`/chot-ky?${thamSo(ky, den)}`) }, { label: "Theo tuần", onClick: () => nav(`/theo-tuan?${thamSo(ky, den)}`) }]} />}
       </>}
       {ktvMo && ky && <ChiTietKtv id={ktvMo} ky={ky} den={den} onClose={() => { const n = new URLSearchParams(sp); n.delete("ktv"); setSp(n); }} />}
     </div>

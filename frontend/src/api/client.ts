@@ -10,6 +10,15 @@ const THONG_DIEP: Record<string, string> = {
   DONG_BO_LOI: "Không kéo được dữ liệu DVBH.",
   FILE_TRONG: "File không có dòng dữ liệu.",
   KHONG_DOC_DUOC_DONG_NAO: "Không đọc được dòng nào (thiếu Số chứng từ / Ngày hạch toán).",
+  KHONG_DU_QUYEN: "Vai trò của bạn không được làm thao tác này.",
+  KHONG_TU_HA_QUYEN: "Không tự hạ quyền / khoá chính mình — nhờ Quản trị khác.",
+  CAN_IT_NHAT_1_ADMIN: "Hệ thống phải còn ít nhất 1 Quản trị.",
+  CAN_CHON_VAI_TRO: "Chọn vai trò trước khi duyệt tài khoản.",
+  DA_CO_TAI_KHOAN: "Email này đã có tài khoản.",
+  EMAIL_SAI: "Email không hợp lệ.",
+  CHUA_CO_KHOA_LINH_KIEN: "Chưa có khoá API app Linh kiện (LINHKIEN_API_KEY) — Quản trị cần cấp khoá đối tác bên app Linh kiện.",
+  LINH_KIEN_LOI: "Không kéo được danh bạ từ app Linh kiện.",
+  CHUA_CO_KHOA_DVBH: "Chưa có khoá API DVBH.",
 };
 export const loiVN = (e: unknown) => {
   if (e instanceof ApiLoi) return (THONG_DIEP[e.ma] ?? e.ma) + (e.chiTiet ? ` (${String((e.chiTiet as any)?.chi_tiet ?? (e.chiTiet as any)?.ky ?? "")})` : "");

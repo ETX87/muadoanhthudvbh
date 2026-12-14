@@ -1,5 +1,27 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-14 — v0.004 · Nạp dữ liệu kỳ 11 lên bản thật · Phân quyền tài khoản · Nhắc nhở dữ liệu chưa đủ
+
+**Yêu cầu nguyên văn:** "sao không thấy dữ liệu chốt tháng 11" · "2. thêm chức năng phân quyền tài khoản" ·
+"3. thêm các chức năng nhắc nhở với các dữ liệu chưa khai báo đủ, như tài khoản ktv mới, chưa có mã misa (kéo api từ linh kiện app về)..."
+
+**Đã làm:**
+- Kỳ 202611 lên bản thật: 17.465 ca, 3.995 dòng phiếu MISA T11, 34 khoản tay, số dư đầu kỳ 11 (script `tao_sql_nap.py` thêm chế độ `misa`
+  cùng quy tắc với import trên giao diện; đã chạy thử local ra đúng số Excel trước khi nạp).
+- Phân quyền: 3 vai trò Quản trị / Nhập liệu / Chỉ xem, trạng thái Chờ duyệt / Đang dùng / Đã khoá; máy chủ chặn theo phương thức + đường dẫn
+  (`middleware/session.ts` `daDuyet`); màn Danh mục › Tài khoản & phân quyền (thêm trước email, duyệt nhanh, đổi vai trò, khoá; không tự hạ quyền,
+  luôn còn ≥ 1 Quản trị; ghi nhật ký); giao diện ẩn nút thao tác theo vai trò.
+- Nhắc nhở (Số liệu › Nhắc nhở, số trên menu): KTV mới chưa có trong danh mục, KTV có ca nhưng chưa có mã MISA, KTV chưa có nhóm, phiếu mua LK
+  mã NV chưa gán KTV, ca không rõ KTV, mã MISA mới / KTV nghỉ bên app Linh kiện, tài khoản chờ duyệt. Nút "Kéo từ Linh kiện" lấy danh bạ KTV + mã MISA
+  (`GET linhkien /api/partner/v1/danh-ba-kho` qua Service Binding) để gợi ý; "Áp dụng gợi ý" ghi KTV + mã kế toán + nhóm sau khi Quản trị kiểm.
+- Migration `0003_phan_quyen_nhac_nho.sql`.
+
+**Kiểm thử (local):** Chỉ xem: xem được, sửa ca / danh mục / chốt / tài khoản → 403; Nhập liệu: sửa ca được, danh mục / chốt / tài khoản → 403;
+tự hạ quyền → chặn; nhắc nhở kỳ 11 ra 26 việc (5 cần xử lý); typecheck sạch.
+
+**Còn dở:** khoá `LINHKIEN_API_KEY` chưa có — Quản trị app Linh kiện cấp khoá đối tác rồi đặt qua `dat-khoa muadoanhthudvbh LINHKIEN_API_KEY`.
+Kỳ 11 trên bản thật đang "Đang mở" — bấm Chốt kỳ để chốt.
+
 ## 2026-12-14 — v0.003 · Lên bản thật lần đầu
 
 **Yêu cầu nguyên văn:** "key đã thêm trong file .env" · "Đồng ý, làm hết"

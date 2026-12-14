@@ -10,6 +10,9 @@ export interface Env {
   SESSION_SECRET: string;
   DVBH_API_BASE: string;
   DVBH_MUA_LK_API_KEY?: string;
+  LINHKIEN_SERVICE: Fetcher;
+  LINHKIEN_API_BASE: string;
+  LINHKIEN_API_KEY?: string;
   LOCAL_DEV_BYPASS_AUTH?: string;
 }
 

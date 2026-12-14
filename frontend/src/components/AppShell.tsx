@@ -6,19 +6,22 @@ import { I } from "../lib/icons";
 import { KhungCtx, TamTruot, type CauHinhTren } from "../gd/ThanhTren";
 import { APP_VERSION } from "../version";
 import { ChonKy, useKy } from "../lib/ky";
+import { coQuyen, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quyen";
+import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
-interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string }
+interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; dem?: "nhac" | "duyet" }
 interface MucGoc { to: string; label: string; icon: keyof typeof I; con: MucCon[] }
 export const NAV: MucGoc[] = [
   { to: "/", label: "Số liệu", icon: "trend", con: [
+    { to: "/nhac-nho", label: "Nhắc nhở", icon: "bell", dem: "nhac" },
     { to: "/", label: "Tổng hợp KTV", icon: "users" },
     { to: "/theo-tuan", label: "Theo tuần", icon: "calendar" },
     { to: "/ca", label: "Ca DVBH", icon: "list" },
     { to: "/tien-ve", label: "Tiền về", icon: "file" },
   ] },
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
-    { to: "/nhap", label: "Đồng bộ & Import", icon: "upload" },
+    { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap" },
     { to: "/chot-ky", label: "Chốt kỳ", icon: "check" },
     { to: "/nhat-ky", label: "Nhật ký", icon: "clock" },
   ] },
@@ -28,10 +31,10 @@ export const NAV: MucGoc[] = [
     { to: "/danh-muc/cong-ty-nop-thay", label: "Công ty nộp thay", icon: "clipboard" },
     { to: "/danh-muc/vung-khong-can-mua", label: "Vùng không cần mua", icon: "filter" },
     { to: "/danh-muc/cau-hinh", label: "Tỷ lệ & cấu hình", icon: "gear" },
+    { to: "/tai-khoan", label: "Tài khoản & phân quyền", icon: "shield", quyen: "quan_tri", dem: "duyet" },
   ] },
 ];
 
-interface Me { email: string; ten: string | null; vai_tro: string | null; trang_thai_duyet: string }
 const chuDau = (n: string) => n.split(/[ .@]/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 
 export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
@@ -57,6 +60,10 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const mucDang = goc.con.find((c) => conOn(c.to));
   const tieuDe = tren?.tieuDe ?? mucDang?.label ?? "Mua doanh thu DVBH";
   const ten = me.ten ?? me.email;
+  const nn = useNhacNho();
+  const soNhac = (nn.data?.viec ?? []).filter((v) => v.muc_do !== "thap").length;
+  const demMuc = (c: MucCon) => (c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
+  const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen);
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
     enabled: tnMo && q.trim().length >= 2, staleTime: 30_000 });
@@ -82,16 +89,16 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
 
           <nav className="nav" aria-label="Menu chính">
             <img className="logo" src="/icon-192.png" alt="Mua doanh thu DVBH" title="Mua doanh thu DVBH" style={{ cursor: "pointer" }} onClick={() => nav(`/${qs}`)} />
-            {NAV.map((n) => { const Icon = I[n.icon]; return (
-              <Link key={n.to} to={n.to + qs} className={n === goc ? "on" : ""} title={n.label}><Icon />{n.label}</Link>); })}
+            {NAV.map((n) => { const Icon = I[n.icon]; const v = n.con.filter(hien).reduce((s, c) => s + demMuc(c), 0); return (
+              <Link key={n.to} to={n.to + qs} className={n === goc ? "on" : ""} title={n.label}><Icon />{n.label}{v > 0 && <span className="bd">{v > 99 ? "99+" : v}</span>}</Link>); })}
             <div className="sp" />
             <a role="button" title={ten} onClick={() => setTam("taikhoan")}><span className="av">{chuDau(ten)}</span>{ten.split(/[ @]/)[0]}</a>
           </nav>
 
           <aside className="side gd-p" aria-label={`Menu ${goc.label}`}>
             <div className="shd"><b>{goc.label}</b><button className="icb c2t" onClick={() => setC2An((v) => { localStorage.setItem("c2-an", v ? "0" : "1"); return !v; })} title="Thu gọn cột">«</button></div>
-            {goc.con.map((c) => { const CI = I[c.icon]; return (
-              <Link key={c.to} to={c.to + qs} className={`it${conOn(c.to) ? " on" : ""}`}><CI /><span className="l">{c.label}</span></Link>); })}
+            {goc.con.filter(hien).map((c) => { const CI = I[c.icon]; const n = demMuc(c); return (
+              <Link key={c.to} to={c.to + qs} className={`it${conOn(c.to) ? " on" : ""}`}><CI /><span className="l">{c.label}</span>{n > 0 && <span className="n red">{n}</span>}</Link>); })}
           </aside>
 
           <main className={`main${soDock > 0 ? "" : " nodock"}`}>
@@ -137,13 +144,13 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
         {tam === "luoi" && <>
           <div className="scrim open" onClick={() => setTam(null)} />
           <div className="sheet open" role="dialog" aria-label="Chuyển mục"><div className="grab" /><h5>Chuyển mục</h5>
-            <div className="mgrid">{NAV.flatMap((n) => n.con).map((c) => { const CI = I[c.icon]; return (
+            <div className="mgrid">{NAV.flatMap((n) => n.con).filter(hien).map((c) => { const CI = I[c.icon]; return (
               <Link key={c.to} to={c.to + qs} className={conOn(c.to) ? "on" : ""}><span className="ic"><CI /></span>{c.label}</Link>); })}</div>
           </div>
         </>}
         {tam === "taikhoan" && (
           <TamTruot tieuDe="Tài khoản" onClose={() => setTam(null)} nutOk="Đăng xuất" okCls="warn" onOk={() => api.post("/auth/logout").then(() => (location.href = "/"))}>
-            <b style={{ fontSize: 16 }}>{ten}</b><div className="muted">{me.email} · Quản trị</div>
+            <b style={{ fontSize: 16 }}>{ten}</b><div className="muted">{me.email} · {TEN_VAI_TRO[me.vai_tro ?? ""] ?? me.vai_tro}</div>
             <div className="muted" style={{ marginTop: 14, fontSize: 12.5 }}>Phiên bản v{APP_VERSION}</div>
           </TamTruot>
         )}

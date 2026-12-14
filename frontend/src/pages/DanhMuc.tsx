@@ -6,6 +6,7 @@ import { BangDemo, type CotBang } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
 import { docFile, taiMau } from "../lib/docExcel";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
 
 interface DinhNghia { ten: string; khoa: string[]; cot: { k: string; l: string; t?: "text" | "set" | "num"; chon?: string[] }[]; ghi: string }
 const BANG: Record<string, DinhNghia> = {
@@ -32,6 +33,7 @@ function BangDanhMuc({ bang }: { bang: string }) {
   const toast = useToast();
   const [sua, setSua] = useState<null | { cu?: Record<string, any>; gt: Record<string, any> }>(null);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
+  const { quanTri } = useQuyen();
   const q = useQuery({ queryKey: ["dm", bang], queryFn: () => api.get<{ rows: Record<string, any>[] }>(`/danh-muc/${bang}`) });
   useThanhTren({ tieuDe: d.ten }, [bang]);
   const k = (r: Record<string, any>) => d.khoa.map((x) => r[x]).join("|");
@@ -55,13 +57,13 @@ function BangDanhMuc({ bang }: { bang: string }) {
   return (
     <div className="gd-p">
       <p className="ghichu" style={{ margin: "0 2px 10px" }}>{d.ghi}</p>
-      <BangDemo id={`dm-${bang}`} cot={cot} dong={q.data?.rows ?? []} tieuDe={d.ten} khoa={k} chon={chon} onChon={setChon} soDongTrang={[20, 50, 100, 500]}
-        bam={(r) => setSua({ cu: r, gt: { ...r } })} tenFile={`danh-muc-${bang}`} trong={q.isLoading ? "Đang tải…" : "Chưa có dòng nào"} />
-      <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size}` : d.ten} buocXanh={chon.size > 0} vaiTro="Admin" moTa="Bấm 1 dòng để sửa · Import Excel cùng tiêu đề cột để thêm / ghi đè hàng loạt"
+      <BangDemo id={`dm-${bang}`} cot={cot} dong={q.data?.rows ?? []} tieuDe={d.ten} khoa={k} chon={quanTri ? chon : undefined} onChon={quanTri ? setChon : undefined} soDongTrang={[20, 50, 100, 500]}
+        bam={quanTri ? (r) => setSua({ cu: r, gt: { ...r } }) : undefined} tenFile={`danh-muc-${bang}`} trong={q.isLoading ? "Đang tải…" : "Chưa có dòng nào"} />
+      {quanTri && <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size}` : d.ten} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />} moTa="Bấm 1 dòng để sửa · Import Excel cùng tiêu đề cột để thêm / ghi đè hàng loạt"
         chinh={{ label: "+ Thêm", onClick: () => setSua({ gt: {} }) }}
         phu={[...(chon.size ? [{ label: "Xoá đã chọn", onClick: xoa, nguyHiem: true }] : []),
           { label: "Import Excel…", onClick: () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".xlsx,.xls"; i.onchange = () => i.files?.[0] && importFile(i.files[0]); i.click(); } },
-          { label: "Tải file mẫu", onClick: () => taiMau(`mau-${bang}.xlsx`, d.cot.map((c) => c.l)) }]} />
+          { label: "Tải file mẫu", onClick: () => taiMau(`mau-${bang}.xlsx`, d.cot.map((c) => c.l)) }]} />}
       {sua && <TamTruot tieuDe={sua.cu ? `Sửa — ${k(sua.cu)}` : `Thêm — ${d.ten}`} onClose={() => setSua(null)} nutOk="Lưu" onOk={luu}>
         <div className="form-luoi">{d.cot.map((c) => <label key={c.k}>{c.l}
           {c.chon ? <select value={String(sua.gt[c.k] ?? "0")} onChange={(e) => setSua({ ...sua, gt: { ...sua.gt, [c.k]: e.target.value } })}>{c.chon.map((x) => <option key={x}>{x}</option>)}</select>
@@ -76,6 +78,7 @@ function CauHinh() {
   const qc = useQueryClient();
   const toast = useToast();
   useThanhTren({ tieuDe: "Tỷ lệ & cấu hình" }, []);
+  const { quanTri } = useQuyen();
   const q = useQuery({ queryKey: ["cau-hinh"], queryFn: () => api.get<{ ty_le_tinh: number; ty_le_hn_hcm: number; tinh_khong_mua: string[]; nhom_phai_mua: string[] }>("/cau-hinh") });
   const [gt, setGt] = useState<Record<string, string>>({});
   useEffect(() => { if (q.data) setGt({ ty_le_tinh: String(q.data.ty_le_tinh * 100), ty_le_hn_hcm: String(q.data.ty_le_hn_hcm * 100),
@@ -95,7 +98,7 @@ function CauHinh() {
         <div className="form-luoi" style={{ marginTop: 10 }}>{o("tinh_khong_mua", "Tỉnh không phải mua (cách nhau dấu phẩy)")}{o("nhom_phai_mua", "Nhóm KTV tính tiền về (dấu phẩy)")}</div>
         <p className="ghichu">Đổi cấu hình áp dụng cho kỳ chưa chốt; kỳ đã chốt giữ số đã chốt. Mọi lần lưu ghi nhật ký.</p>
       </div>
-      <ThanhViec buoc="Cấu hình" vaiTro="Admin" moTa="Tỷ lệ 55,5% tỉnh · 90% HN/HCM (hiện HN/HCM không phải mua)" chinh={{ label: "Lưu cấu hình", onClick: luu }} />
+      {quanTri && <ThanhViec buoc="Cấu hình" vaiTro={<VaiTroToi />} moTa="Tỷ lệ 55,5% tỉnh · 90% HN/HCM (hiện HN/HCM không phải mua)" chinh={{ label: "Lưu cấu hình", onClick: luu }} />}
     </div>
   );
 }

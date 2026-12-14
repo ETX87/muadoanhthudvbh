@@ -12,9 +12,11 @@ chốt đến thời điểm làm báo cáo.
 
 | Vai trò | Quyền |
 |---|---|
-| Admin | Toàn quyền: đồng bộ, import, sửa bảng điều chỉnh, chốt kỳ, xem mọi báo cáo |
+| Quản trị | Toàn quyền: đồng bộ, import, danh mục, cấu hình, chốt kỳ, tài khoản & phân quyền, nhắc nhở (kéo / áp dụng) |
+| Nhập liệu | Xem + đồng bộ DVBH, import MISA / ca / khoản tay, điều chỉnh ca |
+| Chỉ xem | Xem mọi báo cáo, xuất Excel |
 
-(Chỉ Admin dùng ở giai đoạn đầu. KTV / quản lý khu vực xem số: để sau.)
+Đăng nhập Google; tài khoản mới = Chờ duyệt tới khi Quản trị cấp vai trò (2026-12-14).
 
 ## 3. Kỳ tính
 
@@ -104,6 +106,8 @@ F:H (tỉnh → nhóm dịch vụ), J:L (công ty nộp thay: mã đối tượn
 | Theo tuần | Mỗi tuần (thứ 6 → thứ 5): cần mua phát sinh, đã mua phát sinh, còn thiếu luỹ kế |
 | Đồng bộ & Import | Nút Đồng bộ DVBH, tải file MISA, trừ lương, cắt mã; lịch sử lần chạy |
 | Danh mục | KTV (đối chiếu mã MISA, đang hoạt động / đã nghỉ), DS khu vực không cần mua, tỷ lệ, điều chỉnh tay |
+| Nhắc nhở | Dữ liệu khai báo chưa đủ (KTV mới, chưa mã MISA, chưa nhóm, phiếu chưa gán KTV…) + gợi ý từ app Linh kiện, áp dụng 1 bấm |
+| Tài khoản & phân quyền | Thêm / duyệt / đổi vai trò / khoá tài khoản |
 | Chốt kỳ & Nhật ký | Chốt kỳ, mở sửa kỳ vừa chốt (có lý do), nhật ký sửa |
 
 Công cụ (tìm, lọc, cột, Excel) nằm trên 1 dòng thanh trên; nút tác động (Đồng bộ, Import, Chốt kỳ) ở thanh hành động đáy.

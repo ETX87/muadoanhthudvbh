@@ -25,6 +25,11 @@
 | `POST /so-du-dau-ky` | số dư đầu kỳ nhập tay |
 | `POST /chot-ky` | chốt / chốt lại (lưu `chot_ky_ktv`) |
 | `GET /nhat-ky`, `GET /lan-chay`, `GET /tim-nhanh?q` | |
+| `GET/POST /tai-khoan`, `PUT /tai-khoan/:email` | phân quyền (routes/quanTri.ts) |
+| `GET /nhac-nho?ky`, `POST /nhac-nho/dong-bo-linh-kien`, `POST /nhac-nho/ap-dung` | nhắc nhở + danh bạ Linh kiện (bảng `lk_danh_ba`) |
+
+Quyền: `middleware/session.ts` `daDuyet` + `coQuyen` (bản sao FE `frontend/src/lib/quyen.tsx`). Service Binding `LINHKIEN_SERVICE` → Worker `linhkien`,
+khoá `LINHKIEN_API_KEY` (đối tác app Linh kiện cấp, chưa có).
 
 ## Hợp đồng API phía DVBH (CHƯA làm bên repo `cloudflare smarttrade base`)
 

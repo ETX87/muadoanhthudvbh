@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { thamSo, tien, useKy } from "../lib/ky";
 
 interface Phieu { so_ct: string; dong: number; ngay_ht: string; dien_giai: string | null; so_tien: number; ma_dt: string | null; ten_dt: string | null; ma_nv: string | null;
@@ -16,6 +17,7 @@ const LOAI_KHOAN: Record<string, string> = { tru_luong: "Trừ lương", cat_ma:
 
 export default function TienVe() {
   const { ky, den, daChot } = useKy();
+  const { nhap, quanTri } = useQuyen();
   const qc = useQueryClient();
   const toast = useToast();
   const nav = useNavigate();
@@ -53,11 +55,11 @@ export default function TienVe() {
         cot={[{ k: "loai", l: "Loại", t: "set", v: (r) => LOAI_KHOAN[r.loai] ?? r.loai }, { k: "id_ktv", l: "ID KTV", t: "text" },
           { k: "so_tien", l: "Số tiền", t: "num", al: "r", r: (r) => tien(r.so_tien) }, { k: "ghi_chu", l: "Ghi chú", t: "text" },
           { k: "tao_boi", l: "Người nhập", t: "set" }, { k: "tao_luc", l: "Lúc", t: "date" },
-          { k: "x", l: "", r: (r) => <button className="lnk" onClick={(e) => { e.stopPropagation(); xoa(r); }}>Xoá</button> }]} />
-      <ThanhViec buoc="Tiền về" vaiTro="Admin" moTa="Phiếu ⚠ chưa có mã KT: thêm mã ở Danh mục › Mã kế toán; công ty nộp thay: Danh mục › Công ty nộp thay"
+          { k: "x", l: "", r: (r) => !nhap ? null : <button className="lnk" onClick={(e) => { e.stopPropagation(); xoa(r); }}>Xoá</button> }]} />
+      {nhap && <ThanhViec buoc="Tiền về" vaiTro={<VaiTroToi />} moTa="Phiếu ⚠ chưa có mã KT: thêm mã ở Danh mục › Mã kế toán; công ty nộp thay: Danh mục › Công ty nộp thay"
         chinh={{ label: "Import file MISA", onClick: () => nav(`/nhap?${thamSo(ky ?? "", den)}`) }}
-        phu={[{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
-          { label: "Công ty nộp thay", onClick: () => nav(`/danh-muc/cong-ty-nop-thay?${thamSo(ky ?? "", den)}`) }]} />
+        phu={!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
+          { label: "Công ty nộp thay", onClick: () => nav(`/danh-muc/cong-ty-nop-thay?${thamSo(ky ?? "", den)}`) }]} />}
     </div>
   );
 }

@@ -1,13 +1,15 @@
 import { Hono, type Context } from "hono";
 import type { Env } from "../types";
-import { verifySessionMiddleware, chiAdmin } from "../middleware/session";
+import { verifySessionMiddleware, daDuyet } from "../middleware/session";
+import { dangKyQuanTri } from "./quanTri";
 import { tinhKy, docCauHinh } from "../lib/tinh";
 import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } from "../lib/ky";
 import { chuanCa, chuanNgay, ghiCaKy, keoCaDvbh, type CaVao } from "../lib/dvbh";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
-r.use("*", verifySessionMiddleware, chiAdmin);
+r.use("*", verifySessionMiddleware, daDuyet);
+dangKyQuanTri(r);
 
 const nguoi = (c: C) => c.get("user").email;
 const denHopLe = (s: string | undefined) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);

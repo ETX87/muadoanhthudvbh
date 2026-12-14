@@ -4,10 +4,12 @@ import { api, loiVN } from "../api/client";
 import { BangDemo } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyCong, kyNhan, ngayDu, useKy, type KyRow } from "../lib/ky";
 
 export function ChotKy() {
   const { ky, ds, daChot } = useKy();
+  const { quanTri } = useQuyen();
   const qc = useQueryClient();
   const toast = useToast();
   const [mo, setMo] = useState(false);
@@ -33,7 +35,7 @@ export function ChotKy() {
         <b>Khi nào chốt:</b> sau khi có file MISA đủ tháng (hết ngày cuối tháng) — doanh thu đã đủ từ ngày 25. Chốt = lưu ảnh số liệu từng KTV;
         "Nợ chốt kỳ" thành "Còn thiếu kỳ trước" của kỳ sau. Kỳ đã chốt vẫn sửa được (có lý do, ghi nhật ký) tới khi kỳ kế tiếp chốt — sửa xong bấm "Chốt lại".
       </div>
-      {ky && <ThanhViec buoc={kyNhan(ky)} vaiTro="Admin" moTa={khoa ? "Đã khoá — kỳ kế tiếp đã chốt" : daChot ? "Đã chốt — có thể chốt lại (cần lý do)" : "Đang mở"}
+      {ky && quanTri && <ThanhViec buoc={kyNhan(ky)} vaiTro={<VaiTroToi />} moTa={khoa ? "Đã khoá — kỳ kế tiếp đã chốt" : daChot ? "Đã chốt — có thể chốt lại (cần lý do)" : "Đang mở"}
         chinh={khoa ? null : { label: daChot ? "Chốt lại" : "Chốt kỳ", onClick: () => setMo(true) }} />}
       {mo && ky && <TamTruot tieuDe={`${daChot ? "Chốt lại" : "Chốt"} ${kyNhan(ky)}`} onClose={() => setMo(false)} nutOk={daChot ? "Chốt lại" : "Chốt kỳ"} onOk={chot}>
         <p className="ghichu">Số liệu tính đến hết kỳ (không theo ô ngày). Sau khi chốt, kỳ {kyNhan(kyCong(ky, 1))} lấy nợ chốt làm số dư đầu kỳ (trừ khi đã nhập số dư tay).</p>

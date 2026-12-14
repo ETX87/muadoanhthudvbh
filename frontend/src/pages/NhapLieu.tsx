@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo } from "../gd/Bang";
 import { useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { docFile, MAP_DVBH, MAP_KHOAN, MAP_MISA, taiMau } from "../lib/docExcel";
 import { kyNhan, ngayDu, useKy } from "../lib/ky";
 
@@ -22,6 +23,7 @@ export default function NhapLieu() {
   const [thayThe, setThayThe] = useState(true);
   const lan = useQuery({ queryKey: ["lan-chay"], queryFn: () => api.get<{ rows: LanChay[] }>("/lan-chay") });
   useThanhTren({ tieuDe: "Đồng bộ & Import" }, []);
+  const { nhap } = useQuyen();
   const xong = (s: string) => { setKq(s); toast(s.split("\n")[0]); qc.invalidateQueries(); };
   const chay = async (ten: string, f: () => Promise<string>) => {
     setDang(ten); setKq("");
@@ -52,6 +54,7 @@ export default function NhapLieu() {
     <input type="file" accept=".xlsx,.xls,.xlsm" disabled={!!dang || !ky} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) fn(f); }} />
   );
 
+  if (!nhap) return <div className="gd-p"><div className="empty">Vai trò Chỉ xem không được đồng bộ / import. Liên hệ Quản trị nếu cần.</div></div>;
   return (
     <div className="gd-p">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: 14 }}>
@@ -94,7 +97,7 @@ export default function NhapLieu() {
         cot={[{ k: "luc", l: "Lúc", t: "date", r: (r) => `${ngayDu(r.luc)} ${r.luc.slice(11, 16)}` }, { k: "loai", l: "Loại", t: "set", v: (r) => TEN_LOAI[r.loai] ?? r.loai },
           { k: "ky", l: "Kỳ", t: "set" }, { k: "ten_file", l: "File", t: "text" }, { k: "so_dong", l: "Số dòng", t: "num", al: "r" }, { k: "nguoi", l: "Người", t: "set" },
           { k: "ket_qua", l: "Kết quả", t: "text", r: (r) => <span className="o-gon" title={r.ket_qua ?? ""}>{r.ket_qua}</span> }]} />
-      <ThanhViec buoc="Nhập liệu thứ 6" vaiTro="Admin" moTa="1 · Đồng bộ DVBH → 2 · Import file MISA → xem Tổng hợp (chọn ngày = hết thứ 5)"
+      <ThanhViec buoc="Nhập liệu thứ 6" vaiTro={<VaiTroToi />} moTa="1 · Đồng bộ DVBH → 2 · Import file MISA → xem Tổng hợp (chọn ngày = hết thứ 5)"
         chinh={{ label: dang === "dvbh" ? "Đang đồng bộ…" : "Đồng bộ DVBH", onClick: dongBo, tat: !!dang || !ky }} />
     </div>
   );

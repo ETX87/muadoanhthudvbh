@@ -5,7 +5,7 @@
 ## Hệ thống là gì
 
 App Cloudflare Workers (Hono) + D1 + React tính **tiền linh kiện KTV / CTV / Trạm phải mua theo doanh thu DVBH**, so với tiền đã mua
-(file kế toán MISA) → số còn thiếu cần đặt hàng. Thay file Excel "BC mua LK" làm tay. Chỉ Admin dùng.
+(file kế toán MISA) → số còn thiếu cần đặt hàng. Thay file Excel "BC mua LK" làm tay. Vai trò: Quản trị / Nhập liệu / Chỉ xem.
 Địa chỉ: `muadoanhthudvbh.dichvu3t.workers.dev`. Repo: `ETX87/muadoanhthudvbh` (remote `etx87`).
 
 ## Lệnh
@@ -42,6 +42,8 @@ python scripts/doi_chieu_202611.py "<MISA>.xlsx" "<BC mua LK>.xlsx"  # so app v�
 | Cần mua mỗi ca, phân loại phiếu thu (logic sheet A3), cộng theo KTV | `backend/src/lib/tinh.ts` (`tinhKy`, `phanLoaiTienVe`) |
 | Kéo / ghi ca DVBH | `backend/src/lib/dvbh.ts` |
 | Khoá sửa kỳ đã chốt (cần lý do, nhật ký) | `kiemTraSua()` trong `backend/src/routes/api.ts` |
+| Phân quyền (Quản trị / Nhập liệu / Chỉ xem) | `backend/src/middleware/session.ts` (`daDuyet`, `coQuyen`) — bản sao FE `frontend/src/lib/quyen.tsx` |
+| Nhắc nhở dữ liệu thiếu + danh bạ Linh kiện | `backend/src/routes/quanTri.ts` |
 | Giao diện | bộ khung 3T (`frontend/src/gd/`, `components/`), màu xanh ở `frontend/src/theme.css` |
 
 ## Tài liệu

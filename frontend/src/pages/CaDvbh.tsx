@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyCong, kyNhan, ngayDu, thamSo, tien, useKy } from "../lib/ky";
 
 interface Ca {
@@ -15,6 +16,7 @@ interface Ca {
 
 export default function CaDvbh() {
   const { ky, den, daChot } = useKy();
+  const { nhap } = useQuyen();
   const qc = useQueryClient();
   const toast = useToast();
   const [chon, setChon] = useState<Set<string | number>>(new Set());
@@ -55,15 +57,15 @@ export default function CaDvbh() {
   };
   return (
     <div className="gd-p">
-      <BangDemo id="ca-dvbh" cot={cot} dong={ca} tieuDe="Ca DVBH" khoa={(r) => r.id} chon={chon} onChon={setChon} soDongTrang={[20, 50, 100, 200]}
+      <BangDemo id="ca-dvbh" cot={cot} dong={ca} tieuDe="Ca DVBH" khoa={(r) => r.id} chon={nhap ? chon : undefined} onChon={nhap ? setChon : undefined} soDongTrang={[20, 50, 100, 200]}
         anMacDinh={["khu_vuc", "tiep_nhan", "dt_sp", "dt_dv", "ty_le", "chuyen_ky"]} tenFile={`ca-dvbh-${ky}`}
         chanCot={(rs) => ({ dt_lk: tien(rs.reduce((s, x) => s + x.dt_lk, 0)), can_mua: tien(rs.reduce((s, x) => s + x.can_mua, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Chưa có ca — bấm Đồng bộ DVBH ở màn Nhập liệu"} />
-      <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} ca` : "Ca DVBH"} buocXanh={chon.size > 0} vaiTro="Admin"
+      {nhap && <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} ca` : "Ca DVBH"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
         moTa={chon.size ? "Bật / tắt ngoại lệ B2B, chuyển kỳ, ghi chú cho các ca đã tick" : "Tick ca B2B ngoại lệ → \"Vẫn cần mua\""}
         chinh={chon.size ? { label: "Vẫn cần mua", onClick: () => setTam({ loai: "van" }) } : null}
         phu={chon.size ? [{ label: "Bỏ \"vẫn cần mua\"", onClick: () => setTam({ loai: "bo" }) }, { label: "Chuyển kỳ…", onClick: () => setTam({ loai: "chuyen" }) },
-          { label: "Ghi chú…", onClick: () => setTam({ loai: "ghichu" }) }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }] : []} />
+          { label: "Ghi chú…", onClick: () => setTam({ loai: "ghichu" }) }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }] : []} />}
       {tam && ky && <TamDieuChinh loai={tam.loai} ky={ky} daChot={daChot} soCa={ids.length} onClose={() => setTam(null)} onLuu={luu} />}
     </div>
   );

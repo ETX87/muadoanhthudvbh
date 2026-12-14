@@ -9,13 +9,15 @@
   // D1 that tao 2026-12-14 (chu he thong dong y), region APAC.
   "d1_databases": [{ "binding": "DB", "database_name": "muadoanhthudvbh-db", "database_id": "583a49aa-802f-4007-922a-478ea064f4d7", "migrations_dir": "migrations" }],
   // Service Binding toi Worker "dvbh" - fetch() thang workers.dev cung tai khoan bi loi 1042 (xem skill qlbh3t-cf-integrations).
-  "services": [{ "binding": "DVBH_SERVICE", "service": "dvbh" }],
+  // LINHKIEN_SERVICE: keo danh ba KTV + ma MISA (GET /api/partner/v1/danh-ba-kho) cho man Nhac nho.
+  "services": [{ "binding": "DVBH_SERVICE", "service": "dvbh" }, { "binding": "LINHKIEN_SERVICE", "service": "linhkien" }],
   "vars": {
     "BOOTSTRAP_ADMIN_EMAIL": "smarttrade.vp@gmail.com",
     "GOOGLE_REDIRECT_URI": "https://muadoanhthudvbh.dichvu3t.workers.dev/api/auth/callback",
     "FRONTEND_URL": "https://muadoanhthudvbh.dichvu3t.workers.dev",
-    "DVBH_API_BASE": "https://dvbh.dichvu3t.workers.dev"
+    "DVBH_API_BASE": "https://dvbh.dichvu3t.workers.dev",
+    "LINHKIEN_API_BASE": "https://linhkien.dichvu3t.workers.dev"
   }
   // Secret (wrangler secret put, ban goc luu kho etx87-khoa qua `dat-khoa` TRUOC):
-  //   SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DVBH_MUA_LK_API_KEY
+  //   SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DVBH_MUA_LK_API_KEY, LINHKIEN_API_KEY
 }

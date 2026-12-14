@@ -9,8 +9,11 @@ import TienVe from "./pages/TienVe";
 import NhapLieu from "./pages/NhapLieu";
 import DanhMuc from "./pages/DanhMuc";
 import { ChotKy, NhatKy } from "./pages/ChotKy";
+import TaiKhoan from "./pages/TaiKhoan";
+import NhacNho from "./pages/NhacNho";
+import { MeCtx, VAI_TRO, TEN_TRANG_THAI, useQuyen } from "./lib/quyen";
 
-interface Me { email: string; ten: string | null; vai_tro: string | null; trang_thai_duyet: string }
+import type { Me } from "./lib/quyen";
 
 export default function App() {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<{ user: Me }>("/auth/me"), retry: false });
@@ -20,18 +23,19 @@ export default function App() {
       <div className="dang-nhap"><div className="the">
         <img src="/icon-192.png" alt="" width={64} height={64} style={{ borderRadius: 16 }} />
         <h2 style={{ margin: "12px 0 4px" }}>Mua doanh thu DVBH</h2>
-        <div style={{ color: "#6e6e73" }}>Tiền mua linh kiện theo doanh thu DVBH — chỉ dành cho Admin</div>
+        <div style={{ color: "#6e6e73" }}>Tiền mua linh kiện theo doanh thu DVBH</div>
         <a href="/api/auth/login">Đăng nhập bằng Google</a>
       </div></div>
     );
   }
   const u = me.data.user;
-  if (u.vai_tro !== "Admin" || u.trang_thai_duyet !== "Da duyet") {
-    return <div className="dang-nhap"><div className="the"><h3>Chưa được cấp quyền</h3><div style={{ color: "#6e6e73" }}>{u.email} chưa là Admin của app này. Liên hệ quản trị hệ thống.</div>
+  if (u.trang_thai_duyet !== "Da duyet" || !VAI_TRO.includes(u.vai_tro as any)) {
+    return <div className="dang-nhap"><div className="the"><h3>{u.trang_thai_duyet === "Khoa" ? "Tài khoản đã bị khoá" : "Đang chờ Quản trị duyệt"}</h3>
+      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. Báo Quản trị app vào Danh mục › Tài khoản để cấp vai trò.</div>
       <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>Đăng xuất</a></div></div>;
   }
   return (
-    <AppShell me={u}>
+    <MeCtx.Provider value={u}><AppShell me={u}>
       <Routes>
         <Route path="/" element={<TongHop />} />
         <Route path="/theo-tuan" element={<TheoTuan />} />
@@ -42,8 +46,14 @@ export default function App() {
         <Route path="/nhat-ky" element={<NhatKy />} />
         <Route path="/danh-muc" element={<DanhMuc />} />
         <Route path="/danh-muc/:bang" element={<DanhMuc />} />
+        <Route path="/nhac-nho" element={<NhacNho />} />
+        <Route path="/tai-khoan" element={<ChiQuanTri><TaiKhoan /></ChiQuanTri>} />
         <Route path="*" element={<TongHop />} />
       </Routes>
-    </AppShell>
+    </AppShell></MeCtx.Provider>
   );
+}
+
+function ChiQuanTri({ children }: { children: JSX.Element }) {
+  return useQuyen().quanTri ? children : <div className="gd-p"><div className="empty">Chỉ Quản trị xem được màn này.</div></div>;
 }

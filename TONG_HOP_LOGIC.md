@@ -28,6 +28,13 @@ Còn thiếu kỳ trước = số dư nhập tay của kỳ (kỳ 202612 = nợ 
 **Chốt kỳ**: lưu ảnh số từng KTV (`chot_ky_ktv`). Kỳ đã chốt: mọi sửa (đồng bộ, import, điều chỉnh ca, khoản tay, chốt lại) cần lý do + ghi nhật ký,
 chỉ được khi kỳ kế tiếp chưa chốt. Kỳ kế tiếp đã chốt → khoá hẳn (sai sót điều chỉnh ở kỳ đang mở).
 
+**Phân quyền**: Quản trị (toàn quyền) · Nhập liệu (xem + đồng bộ, import, điều chỉnh ca, khoản tay) · Chỉ xem. Mọi GET = xem; thao tác khác = nhập;
+danh mục / cấu hình / số dư / chốt kỳ / tài khoản / nhắc nhở (kéo, áp dụng) = quản trị. Tài khoản mới đăng nhập = Chờ duyệt.
+
+**Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
+phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
+Gợi ý lấy từ danh bạ app Linh kiện (`ma_ktv` = ID DVBH, `ma_misa`); chỉ ghi vào danh mục khi Quản trị bấm Áp dụng.
+
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
 truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"
 thấp hơn Excel 24,4 tr.
