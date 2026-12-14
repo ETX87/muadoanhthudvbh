@@ -72,12 +72,13 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
     if (!kyHopLe(ky)) return c.json({ error: "KY_SAI" }, 400);
     const db = c.env.DB;
     const kq = await tinhKy(db, ky, null);
-    const [ktvRs, maRs, lkRs, lkLuc, choDuyet] = await db.batch([
+    const [ktvRs, maRs, lkRs, lkLuc, choDuyet, boQuaRs] = await db.batch([
       db.prepare("SELECT id_ktv, ten, nhom, da_nghi FROM ktv"),
       db.prepare("SELECT ma_kt, id_ktv, nhom FROM ma_ke_toan"),
       db.prepare("SELECT * FROM lk_danh_ba"),
       db.prepare("SELECT MAX(cap_nhat_luc) AS luc, COUNT(*) AS n FROM lk_danh_ba"),
       db.prepare("SELECT COUNT(*) AS n FROM users WHERE trang_thai_duyet = 'Cho duyet'"),
+      db.prepare("SELECT id, ten, ly_do, nguoi, luc FROM nhac_nho_bo_qua ORDER BY luc DESC"),
     ]);
     const ktv = new Map((ktvRs.results as any[]).map((k) => [k.id_ktv, k]));
     const maTheoId = new Map<string, string[]>();
@@ -98,10 +99,12 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
     const viec: { loai: string; muc_do: "cao" | "vua" | "thap"; id: string; ten: string | null; chi_tiet: string; so_tien: number; goi_y: any }[] = [];
     for (const [id, d] of caKtv) {
       const k = ktv.get(id);
-      if (!k) viec.push({ loai: "KTV mới (chưa có trong danh mục)", muc_do: "cao", id, ten: d.ten, chi_tiet: `${d.so_ca} ca trong kỳ`, so_tien: d.can_mua, goi_y: goiY(id) });
-      if (!maTheoId.has(id)) viec.push({ loai: "Chưa có mã MISA (mã kế toán)", muc_do: d.can_mua > 0 ? "cao" : "vua", id, ten: k?.ten ?? d.ten,
+      // 1 KTV = 1 dong (chu he thong 2026-12-14 "bi trung canh bao"): KTV moi thi gop luon viec thieu ma MISA vao cung dong.
+      if (!k) viec.push({ loai: maTheoId.has(id) ? "KTV mới (chưa có trong danh mục)" : "KTV mới · chưa có mã MISA", muc_do: "cao", id, ten: d.ten,
+        chi_tiet: `${d.so_ca} ca trong kỳ · chưa có trong danh mục${maTheoId.has(id) ? "" : ", tiền về sẽ không được tính"}`, so_tien: d.can_mua, goi_y: goiY(id) });
+      else if (!maTheoId.has(id)) viec.push({ loai: "Chưa có mã MISA (mã kế toán)", muc_do: d.can_mua > 0 ? "cao" : "vua", id, ten: k?.ten ?? d.ten,
         chi_tiet: `${d.so_ca} ca · tiền về của KTV này sẽ không được tính`, so_tien: d.can_mua, goi_y: goiY(id) });
-      else if (k && !k.nhom) viec.push({ loai: "KTV chưa có nhóm", muc_do: "vua", id, ten: k.ten, chi_tiet: "Nhóm quyết định tiền về có được tính", so_tien: d.can_mua, goi_y: goiY(id) });
+      else if (!k.nhom) viec.push({ loai: "KTV chưa có nhóm", muc_do: "vua", id, ten: k.ten, chi_tiet: "Nhóm quyết định tiền về có được tính", so_tien: d.can_mua, goi_y: goiY(id) });
     }
     // phieu mua LK nhung ma NV chua co trong bang ma ke toan
     const phieu = new Map<string, { n: number; tien: number; ten: string | null }>();
@@ -127,8 +130,11 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
         chi_tiet: "App đang để Đang hoạt động — KTV nghỉ không tính Cần đặt hàng", so_tien: 0, goi_y: null });
     }
     if (caKhongKtv) viec.push({ loai: "Ca không rõ KTV", muc_do: "vua", id: "(không rõ KTV)", ten: null, chi_tiet: `${caKhongKtv} ca`, so_tien: 0, goi_y: null });
+    // ID da "Bo qua" (khong thuoc DVBH) - an khoi danh sach, tra rieng kem so ca / so tien ky nay de xem lai / khoi phuc.
+    const boQua = (boQuaRs.results as any[]).map((x) => ({ ...x, so_ca: caKtv.get(x.id)?.so_ca ?? 0, so_tien: caKtv.get(x.id)?.can_mua ?? 0 }));
+    const idBoQua = new Set(boQua.map((x) => x.id));
     const lkL = lkLuc.results[0] as any;
-    return c.json({ viec, lk_cap_nhat: lkL?.luc ?? null, lk_so_ktv: lkL?.n ?? 0, cho_duyet: (choDuyet.results[0] as any)?.n ?? 0 });
+    return c.json({ viec: viec.filter((v) => !idBoQua.has(v.id)), bo_qua: boQua, lk_cap_nhat: lkL?.luc ?? null, lk_so_ktv: lkL?.n ?? 0, cho_duyet: (choDuyet.results[0] as any)?.n ?? 0 });
   });
 
   /** Keo danh ba KTV tu app Linh kien (Service Binding LINHKIEN_SERVICE, khoa LINHKIEN_API_KEY). */
@@ -156,6 +162,31 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
   });
 
   /** Ap dung goi y: them / sua KTV + ma ke toan theo du lieu Admin xac nhan tren man Nhac nho. */
+  /** Bo qua ID khong thuoc DVBH: chi an khoi Nhac nho (khong doi cach tinh). Bat buoc ly do, ghi nhat ky. */
+  r.post("/nhac-nho/bo-qua", async (c) => {
+    const b = await c.req.json<{ rows: { id: string; ten?: string | null }[]; ly_do: string }>();
+    const ly_do = String(b.ly_do ?? "").trim();
+    if (!ly_do) return c.json({ error: "CAN_LY_DO" }, 400);
+    const rows = (b.rows ?? []).map((x) => ({ id: String(x.id ?? "").trim(), ten: x.ten?.trim() || null })).filter((x) => x.id && x.id !== "(không rõ KTV)");
+    if (!rows.length) return c.json({ error: "KHONG_CO_DONG" }, 400);
+    const luc = nowVN();
+    await c.env.DB.prepare(`INSERT OR REPLACE INTO nhac_nho_bo_qua (id, ten, ly_do, nguoi, luc)
+      SELECT json_extract(value,'$.id'), json_extract(value,'$.ten'), ?, ?, ? FROM json_each(?)`).bind(ly_do, nguoi(c), luc, JSON.stringify(rows)).run();
+    await ghiNhatKy(c.env.DB, nguoi(c), "Bỏ qua nhắc nhở (ID không thuộc DVBH)", rows.slice(0, 10).map((x) => x.id).join(", "), undefined, rows, ly_do);
+    return c.json({ ok: true, ghi: rows.length });
+  });
+
+  r.post("/nhac-nho/bo-qua/khoi-phuc", async (c) => {
+    const b = await c.req.json<{ ids: string[] }>();
+    const ids = (b.ids ?? []).map((x) => String(x ?? "").trim()).filter(Boolean);
+    if (!ids.length) return c.json({ error: "KHONG_CO_DONG" }, 400);
+    const db = c.env.DB;
+    const cu = await db.prepare("SELECT * FROM nhac_nho_bo_qua WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).all();
+    await db.prepare("DELETE FROM nhac_nho_bo_qua WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).run();
+    await ghiNhatKy(db, nguoi(c), "Khôi phục nhắc nhở (bỏ 'Bỏ qua')", ids.slice(0, 10).join(", "), cu.results, undefined);
+    return c.json({ ok: true, xoa: cu.results.length });
+  });
+
   r.post("/nhac-nho/ap-dung", async (c) => {
     const b = await c.req.json<{ rows: { id_ktv: string; ma_kt?: string | null; ten?: string | null; nhom?: string | null }[] }>();
     const rows = (b.rows ?? []).map((x) => ({ id_ktv: String(x.id_ktv ?? "").trim(), ma_kt: x.ma_kt ? String(x.ma_kt).trim().toUpperCase() : null,

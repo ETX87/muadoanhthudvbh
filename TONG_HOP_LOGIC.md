@@ -34,6 +34,9 @@ danh mục / cấu hình / số dư / chốt kỳ / tài khoản / nhắc nhở 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
 Gợi ý lấy từ danh bạ app Linh kiện (`ma_ktv` = ID DVBH, `ma_misa`); chỉ ghi vào danh mục khi Quản trị bấm Áp dụng.
+Mỗi KTV chỉ 1 dòng: KTV mới chưa có mã MISA gộp thành "KTV mới · chưa có mã MISA" (v0.005). **Bỏ qua** (Quản trị, bắt buộc lý do, ghi nhật ký):
+ID không thuộc DVBH (GS, tài khoản nhận ca…) lưu ở `nhac_nho_bo_qua`, ẩn khỏi Nhắc nhở mọi kỳ — KHÔNG đổi cách tính (ca vẫn tính); thẻ "Đã bỏ qua"
+xem lại (kèm số ca / cần mua kỳ đang chọn) và Khôi phục.
 
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
 truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"

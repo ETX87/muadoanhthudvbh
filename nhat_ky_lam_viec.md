@@ -1,5 +1,18 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-14 — v0.005 · Nhắc nhở: gộp cảnh báo trùng + nút Bỏ qua ID không thuộc DVBH
+
+**Yêu cầu nguyên văn:** "1. bị trùng cảnh báo 2. Thêm nút bỏ qua với 1 số ID không thuộc DVBH" (kèm ảnh: ktv3t.ptdv-vn, quannv hiện 2 dòng).
+
+**Đã làm:**
+- KTV mới chưa có mã MISA → 1 dòng "KTV mới · chưa có mã MISA" (trước là 2 dòng "KTV mới" + "Chưa có mã MISA").
+- Nút "Bỏ qua (không thuộc DVBH)…" ở thanh việc đáy khi tick dòng: nhập lý do (bắt buộc) → ID ẩn khỏi Nhắc nhở mọi kỳ. Chỉ ẩn nhắc nhở, không đổi cách tính tiền.
+  Thẻ số "Đã bỏ qua" mở bảng (lọc / sắp xếp kiểu Excel) xem lý do, người, lúc, số ca / cần mua kỳ này; tick → Khôi phục. Ghi nhật ký cả 2 chiều. Migration `0004_nhac_nho_bo_qua.sql`.
+- Cùng đợt (ngoài code app này): DVBH v1.795 bỏ ca Philippines khỏi cổng mua-lk, đồng bộ lại kỳ 12 (13.431 ca); cấp khoá `LINHKIEN_API_KEY`, kéo danh bạ Linh kiện (1.337 KTV),
+  áp 5 mã MISA (CTV0410, CTV0407, CTV0411, CTV0403, TRAM0090). Chưa áp KTV0440 / KTV0451 (đang thuộc dòng danh mục tên "KTV PTDV HCM - …", chờ quyết).
+
+**Kiểm thử (local):** kỳ 11 — 25 việc, không ID nào lặp; bỏ qua thiếu lý do → `CAN_LY_DO`; bỏ qua 2 ID → ẩn, `bo_qua` có số ca; khôi phục → hiện lại. Typecheck sạch.
+
 ## 2026-12-14 — v0.004 · Nạp dữ liệu kỳ 11 lên bản thật · Phân quyền tài khoản · Nhắc nhở dữ liệu chưa đủ
 
 **Yêu cầu nguyên văn:** "sao không thấy dữ liệu chốt tháng 11" · "2. thêm chức năng phân quyền tài khoản" ·

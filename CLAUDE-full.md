@@ -29,7 +29,9 @@
 | `GET /nhac-nho?ky`, `POST /nhac-nho/dong-bo-linh-kien`, `POST /nhac-nho/ap-dung` | nhắc nhở + danh bạ Linh kiện (bảng `lk_danh_ba`) |
 
 Quyền: `middleware/session.ts` `daDuyet` + `coQuyen` (bản sao FE `frontend/src/lib/quyen.tsx`). Service Binding `LINHKIEN_SERVICE` → Worker `linhkien`,
-khoá `LINHKIEN_API_KEY` (đối tác app Linh kiện cấp, chưa có).
+khoá `LINHKIEN_API_KEY` (khoá đối tác id 6 "Mua doanh thu DVBH" bên app Linh kiện, chỉ tra cứu; bản gốc `muadoanhthudvbh__LINHKIEN_API_KEY` kho etx87-khoa — cấp 14/12/2026).
+Bỏ qua nhắc nhở (v0.005): `POST /nhac-nho/bo-qua` {rows:[{id,ten}], ly_do} · `POST /nhac-nho/bo-qua/khoi-phuc` {ids} (đường `/nhac-nho/` = quản trị),
+bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong bảng, trả thêm `bo_qua[]` (so_ca, so_tien của kỳ).
 
 ## Hợp đồng API phía DVBH (CHƯA làm bên repo `cloudflare smarttrade base`)
 
@@ -39,7 +41,7 @@ GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (
      dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau }] }
 ```
 - `dt_*` = số đã sửa (module "Sửa DT · HĐ · BH" ghi thẳng vào `case_dvbh.dt_*`).
-- `nhom_ca` = `nhomCaExpr` của `lib/phanLoaiCa.ts` (B2B | ĐMX | KRF | Nước khác).
+- `nhom_ca` = `nhomCaExpr` của `lib/phanLoaiCa.ts` (B2B | ĐMX | KRF). Từ DVBH v1.795 cổng chỉ trả ca Việt Nam (chủ hệ thống "bỏ qua nguồn PHI") — không còn "Nước khác".
 - `xuat_hoa_don` = COALESCE(`case_hd_bh.xuat_hoa_don`, có ≥1 dòng `don_hoa_don_lk` của ca) — đơn HĐ xuất cho Trạm đã bị loại ở `lib/hoaDonLk.ts`.
 - `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (thêm 2026-12-14, migration 0002): chỉ hiển thị / lọc, không dùng để tính tiền.
 - Lọc theo `thoi_gian_hoan_thanh` (giờ VN), bỏ ca huỷ / lưu trữ; `ktv` dạng "(id) Tên" hoặc id.

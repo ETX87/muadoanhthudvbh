@@ -10,7 +10,8 @@ import { useQuyen, VaiTroToi } from "../lib/quyen";
 
 export interface Viec { loai: string; muc_do: "cao" | "vua" | "thap"; id: string; ten: string | null; chi_tiet: string; so_tien: number;
   goi_y: { ma_misa?: string | null; id_ktv?: string; ten_lk?: string | null; khu_vuc_ma?: string | null; dang_lam_lk?: number } | null }
-export interface NhacNhoRes { viec: Viec[]; lk_cap_nhat: string | null; lk_so_ktv: number; cho_duyet: number }
+export interface BoQua { id: string; ten: string | null; ly_do: string; nguoi: string; luc: string; so_ca: number; so_tien: number }
+export interface NhacNhoRes { viec: Viec[]; bo_qua?: BoQua[]; lk_cap_nhat: string | null; lk_so_ktv: number; cho_duyet: number }
 const MUC: Record<string, [string, string]> = { cao: ["Cần xử lý", "b-err"], vua: ["Nên xử lý", "b-warn"], thap: ["Tham khảo", "b-info"] };
 const NHOM = ["Tỉnh MN", "Tỉnh MB", "CTV 24h", "BH HCM", "BH HN", "Dịch vụ HN", "Dịch vụ HCM", "Dịch vụ B2B", "DRS MN", "PBH", "KDTT", "TN", "QL", "Khác"];
 /** goi y nhom tu khu vuc ben Linh kien (MB* -> Tinh MB, MN* -> Tinh MN) - Admin van chon lai */
@@ -29,7 +30,13 @@ export default function NhacNho() {
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [tam, setTam] = useState<null | { id_ktv: string; ma_kt: string; ten: string; nhom: string }[]>(null);
   const [dang, setDang] = useState(false);
+  // "Bo qua" ID khong thuoc DVBH (chi an khoi Nhac nho, khong doi cach tinh)
+  const [boQuaTam, setBoQuaTam] = useState<null | { id: string; ten: string | null }[]>(null);
+  const [lyDo, setLyDo] = useState("");
+  const [xemBoQua, setXemBoQua] = useState(false);
+  const [chonKp, setChonKp] = useState<Set<string | number>>(new Set());
   const d = q.data;
+  const boQua = d?.bo_qua ?? [];
   const viec = d?.viec ?? [];
   const k = (v: Viec) => `${v.loai}|${v.id}`;
   useThanhTren({ tieuDe: "Nhắc nhở dữ liệu chưa đủ", phu: d?.lk_cap_nhat ? `Danh bạ Linh kiện: ${ngayDu(d.lk_cap_nhat)} ${d.lk_cap_nhat.slice(11, 16)}` : "Chưa kéo danh bạ Linh kiện" }, [d?.lk_cap_nhat]);
@@ -52,6 +59,21 @@ export default function NhacNho() {
     try { const r = await api.post<any>("/nhac-nho/ap-dung", { rows: tam }); toast(`Đã cập nhật ${r.ghi} KTV`); setTam(null); setChon(new Set()); qc.invalidateQueries(); }
     catch (e) { toast(loiVN(e)); }
   };
+  const moBoQua = () => {
+    const ds = new Map<string, string | null>();
+    for (const v of viec) if (chon.has(k(v)) && v.id !== "(không rõ KTV)") ds.set(v.id, v.ten);
+    if (!ds.size) { toast("Tick các dòng cần bỏ qua"); return; }
+    setLyDo(""); setBoQuaTam([...ds].map(([id, ten]) => ({ id, ten })));
+  };
+  const luuBoQua = async () => {
+    if (!lyDo.trim()) { toast("Nhập lý do bỏ qua"); return; }
+    try { const r = await api.post<any>("/nhac-nho/bo-qua", { rows: boQuaTam, ly_do: lyDo }); toast(`Đã bỏ qua ${r.ghi} ID`); setBoQuaTam(null); setChon(new Set()); qc.invalidateQueries({ queryKey: ["nhac-nho"] }); }
+    catch (e) { toast(loiVN(e)); }
+  };
+  const khoiPhuc = async () => {
+    try { const r = await api.post<any>("/nhac-nho/bo-qua/khoi-phuc", { ids: [...chonKp] }); toast(`Đã khôi phục ${r.xoa} ID`); setChonKp(new Set()); qc.invalidateQueries({ queryKey: ["nhac-nho"] }); }
+    catch (e) { toast(loiVN(e)); }
+  };
   const dem = (m: string) => viec.filter((v) => v.muc_do === m).length;
   return (
     <div className="gd-p">
@@ -60,6 +82,7 @@ export default function NhacNho() {
         <Kpi l="Nên xử lý" v={dem("vua")} cls={dem("vua") ? "cam" : ""} />
         <Kpi l="Tham khảo" v={dem("thap")} s="từ app Linh kiện" />
         <Kpi l="Tài khoản chờ duyệt" v={d?.cho_duyet ?? 0} cls={d?.cho_duyet ? "cam" : ""} />
+        <Kpi l="Đã bỏ qua" v={boQua.length} s="ID không thuộc DVBH · bấm để xem" onClick={() => { setChonKp(new Set()); setXemBoQua(true); }} />
       </div>
       <BangDemo id="nhac-nho" dong={viec} tieuDe="Việc cần bổ sung" khoa={k} chon={quanTri ? chon : undefined} onChon={quanTri ? setChon : undefined} soDongTrang={[20, 50, 100]}
         cot={[
@@ -74,11 +97,34 @@ export default function NhacNho() {
         ]}
         trong={q.isLoading ? "Đang kiểm tra…" : "Không có dữ liệu thiếu — đã khai báo đủ 👍"} />
       <p className="ghichu" style={{ marginTop: 10 }}>Kiểm theo kỳ đang chọn: KTV có ca nhưng chưa có trong danh mục / chưa có mã MISA (tiền về sẽ không được tính), phiếu mua LK
-        có mã NV chưa gán KTV, KTV chưa có nhóm, ca không rõ KTV. "Kéo từ Linh kiện" lấy danh bạ KTV + mã MISA của app Linh kiện để gợi ý — chỉ ghi vào danh mục khi bấm Áp dụng.</p>
+        có mã NV chưa gán KTV, KTV chưa có nhóm, ca không rõ KTV. Mỗi KTV 1 dòng. ID không thuộc DVBH (GS, tài khoản nhận ca…) tick rồi "Bỏ qua" để không nhắc lại. "Kéo từ Linh kiện" lấy danh bạ KTV + mã MISA của app Linh kiện để gợi ý — chỉ ghi vào danh mục khi bấm Áp dụng.</p>
       {quanTri && <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size}` : "Nhắc nhở"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
         moTa={chon.size ? "Kiểm lại ID / mã MISA / nhóm rồi lưu vào danh mục" : "Tick dòng cần bổ sung → Áp dụng gợi ý"}
         chinh={chon.size ? { label: "Áp dụng gợi ý…", onClick: moApDung } : { label: dang ? "Đang kéo…" : "Kéo từ Linh kiện", onClick: keoLk, tat: dang }}
-        phu={chon.size ? [{ label: "Kéo từ Linh kiện", onClick: keoLk }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }] : []} />}
+        phu={chon.size ? [{ label: "Bỏ qua (không thuộc DVBH)…", onClick: moBoQua }, { label: "Kéo từ Linh kiện", onClick: keoLk }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }] : []} />}
+      {boQuaTam && <TamTruot tieuDe={`Bỏ qua ${boQuaTam.length} ID — không thuộc DVBH`} onClose={() => setBoQuaTam(null)} nutOk={`Bỏ qua ${boQuaTam.length} ID`} onOk={luuBoQua}>
+        <div style={{ fontSize: 13, display: "grid", gap: 4, marginBottom: 10 }}>
+          {boQuaTam.map((x) => <div key={x.id}><b>{x.id}</b>{x.ten && x.ten !== x.id ? ` — ${x.ten}` : ""}</div>)}
+        </div>
+        <label className="form-luoi" style={{ display: "grid", gap: 4 }}><b>Lý do (bắt buộc)</b>
+          <input value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="vd: tài khoản GS / tài khoản nhận ca, không mua linh kiện" autoFocus /></label>
+        <p className="ghichu">Chỉ ẩn khỏi Nhắc nhở (mọi kỳ). Không đổi cách tính tiền — ca của các ID này vẫn tính như cũ. Khôi phục được ở thẻ "Đã bỏ qua". Có ghi nhật ký.</p>
+      </TamTruot>}
+      {xemBoQua && <TamTruot tieuDe={`Đã bỏ qua — ${boQua.length} ID`} onClose={() => setXemBoQua(false)} rong={900}
+        nutOk={quanTri && chonKp.size ? `Khôi phục ${chonKp.size} ID` : undefined} onOk={quanTri && chonKp.size ? khoiPhuc : undefined}>
+        <BangDemo id="nhac-nho-bo-qua" dong={boQua} tieuDe="ID không nhắc lại" khoa={(r) => r.id} chon={quanTri ? chonKp : undefined} onChon={quanTri ? setChonKp : undefined}
+          cot={[
+            { k: "id", l: "ID KTV / Mã NV", t: "text", m: "title" },
+            { k: "ten", l: "Tên", t: "text", m: "sub" },
+            { k: "ly_do", l: "Lý do", t: "text" },
+            { k: "so_ca", l: "Ca kỳ này", t: "num", al: "r" },
+            { k: "so_tien", l: "Cần mua kỳ này", t: "num", al: "r", r: (r) => (r.so_tien ? tien(r.so_tien) : "—") },
+            { k: "nguoi", l: "Người bỏ qua", t: "set" },
+            { k: "luc", l: "Lúc", t: "date" },
+          ]}
+          trong="Chưa bỏ qua ID nào" />
+        <p className="ghichu">Tick ID rồi bấm Khôi phục để nhắc lại. Số ca / cần mua là của kỳ đang chọn (vẫn được tính vào Tổng hợp).</p>
+      </TamTruot>}
       {tam && <TamTruot tieuDe={`Áp dụng gợi ý — ${tam.length} dòng`} onClose={() => setTam(null)} nutOk="Lưu vào danh mục" onOk={apDung} rong={860}>
         <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1.6fr 1fr", gap: 8, fontSize: 12.5 }} className="form-luoi">
           <b>ID KTV (DVBH)</b><b>Mã MISA</b><b>Tên</b><b>Nhóm</b>

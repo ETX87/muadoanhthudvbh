@@ -106,7 +106,7 @@ F:H (tỉnh → nhóm dịch vụ), J:L (công ty nộp thay: mã đối tượn
 | Theo tuần | Mỗi tuần (thứ 6 → thứ 5): cần mua phát sinh, đã mua phát sinh, còn thiếu luỹ kế |
 | Đồng bộ & Import | Nút Đồng bộ DVBH, tải file MISA, trừ lương, cắt mã; lịch sử lần chạy |
 | Danh mục | KTV (đối chiếu mã MISA, đang hoạt động / đã nghỉ), DS khu vực không cần mua, tỷ lệ, điều chỉnh tay |
-| Nhắc nhở | Dữ liệu khai báo chưa đủ (KTV mới, chưa mã MISA, chưa nhóm, phiếu chưa gán KTV…) + gợi ý từ app Linh kiện, áp dụng 1 bấm |
+| Nhắc nhở | Dữ liệu khai báo chưa đủ (KTV mới, chưa mã MISA, chưa nhóm, phiếu chưa gán KTV…) + gợi ý từ app Linh kiện, áp dụng 1 bấm. Mỗi KTV 1 dòng (không trùng cảnh báo). Nút "Bỏ qua" ID không thuộc DVBH (bắt buộc lý do, chỉ ẩn nhắc nhở, khôi phục được) |
 | Tài khoản & phân quyền | Thêm / duyệt / đổi vai trò / khoá tài khoản |
 | Chốt kỳ & Nhật ký | Chốt kỳ, mở sửa kỳ vừa chốt (có lý do), nhật ký sửa |
 
