@@ -16,7 +16,8 @@
 `them_tay=1`; xoá thiếu lý do → `CAN_LY_DO_XOA`, có lý do → xoá; đổi ngày sang 30/10 → chuyển kỳ 202610; đánh dấu 202610 đã chốt → sửa / xoá / thêm đều 409.
 Đã trả dữ liệu local về như cũ. Typecheck + build sạch.
 
-**Còn dở:** chưa lên bản thật — cần chạy migration 0005 trên D1 thật rồi `npm run deploy`.
+**Đã lên bản thật** 18/12/2026 (giờ VN) · v0.006 · commit `32e4dfc` · Worker version `a73ffa49` · migration 0005 đã chạy trên D1 thật
+(6.026 phiếu, 3 cột mới có, chưa phiếu nào sửa tay). Trang mở được, API yêu cầu đăng nhập như cũ; chưa bấm thử sửa trên bản thật (cần tài khoản đăng nhập).
 
 ## 2026-12-14 — v0.005 · Nhắc nhở: gộp cảnh báo trùng + nút Bỏ qua ID không thuộc DVBH
 
