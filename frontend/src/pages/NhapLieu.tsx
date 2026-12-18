@@ -38,7 +38,8 @@ export default function NhapLieu() {
   const importMisa = (f: File) => chay("misa", async () => {
     const rows = await docFile(f, MAP_MISA, ["Số chứng từ", "Ngày hạch toán", "Mã nhân viên"]);
     const r = await api.post<any>("/import/misa", { rows, ten_file: f.name, ly_do: ld });
-    return `Import ${f.name}: ${r.ghi} phiếu (kỳ ${r.ky.join(", ")}), xoá ${r.xoa_phieu_khong_con} phiếu không còn trong file, bỏ qua ${r.bo_qua} dòng.`;
+    return `Import ${f.name}: ${r.ghi} phiếu (kỳ ${r.ky.join(", ")}), xoá ${r.xoa_phieu_khong_con} phiếu không còn trong file, bỏ qua ${r.bo_qua} dòng.` +
+      (r.sua_tay_bi_ghi_de ? ` ⚠ ${r.sua_tay_bi_ghi_de} phiếu đã sửa / thêm tay trong app bị file ghi đè (file kế toán là gốc).` : "");
   });
   const importDvbh = (f: File) => chay("dvbh-x", async () => {
     const rows = await docFile(f, MAP_DVBH, ["Thời gian hoàn thành", "DT linh kiện"]);

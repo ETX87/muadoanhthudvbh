@@ -3,6 +3,12 @@ export class ApiLoi extends Error {
 }
 
 const THONG_DIEP: Record<string, string> = {
+  KY_DA_CHOT_KHONG_SUA_PHIEU: "Kỳ này đã chốt — không sửa / thêm / xoá phiếu thu được. Sai sót hãy nhập khoản tay ở kỳ đang mở.",
+  THIEU_NGAY_HT: "Thiếu ngày hạch toán.",
+  THIEU_SO_CT: "Thiếu số chứng từ.",
+  SO_TIEN_SAI: "Số tiền không hợp lệ.",
+  CAN_LY_DO_XOA: "Cần nhập lý do xoá (lưu nhật ký).",
+  KHONG_TIM_THAY: "Không tìm thấy dữ liệu (có thể vừa bị import lại / xoá).",
   KY_DA_KHOA: "Kỳ này đã khoá (kỳ kế tiếp đã chốt). Sai sót hãy điều chỉnh ở kỳ đang mở.",
   CAN_LY_DO_SUA_KY_DA_CHOT: "Kỳ này đã chốt: cần nhập lý do sửa (sẽ lưu nhật ký).",
   KY_TRUOC_CHUA_CHOT: "Kỳ trước chưa chốt và kỳ này chưa có số dư đầu kỳ nhập tay — chốt kỳ trước trước.",

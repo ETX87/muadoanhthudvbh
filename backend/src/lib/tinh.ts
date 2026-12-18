@@ -39,6 +39,7 @@ export interface TienVeTinh {
   so_ct: string; dong: number; ky: string; ngay_ht: string; dien_giai: string | null; so_tien: number;
   ma_dt: string | null; ten_dt: string | null; ma_nv: string | null; ten_nv: string | null; ten_muc: string | null;
   loai: LoaiTienVe; id_ktv: string | null; nhom: string | null; tinh: number; tuan: string;
+  ngay_ct: string | null; tk_doi_ung: string | null; muc: string | null; sua_boi: string | null; sua_luc: string | null; them_tay: number;
 }
 export interface KhoanKhac { id: number; loai: "tru_luong" | "cat_ma" | "dieu_chinh"; ky: string; id_ktv: string; so_tien: number; ngay: string | null; ghi_chu: string | null; tao_boi: string | null; tao_luc: string | null }
 export interface DongKtv {
@@ -117,7 +118,8 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   const tien_ve: TienVeTinh[] = (tvRs.results as any[]).map((t) => {
     const p = phanLoaiTienVe(t, maKt, nopThay, nhomPM);
     return { so_ct: t.so_ct, dong: t.dong, ky: t.ky, ngay_ht: t.ngay_ht, dien_giai: t.dien_giai, so_tien: Number(t.so_tien) || 0, ma_dt: t.ma_dt, ten_dt: t.ten_dt,
-      ma_nv: t.ma_nv, ten_nv: t.ten_nv, ten_muc: t.ten_muc, ...p, tinh: p.loai === "mua" ? Number(t.so_tien) || 0 : 0, tuan: dauTuan(t.ngay_ht) };
+      ma_nv: t.ma_nv, ten_nv: t.ten_nv, ten_muc: t.ten_muc, ...p, tinh: p.loai === "mua" ? Number(t.so_tien) || 0 : 0, tuan: dauTuan(t.ngay_ht),
+      ngay_ct: t.ngay_ct ?? null, tk_doi_ung: t.tk_doi_ung ?? null, muc: t.muc ?? null, sua_boi: t.sua_boi ?? null, sua_luc: t.sua_luc ?? null, them_tay: t.them_tay ?? 0 };
   });
   const khoan = (khRs.results as KhoanKhac[]).filter((k) => !den || !k.ngay || k.ngay <= den);
 

@@ -1,5 +1,23 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-18 — v0.006 · Sửa / thêm / xoá từng phiếu thu khi kỳ chưa chốt
+
+**Yêu cầu nguyên văn:** "file tiền về cần thêm chức năng cho phép sửa lại nếu tháng đó chưa chốt (thay vì phải import lại cả file)" (kèm ảnh phiếu NTTK129711/26BN).
+
+**Đã làm:**
+- Màn Tiền về: kỳ chưa chốt + vai trò Nhập liệu / Quản trị → bấm 1 phiếu mở tấm sửa (ngày HT / CT, số tiền, TK đối ứng, mã / tên đối tượng, mã / tên NV,
+  mục, diễn giải) + nút "Xoá phiếu" (bắt buộc lý do); thanh đáy thêm "＋ Thêm phiếu thu". Kỳ đã chốt: không mở tấm sửa, máy chủ trả `KY_DA_CHOT_KHONG_SUA_PHIEU`.
+- Đổi ngày HT sang tháng khác = chuyển kỳ (kỳ đích cũng phải chưa chốt), tấm sửa cảnh báo trước khi lưu.
+- Cột mới "Sửa tay" (✎ Đã sửa / ＋ Thêm tay, rê chuột xem người + giờ). Mọi thao tác ghi nhật ký (trước / sau).
+- Import lại file MISA vẫn ghi đè (file kế toán là gốc); kết quả import báo "⚠ N phiếu đã sửa / thêm tay bị file ghi đè".
+- API `POST /tien-ve/sua|them|xoa`, migration `0005_tien_ve_sua_tay.sql` (cột `sua_boi`, `sua_luc`, `them_tay`). Cách phân loại / tính tiền không đổi.
+
+**Kiểm thử (local, kỳ 11 đang mở):** sửa số tiền NTTK129711/26BN qua giao diện → "Đã lưu (1 ô thay đổi)", bảng cập nhật; thêm phiếu TEST/01 → phân loại "mua",
+`them_tay=1`; xoá thiếu lý do → `CAN_LY_DO_XOA`, có lý do → xoá; đổi ngày sang 30/10 → chuyển kỳ 202610; đánh dấu 202610 đã chốt → sửa / xoá / thêm đều 409.
+Đã trả dữ liệu local về như cũ. Typecheck + build sạch.
+
+**Còn dở:** chưa lên bản thật — cần chạy migration 0005 trên D1 thật rồi `npm run deploy`.
+
 ## 2026-12-14 — v0.005 · Nhắc nhở: gộp cảnh báo trùng + nút Bỏ qua ID không thuộc DVBH
 
 **Yêu cầu nguyên văn:** "1. bị trùng cảnh báo 2. Thêm nút bỏ qua với 1 số ID không thuộc DVBH" (kèm ảnh: ktv3t.ptdv-vn, quannv hiện 2 dòng).

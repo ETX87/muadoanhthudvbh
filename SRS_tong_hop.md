@@ -62,6 +62,9 @@ TK đối ứng, Thu, Mã đối tượng, Tên đối tượng, Mã nhân viên
   Excel cũ đang tính). Không tính nhóm Dịch vụ HN/HCM, Dịch vụ B2B, DRS, PBH, KDTT, QL, TN, Khác.
 - Phiếu "Mua linh kiện" mà Mã NV **không có trong bảng mã** → danh sách "Chưa gán KTV" để Admin gán (lưu vào bảng, lần sau tự khớp).
 - Kiểm với dữ liệu thật tháng 11/2026: xem `TONG_HOP_LOGIC.md` mục 5.
+- **Sửa từng phiếu thu** (chủ hệ thống 2026-12-18: "cho phép sửa lại nếu tháng đó chưa chốt (thay vì phải import lại cả file)"): màn Tiền về,
+  bấm 1 phiếu → tấm sửa (Lưu / Xoá phiếu), thanh đáy "＋ Thêm phiếu thu". Chỉ kỳ chưa chốt, vai trò Nhập liệu / Quản trị. Xoá bắt buộc lý do.
+  Cột "Sửa tay" đánh dấu phiếu đã sửa / thêm tay. Import lại file ghi đè phiếu sửa tay và báo số phiếu bị ghi đè.
 
 ### 4.3 Import tay khác (Admin)
 | Import | Cột tối thiểu | Ý nghĩa |

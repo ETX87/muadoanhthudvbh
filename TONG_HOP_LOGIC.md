@@ -20,6 +20,11 @@ Còn lại: **phải mua = tỷ lệ × DT linh kiện** (55,5%; HN/HCM 90% — 
 (Mã đối tượng, Mã NV) trong "Công ty nộp thay" → Mua linh kiện, ngược lại Xuất hoá đơn · Mua LK + Mã NV có trong "Mã kế toán" + nhóm thuộc
 "nhóm phải mua" (Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h) → **tính đã mua**. Mua LK chưa có mã → cảnh báo "chưa có mã KT".
 1 số chứng từ có thể nhiều dòng (khoá số CT + thứ tự dòng). Import lại file (luỹ kế) = thay toàn bộ phiếu của tháng đến ngày cuối file.
+**Sửa từng phiếu** (v0.006, màn Tiền về, vai trò Nhập liệu / Quản trị): chỉ khi kỳ của phiếu **chưa chốt** (khác khoản tay — kỳ đã chốt không sửa
+phiếu, sai sót nhập khoản tay ở kỳ đang mở). Sửa được ngày HT / CT, số tiền, TK đối ứng, mã / tên đối tượng, mã / tên NV, mục, diễn giải; khoá
+(số CT, dòng) giữ nguyên; đổi ngày HT sang tháng khác = chuyển kỳ (kỳ mới cũng phải chưa chốt). Thêm phiếu tay (dòng = số dòng lớn nhất của số CT + 1),
+xoá phiếu (bắt buộc lý do). Phân loại tự tính lại. Phiếu sửa / thêm tay đánh dấu `sua_boi`, `sua_luc`, `them_tay`; mọi thao tác ghi nhật ký (trước / sau).
+Import lại file MISA vẫn **ghi đè** phiếu sửa tay (file kế toán là gốc) — kết quả import báo số phiếu sửa tay bị ghi đè.
 
 **Mỗi KTV**: Tổng cần mua = Σ phải mua + điều chỉnh tay · Đã mua = tiền về hợp lệ + tiền cắt mã ·
 Nợ chốt = Tổng cần mua + Còn thiếu kỳ trước − Đã mua − Trừ lương · Cần đặt hàng = Nợ chốt nếu > 0 và KTV không trong danh sách đã nghỉ.

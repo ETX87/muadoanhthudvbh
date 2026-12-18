@@ -19,6 +19,7 @@
 | `POST /dong-bo-dvbh` | `{ky}` kéo ca qua Service Binding `DVBH_SERVICE` |
 | `POST /import/dvbh` | dự phòng: file Excel ca DVBH (trình duyệt đọc → JSON) |
 | `POST /import/misa` | file Sổ tiền gửi ngân hàng (luỹ kế) → thay phiếu của tháng đến ngày cuối file |
+| `POST /tien-ve/sua` · `/tien-ve/them` · `/tien-ve/xoa` | v0.006: sửa `{so_ct, dong, phieu}` / thêm `{so_ct, phieu}` / xoá `{so_ct, dong, ly_do}` 1 phiếu thu; chỉ kỳ chưa chốt (`KY_DA_CHOT_KHONG_SUA_PHIEU`); số CT có "/" nên truyền trong body; cột `sua_boi/sua_luc/them_tay` (migration 0005) |
 | `POST /import/khoan` | `{loai: tru_luong|cat_ma|dieu_chinh, ky, rows, thay_the}` |
 | `GET/POST /danh-muc/:bang`, `POST /danh-muc/:bang/xoa` | ktv, ma-ke-toan, cong-ty-nop-thay, vung-khong-can-mua |
 | `GET/PUT /cau-hinh` | tỷ lệ, tỉnh không mua, nhóm phải mua |
