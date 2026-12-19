@@ -5,6 +5,8 @@ import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { MaCaDvbh, NutMoCaDvbh } from "../components/MoCaDvbh";
+import { ThongTinOdoo } from "../components/ThongTinOdoo";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { exportRowsToXlsx } from "../lib/exportXlsx";
 import { ngayDu, tien, useKy } from "../lib/ky";
@@ -77,7 +79,7 @@ export default function CaVanDe() {
     ], `ds-sua-dt-gui-dvbh-${ky}.xlsx`, "Sua DT");
   };
   const cot: CotBang<CaVD>[] = [
-    { k: "id", l: "Mã ca", t: "text", m: "title" },
+    { k: "id", l: "Mã ca", t: "text", m: "title", r: (r) => <MaCaDvbh id={r.id} /> },
     { k: "tt", l: "Trạng thái", t: "set", m: "badge", v: (r) => TT_NHAN[ttCa(r)][0], r: (r) => <span className={`badge ${TT_NHAN[ttCa(r)][1]}`}>{TT_NHAN[ttCa(r)][0]}</span> },
     { k: "van_de", l: "Vấn đề", t: "set", v: (r) => r.van_de, r: (r) => r.van_de.join(" · ") },
     { k: "id_ktv", l: "ID KTV", t: "text", m: "sub" },
@@ -169,8 +171,10 @@ function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: bool
       <LuongMoc ds={luong} />
       <div style={{ display: "flex", alignItems: "center", margin: "6px 0 10px" }}>
         <span className="badge">{TT_NHAN[tt][0]}</span><span style={{ flex: 1 }} />
+        <NutMoCaDvbh id={r.id} />
         <button className="lnk" onClick={() => setCt(!ct)}>{ct ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button>
       </div>
+      <ThongTinOdoo ma={r.id} dt={{ sp: r.goc_sp, lk: r.goc_lk, dv: r.goc_dv }} />
       {ct && <div className="ghichu" style={{ marginBottom: 10 }}>
         <div><b>KTV:</b> {r.ktv ?? r.id_ktv} · {r.khu_vuc ?? ""}</div>
         <div><b>Nơi:</b> {r.tinh ?? ""} · {r.huyen ?? ""} · <b>Hoàn thành:</b> {gio(r.hoan_thanh)}</div>

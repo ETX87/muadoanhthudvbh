@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { MaCaDvbh } from "../components/MoCaDvbh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyCong, kyNhan, ngayDu, thamSo, tien, useKy } from "../lib/ky";
 
@@ -25,7 +26,7 @@ export default function CaDvbh() {
   const ca = q.data?.ca ?? [];
   useThanhTren({ tieuDe: "Ca DVBH trong kỳ" }, []);
   const cot: CotBang<Ca>[] = [
-    { k: "id", l: "Mã ca", t: "text", m: "title" },
+    { k: "id", l: "Mã ca", t: "text", m: "title", r: (r) => <MaCaDvbh id={r.id} /> },
     { k: "id_ktv", l: "ID KTV", t: "text", m: "sub" },
     { k: "khu_vuc", l: "Khu vực", t: "set" },
     { k: "tinh", l: "Tỉnh", t: "set" },

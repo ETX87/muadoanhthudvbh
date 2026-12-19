@@ -13,6 +13,8 @@ export interface Env {
   LINHKIEN_SERVICE: Fetcher;
   LINHKIEN_API_BASE: string;
   LINHKIEN_API_KEY?: string;
+  ODOO_CA_API_BASE?: string;   // API ca bao hanh CRM Odoo (Karofi + 3T) cua Giam doc
+  ODOO_CA_API_KEY?: string;    // secret, ban goc kho etx87-khoa muadoanhthudvbh__ODOO_CA_API_KEY
   LOCAL_DEV_BYPASS_AUTH?: string;
 }
 

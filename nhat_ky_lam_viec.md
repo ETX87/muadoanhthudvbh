@@ -1,5 +1,24 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — (chưa deploy, vẫn v0.010) · Mở nhanh ca bên DVBH + thông tin ca từ API Odoo
+
+**Yêu cầu nguyên văn:** "khi xem ca chi tiết, hiện 1 nút mở nhanh ca đó bên dvbh để tra cứu thông tin (hoặc load thông tin cơ bản từ app api của giám đốc)";
+gửi kèm địa chỉ + khoá "API ca bảo hành CRM Odoo (Karofi + 3T)".
+
+**Đã làm:** (1) Nút "↗ Mở ca bên DVBH" ở tấm chi tiết ca + mũi tên ↗ cạnh Mã ca ở bảng Ca DVBH, Ca DT có vấn đề, ca trong chi tiết KTV — dùng link sẵn có của
+DVBH `?ca=<mã>`. (2) Khối "Thông tin ca từ Odoo" trong tấm chi tiết ca, đọc API ca Odoo qua Worker (đệm 30 phút), so tiền LK / DV Odoo với DT DVBH.
+Khoá `ODOO_CA_API_KEY` đặt bằng `dat-khoa`: kho `etx87-khoa` trước, Cloudflare sau; không ghi vào code / tài liệu.
+
+**5W1H:** Ai — mọi vai trò đã duyệt (xem); Quản trị / Nhập liệu dùng khi soát DT. Khi nào — lúc mở chi tiết 1 ca cần tra thêm (DT lạ, hiện tượng, linh kiện).
+Ở đâu — Số liệu › Ca DT có vấn đề (bấm 1 ca); mũi tên ↗ ở cột Mã ca các bảng ca. Làm gì — mở ca trên DVBH ở tab mới, hoặc xem ngay thông tin Odoo không rời app.
+Tại sao — trước phải mở DVBH và tìm mã ca bằng tay; số tiền Odoo giúp quyết định sửa DT hay xác nhận đúng. Thế nào — bấm ca → đọc khối Odoo (nhãn "Khác DVBH"
+khi tiền khác) → cần xem ảnh / lịch sử thì bấm "↗ Mở ca bên DVBH". Lỗi: Odoo không có ca → báo; quá giới hạn lượt → báo thử lại sau.
+
+**Kiểm thử:** typecheck + build. Local (khoá truyền qua tham số lệnh): API trả ca thật SC261020328; mã không có → `ca: null`; mã sai dạng → 400. Trình duyệt:
+mở ca SC261026286 → khối Odoo hiện Completed, LK 0 / DV 250.000 khớp DVBH, giờ VN, lỗi linh kiện; link ↗ đúng `?ca=` mở tab mới. Kho + Cloudflare đã có khoá.
+
+**Còn dở:** chưa lên bản thật (v0.011).
+
 ## 2026-12-19 — v0.010 · Ca DT có vấn đề chỉ xét KTV thuộc danh sách cần mua
 
 **Yêu cầu nguyên văn:** "1. mục doanh thu có vấn đề, chỉ xử lý các ID ktv thuộc danh sách cần mua"

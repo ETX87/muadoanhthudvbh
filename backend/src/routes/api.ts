@@ -5,6 +5,7 @@ import { dangKyQuanTri } from "./quanTri";
 import { tinhKy, docCauHinh } from "../lib/tinh";
 import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } from "../lib/ky";
 import { chuanCa, chuanNgay, ghiCaKy, guiSuaDtDvbh, keoCaDvbh, type CaVao } from "../lib/dvbh";
+import { docCaOdoo } from "../lib/odoo";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
@@ -230,6 +231,19 @@ r.post("/ca-van-de/gui-dvbh-api", async (c) => {
   await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Gửi DS sửa DT sang DVBH (API)", doi_tuong: ds.slice(0, 5).map((s) => s.id_ca).join(", ") + (ds.length > 5 ? ` +${ds.length - 5}` : ""),
     ky: b.ky ?? null, sau: { ...tom, chua_xong: [...kq.khong_tim_thay, ...kq.lech_goc.map((x) => x.id), ...kq.loi.map((x) => x.id)].slice(0, 50) } });
   return c.json({ ok: true, ...tom, chi_tiet: kq });
+});
+
+// Thong tin co ban 1 ca tu API ca Odoo cua Giam doc (lib/odoo.ts, dem 30 phut). Moi vai tro da duyet xem duoc.
+r.get("/ca-odoo/:ma", async (c) => {
+  const ma = c.req.param("ma").replace(/\s+/g, "").toUpperCase();
+  if (!/^[A-Z0-9._-]{3,40}$/.test(ma)) return c.json({ error: "MA_CA_SAI" }, 400);
+  try {
+    const ca = await docCaOdoo(c.env, ma, c.executionCtx);
+    return c.json({ ca });
+  } catch (e) {
+    const m = String((e as Error).message);
+    return c.json({ error: m.startsWith("ODOO_HTTP_") ? "ODOO_LOI" : m, chi_tiet: m }, m === "CHUA_CO_KHOA_ODOO" ? 503 : 502);
+  }
 });
 
 // ---------- Dieu chinh ca ----------

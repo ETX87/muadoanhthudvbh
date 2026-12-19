@@ -6,6 +6,7 @@ import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi } from "../gd/Khoi";
 import { TamTruot, useThanhTren } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
+import { MaCaDvbh } from "../components/MoCaDvbh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { useNhacNho } from "./NhacNho";
 import { ngayDu, ngayNgan, thamSo, tien, useKy, kyNhan } from "../lib/ky";
@@ -117,7 +118,7 @@ function ChiTietKtv({ id, ky, den, onClose }: { id: string; ky: string; den: str
         </div>
         {mo && <>
           <BangDemo id="ktv-ca" lenTren={false} tieuDe="Ca DVBH" dong={q.data.ca} khoa={(r: any) => r.id} max={500} tenFile={`ca-${id}-${ky}`}
-            cot={[{ k: "id", l: "Mã ca", t: "text" }, { k: "hoan_thanh", l: "Hoàn thành", t: "date", r: (r: any) => ngayDu(r.hoan_thanh) },
+            cot={[{ k: "id", l: "Mã ca", t: "text", r: (r: any) => <MaCaDvbh id={r.id} /> }, { k: "hoan_thanh", l: "Hoàn thành", t: "date", r: (r: any) => ngayDu(r.hoan_thanh) },
               { k: "tinh", l: "Tỉnh", t: "set" }, { k: "huyen", l: "Huyện", t: "set" },
               { k: "loai_yeu_cau", l: "Loại yêu cầu", t: "set", v: (r: any) => r.loai_yeu_cau ?? "" },
               { k: "mo_ta_loi", l: "Mô tả lỗi", t: "text", r: (r: any) => <span className="o-gon" title={r.mo_ta_loi ?? ""}>{r.mo_ta_loi ?? ""}</span> }, { k: "dt_lk", l: "DT LK", t: "num", al: "r", r: (r: any) => tien(r.dt_lk) },

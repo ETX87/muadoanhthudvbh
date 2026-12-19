@@ -28,7 +28,7 @@ python scripts/doi_chieu_202611.py "<MISA>.xlsx" "<BC mua LK>.xlsx"  # so app v�
 2. Mỗi lần đổi code: cập nhật `nhat_ky_lam_viec.md` (mục mới ở ĐẦU) + `TONG_HOP_LOGIC.md` (+ `SRS_tong_hop.md` nếu yêu cầu đổi)
    + `CLAUDE-full.md` trong CÙNG commit.
 3. **Không đẩy dữ liệu thật**: `*.xlsx`, `*.xlsm`, `seed/` nằm trong `.gitignore` (tên KTV, số tiền). Không ghi khoá / mật khẩu vào tài liệu.
-4. Khoá bí mật (`SESSION_SECRET`, `GOOGLE_CLIENT_*`, `DVBH_MUA_LK_API_KEY`): tạo bằng `dat-khoa` — **kho `etx87-khoa` trước, Cloudflare sau**.
+4. Khoá bí mật (`SESSION_SECRET`, `GOOGLE_CLIENT_*`, `DVBH_MUA_LK_API_KEY`, `ODOO_CA_API_KEY`): tạo bằng `dat-khoa` — **kho `etx87-khoa` trước, Cloudflare sau**.
 5. Không tự tạo tài nguyên Cloudflare mới khi chưa hỏi chủ hệ thống (D1 thật `muadoanhthudvbh-db` tạo 2026-12-14).
 6. Giờ Việt Nam (+7) mọi nơi (`backend/src/lib/ky.ts` `nowVN`).
 7. Mọi số liệu đối chiếu được với Excel chốt T11: sửa logic tính xong phải chạy `scripts/doi_chieu_202611.py` → 0 dòng lệch.
