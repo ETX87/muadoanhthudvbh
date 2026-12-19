@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 2026-12-19 — (chưa deploy, vẫn v0.011) · Thông tin Odoo chỉ tải khi bấm "Đồng bộ từ Odoo"
+## 2026-12-19 — v0.012 · Thông tin Odoo chỉ tải khi bấm "Đồng bộ từ Odoo"
 
 **Yêu cầu nguyên văn:** "ca nào cần check sẽ ấn nút đồng bộ dữ liệu về, còn không thì ko cần load"
 
