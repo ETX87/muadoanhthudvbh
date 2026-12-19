@@ -15,7 +15,13 @@ ghi ở `CLAUDE-full.md` mục "Đối soát kỳ 11".
 - Thử trên bản sao D1 thật: nạp lại 17.465 ca kỳ 11 từ file Excel + 2 khoản điều chỉnh (linhnn.mb +721.500, binhanhb.mb +1.332.000) bù 4 ca Hoà Bình
   Excel tính cần mua → dư đầu kỳ, DT LK, tổng cần mua, đã mua, trừ lương, nợ chốt, cần đặt đều 0 dòng lệch so với sheet TỔNG HỢP.
 
-**Còn dở:** deploy v0.007, nạp lại ca kỳ 11 + 2 khoản điều chỉnh lên D1 thật, chốt kỳ 11 — chờ chủ hệ thống duyệt thao tác trên bản thật.
+**Đã lên bản thật** 19/12/2026 (giờ VN, chủ hệ thống duyệt) · v0.007 · commit `5cd203f` · Worker version `9fb286e4`.
+D1 thật: xoá 22.579 ca kỳ 202611 (bộ đồng bộ DVBH), nạp 17.465 ca từ file Excel chốt; thêm 2 khoản điều chỉnh kỳ 202611 (người tạo "doi-soat T11").
+Kiểm: số ca, DT LK 2.685.256.221, khoản tay (36 dòng), phiếu thu, số dư, danh mục, cấu hình trên D1 thật trùng bản sao đã đối soát 0 lệch
+→ số web kỳ 11 = file Excel (cần đặt 62.010.090, nợ chốt −2.608.306.744).
+
+**Còn dở:** chủ hệ thống bấm **Chốt kỳ 11** trên web (cần đăng nhập — nhật ký ghi đúng người chốt). Chưa bấm thì kỳ 11 vẫn "Đang mở",
+bấm Đồng bộ DVBH kỳ 11 sẽ đè lại bộ ca.
 
 **Việc kỳ 12 (chủ hệ thống tự xử lý):** hoàn 2 khoản Hoà Bình; doanh thu FIX DT Excel bỏ sót (nhóm 2); ca Excel trùng (nhóm 6); quyết định `ktv3t.ptdv-vn`,
 định nghĩa B2B, nguồn hoá đơn đỏ.
