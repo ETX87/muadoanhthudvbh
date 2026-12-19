@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 2026-12-19 — (chưa deploy, vẫn v0.008) · API đẩy DS sửa doanh thu sang DVBH
+## 2026-12-19 — v0.009 · API đẩy DS sửa doanh thu sang DVBH
 
 **Yêu cầu nguyên văn:** "làm API đẩy DS sửa doanh thu sang DVBH". Hỏi DVBH nhận thế nào → chủ hệ thống chọn **"Ghi thẳng doanh thu"** (không qua DS chờ duyệt).
 
