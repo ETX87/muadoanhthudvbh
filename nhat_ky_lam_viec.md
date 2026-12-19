@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 2026-12-19 — (chưa deploy, vẫn v0.009) · Ca DT có vấn đề chỉ xét KTV thuộc danh sách cần mua
+## 2026-12-19 — v0.010 · Ca DT có vấn đề chỉ xét KTV thuộc danh sách cần mua
 
 **Yêu cầu nguyên văn:** "1. mục doanh thu có vấn đề, chỉ xử lý các ID ktv thuộc danh sách cần mua"
 
