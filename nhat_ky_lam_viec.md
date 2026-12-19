@@ -15,7 +15,9 @@ xử lý ca của KTV mới → thêm KTV vào danh bạ với nhóm phải mua 
 **Kiểm thử:** typecheck + build. Local kỳ 11: 157 ca hiện, 19 ca ngoài danh sách bị ẩn; xác nhận đúng 1 ca ngoài danh sách → bị chặn với thông báo rõ.
 Ghi nhận: danh bạ có 1 KTV nhóm "CTV 24H" (viết hoa H) không khớp "CTV 24h" → bị coi ngoài danh sách (giống tính tiền về hiện nay).
 
-**Còn dở:** chưa lên bản thật (v0.010).
+**Đã lên bản thật** 19/12/2026 (chủ hệ thống duyệt: "Lên bản thật") · v0.010 · commit `0e7a00e` · Worker `b2849a70`, không migration.
+Kiểm: bundle có 0.010 + câu "ngoài danh sách". Đếm trên D1 thật kỳ 12 (SQL chỉ đọc, theo số DVBH gốc): 337 ca có vấn đề → **151 ca** KTV trong danh sách
+cần mua còn hiện, 186 ca KTV ngoài danh sách bị ẩn.
 
 ## 2026-12-19 — v0.009 · API đẩy DS sửa doanh thu sang DVBH
 
