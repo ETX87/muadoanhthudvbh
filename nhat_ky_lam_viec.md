@@ -17,7 +17,9 @@ khi tiền khác) → cần xem ảnh / lịch sử thì bấm "↗ Mở ca bên
 **Kiểm thử:** typecheck + build. Local (khoá truyền qua tham số lệnh): API trả ca thật SC261020328; mã không có → `ca: null`; mã sai dạng → 400. Trình duyệt:
 mở ca SC261026286 → khối Odoo hiện Completed, LK 0 / DV 250.000 khớp DVBH, giờ VN, lỗi linh kiện; link ↗ đúng `?ca=` mở tab mới. Kho + Cloudflare đã có khoá.
 
-**Còn dở:** chưa lên bản thật (v0.011).
+**Đã lên bản thật** 19/12/2026 (chủ hệ thống duyệt: "Lên bản thật") · v0.011 · commit `14d580d` · Worker `1b9ec11d`, không migration.
+Kiểm: bundle có 0.011 + "Thông tin ca từ Odoo" + "Mở ca bên DVBH"; `/api/ca-odoo/...` → 401 khi chưa đăng nhập (route có); secret `ODOO_CA_API_KEY` có trên Worker.
+Chưa mở thử chi tiết ca trên bản thật khi đăng nhập (đã thử local với cùng khoá).
 
 ## 2026-12-19 — v0.010 · Ca DT có vấn đề chỉ xét KTV thuộc danh sách cần mua
 
