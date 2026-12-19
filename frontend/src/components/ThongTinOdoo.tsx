@@ -1,10 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, loiVN } from "../api/client";
 import { tien } from "../lib/ky";
 
 /**
  * Thong tin co ban 1 ca doc tu API ca Odoo cua Giam doc (backend /api/ca-odoo/:ma, dem 30 phut) - hien trong tam chi tiet ca
  * (chu he thong 2026-12-19). So tien LK / DV Odoo dat canh DT DVBH de soat nhanh. Khong hien ten khach, link anh.
+ * KHONG tu tai khi mo ca (chu he thong: "ca nao can check se an nut dong bo du lieu ve, con khong thi ko can load") - bam nut moi goi API
+ * (tiet kiem luot API ben cap); da tai trong phien thi mo lai ca hien luon.
  */
 interface CaOdoo {
   ma: string; cong_ty: string | null; trang_thai: string | null; xong: boolean; loai_dv: string | null; hang: string | null;
@@ -29,7 +32,12 @@ const gioVN = (s: string | null) => {
 };
 
 export function ThongTinOdoo({ ma, dt }: { ma: string; dt?: { sp: number; lk: number; dv: number } }) {
-  const q = useQuery({ queryKey: ["ca-odoo", ma], queryFn: () => api.get<{ ca: CaOdoo | null }>(`/ca-odoo/${encodeURIComponent(ma)}`), staleTime: 30 * 60_000, retry: false });
+  const qc = useQueryClient();
+  const daCo = qc.getQueryData(["ca-odoo", ma]) !== undefined;
+  const [bat, setBat] = useState(daCo);
+  const q = useQuery({ queryKey: ["ca-odoo", ma], queryFn: () => api.get<{ ca: CaOdoo | null }>(`/ca-odoo/${encodeURIComponent(ma)}`),
+    staleTime: Infinity, gcTime: 60 * 60_000, retry: false, enabled: bat });
+  const dongBo = () => { if (!bat) setBat(true); else q.refetch(); };
   const o = q.data?.ca;
   const dong = (l: string, v: React.ReactNode) => (v === null || v === undefined || v === "" ? null :
     <div style={{ display: "contents" }}><span className="muted">{l}</span><span>{v}</span></div>);
@@ -42,8 +50,10 @@ export function ThongTinOdoo({ ma, dt }: { ma: string; dt?: { sp: number; lk: nu
         {o && <span className={`badge ${o.xong ? "b-ok" : "b-warn"}`}>{o.trang_thai ?? "—"}</span>}
         <span style={{ flex: 1 }} />
         {o?.cap_nhat && <span className="muted" style={{ fontSize: 11 }}>bản sao Odoo lúc {gioVN(o.cap_nhat)}</span>}
+        <button className="btn" disabled={q.isFetching} onClick={dongBo}>{q.isFetching ? "Đang đồng bộ…" : bat ? "⟳ Đồng bộ lại" : "⟳ Đồng bộ từ Odoo"}</button>
       </div>
-      {q.isLoading && <div className="muted">Đang tải từ API ca Odoo…</div>}
+      {!bat && <div className="muted" style={{ fontSize: 13 }}>Cần kiểm tra ca này thì bấm "Đồng bộ từ Odoo" để lấy trạng thái, tiền LK / DV, sản phẩm, lỗi linh kiện.</div>}
+      {q.isFetching && !q.data && <div className="muted">Đang tải từ API ca Odoo…</div>}
       {q.isError && <div className="muted">{loiVN(q.error)}</div>}
       {q.data && !o && <div className="muted">Odoo không có ca {ma}.</div>}
       {o && <>

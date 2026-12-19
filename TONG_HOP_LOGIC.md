@@ -61,7 +61,8 @@ số đã sửa → "DVBH đã sửa". Luồng: Phát hiện → Xử lý → G�
 
 **Tra cứu 1 ca** (19/12/2026): ô Mã ca ở bảng Ca DVBH, Ca DT có vấn đề, danh sách ca trong chi tiết KTV có mũi tên ↗ mở ca đó trên app DVBH
 (`https://dvbh.dichvu3t.workers.dev/?ca=<mã ca>`, tab mới, người xem cần tài khoản DVBH). Tấm chi tiết ca (Ca DT có vấn đề) có nút "↗ Mở ca bên DVBH" và khối
-**Thông tin ca từ Odoo** đọc từ API ca bảo hành CRM Odoo của Giám đốc (`GET /api/ca-odoo/:ma` → `{ODOO_CA_API_BASE}/ca/{mã}`, khoá `ODOO_CA_API_KEY`,
+**Thông tin ca từ Odoo** — **không tự tải khi mở ca**, chỉ khi bấm "⟳ Đồng bộ từ Odoo" (ca nào cần kiểm mới tải; đã tải trong phiên thì mở lại hiện luôn,
+"⟳ Đồng bộ lại" để tải lại) — đọc từ API ca bảo hành CRM Odoo của Giám đốc (`GET /api/ca-odoo/:ma` → `{ODOO_CA_API_BASE}/ca/{mã}`, khoá `ODOO_CA_API_KEY`,
 đệm 30 phút / ca vì bên cấp giới hạn 60 lượt/phút, 3.000 lượt/ngày): trạng thái, tiền LK / DV Odoo đặt cạnh DT DVBH (khác → nhãn "Khác DVBH"), đã thu, loại DV,
 sản phẩm, hiện tượng, mô tả, KTV / nơi xử lý, khu vực, tiếp nhận → xong (giờ VN), SLA, lỗi / linh kiện, phiếu bảo hành LK. Không hiện tên khách, link ảnh
 (link công khai). Odoo không có ca → báo "Odoo không có ca"; chỉ đọc, không ảnh hưởng cách tính.

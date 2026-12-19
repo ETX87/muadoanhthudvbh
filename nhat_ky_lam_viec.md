@@ -1,5 +1,20 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — (chưa deploy, vẫn v0.011) · Thông tin Odoo chỉ tải khi bấm "Đồng bộ từ Odoo"
+
+**Yêu cầu nguyên văn:** "ca nào cần check sẽ ấn nút đồng bộ dữ liệu về, còn không thì ko cần load"
+
+**Đã làm:** khối "Thông tin ca từ Odoo" trong chi tiết ca không tự gọi API khi mở ca; hiện nút "⟳ Đồng bộ từ Odoo" + 1 dòng hướng dẫn. Bấm → tải và hiện thông tin,
+nút thành "⟳ Đồng bộ lại". Ca đã tải trong phiên làm việc thì mở lại hiện luôn (không gọi lại). Tiết kiệm lượt API bên cấp (3.000 lượt/ngày).
+
+**5W1H:** Ai — người soát DT. Khi nào — mở chi tiết 1 ca thấy cần kiểm. Ở đâu — Số liệu › Ca DT có vấn đề › bấm ca › khối Thông tin ca từ Odoo. Làm gì — chỉ lấy dữ liệu
+Odoo cho ca cần kiểm. Tại sao — không tốn lượt API / thời gian chờ cho ca không cần. Thế nào — bấm "Đồng bộ từ Odoo"; lỗi / quá giới hạn hiện thông báo trong khối.
+
+**Kiểm thử:** typecheck + build. Trình duyệt local: mở ca SC261024528 → không có lượt gọi `/api/ca-odoo` nào, chỉ hiện nút; bấm nút → 1 lượt 200, hiện đủ thông tin
+(Completed, LK 0 / DV 400.000 khớp DVBH, lỗi linh kiện, phiếu BH).
+
+**Còn dở:** chưa lên bản thật (v0.012).
+
 ## 2026-12-19 — v0.011 · Mở nhanh ca bên DVBH + thông tin ca từ API Odoo
 
 **Yêu cầu nguyên văn:** "khi xem ca chi tiết, hiện 1 nút mở nhanh ca đó bên dvbh để tra cứu thông tin (hoặc load thông tin cơ bản từ app api của giám đốc)";
