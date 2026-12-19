@@ -18,6 +18,7 @@ export const NAV: MucGoc[] = [
     { to: "/", label: "Tổng hợp KTV", icon: "users" },
     { to: "/theo-tuan", label: "Theo tuần", icon: "calendar" },
     { to: "/ca", label: "Ca DVBH", icon: "list" },
+    { to: "/ca-van-de", label: "Ca DT có vấn đề", icon: "filter" },
     { to: "/tien-ve", label: "Tiền về", icon: "file" },
   ] },
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [

@@ -76,7 +76,8 @@ TK đối ứng, Thu, Mã đối tượng, Tên đối tượng, Mã nhân viên
 
 ```
 Thuộc kỳ           = hoàn thành trong kỳ, hoặc ca được Admin chuyển kỳ
-Cần mua?           = KHÔNG B2B (trừ khi Admin bật "Vẫn cần mua")
+Cần mua?           = KTV KHÔNG nằm trong danh sách Bỏ qua (kỳ chưa chốt)
+                     VÀ KHÔNG B2B (mặc định loại, trừ khi bật "Vẫn cần mua" cho từng ca)
                      VÀ khu vực không thuộc DS không cần mua (tỉnh "All" hoặc tỉnh + huyện)
                      VÀ tỉnh không phải Hà Nội / HCM / Bình Dương / Đồng Nai
                      VÀ ca không có xuất hoá đơn
@@ -92,8 +93,9 @@ Tổng cần mua      = Σ tiền phải mua các ca + Điều chỉnh (truy thu
 Nợ chốt kỳ        = Tổng cần mua + Còn thiếu kỳ trước − Đã mua − Tiền trừ lương
 Cần đặt hàng      = Nợ chốt kỳ > 0 và KTV đang hoạt động ? Nợ chốt kỳ : 0
 ```
-Số đầu tiên (kỳ 202612) lấy "Nợ chốt kỳ" của file Excel `BC mua LK 1026-1125 (update 1130).xlsx` — **bản chốt kỳ T11** — làm
-"Còn thiếu kỳ trước".
+"Còn thiếu kỳ trước" **mặc định = Nợ chốt kỳ của kỳ trước đã chốt** (chủ hệ thống 2026-12-19: "tháng sau sẽ lấy theo số chốt của kỳ trước
+(mặc định) => tháng 12 sẽ lấy theo số cuối tháng 11"). Số dư nhập tay chỉ dùng khi kỳ trước chưa chốt trong app (kỳ đầu tiên).
+Doanh thu DVBH của KTV chưa có mã MISA vẫn tính cần mua; mã MISA bổ sung sau (chỉ cần để đối chiếu tiền về).
 
 Danh mục khởi tạo từ sheet **SETTINGS** file "Báo cáo tiền 3T tháng 261130": A:D (922 mã kế toán → ID, tên kế toán, nhóm),
 F:H (tỉnh → nhóm dịch vụ), J:L (công ty nộp thay: mã đối tượng → mã NV).
@@ -106,10 +108,11 @@ F:H (tỉnh → nhóm dịch vụ), J:L (công ty nộp thay: mã đối tượn
 | Chi tiết KTV (tấm trượt) | Luồng ngang: Còn thiếu kỳ trước → Cần mua → Đã mua → Trừ lương → Còn thiếu. "▾ Xem chi tiết": danh sách ca, phiếu thu, điều chỉnh |
 | Ca DVBH | Toàn bộ ca của kỳ với cờ thuộc kỳ / cần mua / lý do không cần mua; nút "Vẫn cần mua" cho ca B2B; chuyển kỳ |
 | Tiền về | Phiếu thu đã import: hợp lệ / sai mục / chưa gán KTV |
+| Ca DT có vấn đề | Ca có tiền < 1.000đ, có DT sản phẩm > 0, DT dịch vụ > 150k (số DVBH). Bấm ca → luồng ngang Phát hiện → Xử lý → Gửi DVBH → DVBH sửa + "▾ Xem chi tiết"; sửa DT (app tính theo số mới) hoặc xác nhận đúng; tick nhiều → xác nhận đúng / đánh dấu đã gửi; "Xuất DS sửa gửi DVBH" (Excel) |
 | Theo tuần | Mỗi tuần (thứ 6 → thứ 5): cần mua phát sinh, đã mua phát sinh, còn thiếu luỹ kế |
 | Đồng bộ & Import | Nút Đồng bộ DVBH, tải file MISA, trừ lương, cắt mã; lịch sử lần chạy |
 | Danh mục | KTV (đối chiếu mã MISA, đang hoạt động / đã nghỉ), DS khu vực không cần mua, tỷ lệ, điều chỉnh tay |
-| Nhắc nhở | Dữ liệu khai báo chưa đủ (KTV mới, chưa mã MISA, chưa nhóm, phiếu chưa gán KTV…) + gợi ý từ app Linh kiện, áp dụng 1 bấm. Mỗi KTV 1 dòng (không trùng cảnh báo). Nút "Bỏ qua" ID không thuộc DVBH (bắt buộc lý do, chỉ ẩn nhắc nhở, khôi phục được) |
+| Nhắc nhở | Dữ liệu khai báo chưa đủ (KTV mới, chưa mã MISA, chưa nhóm, phiếu chưa gán KTV…) + gợi ý từ app Linh kiện, áp dụng 1 bấm. Mỗi KTV 1 dòng (không trùng cảnh báo). Nút "Bỏ qua" ID không thuộc DVBH (bắt buộc lý do, khôi phục được): ẩn nhắc nhở + kỳ chưa chốt không tính tiền ca / phiếu của ID |
 | Tài khoản & phân quyền | Thêm / duyệt / đổi vai trò / khoá tài khoản |
 | Chốt kỳ & Nhật ký | Chốt kỳ, mở sửa kỳ vừa chốt (có lý do), nhật ký sửa |
 

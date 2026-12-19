@@ -11,10 +11,11 @@ Báo cáo = cộng dồn từ đầu kỳ đến ngày chọn ("Chốt đến ng
 **Dữ liệu ca DVBH** lưu: mã ca, KTV, khu vực, tỉnh, huyện, tiếp nhận, hoàn thành, DT SP / LK / DV, nhóm ca (B2B), xuất hoá đơn,
 mô tả lỗi, nhóm yêu cầu, loại yêu cầu (3 cột cuối chỉ để xem / lọc).
 
-**Mỗi ca** (theo thứ tự, gặp điều kiện đầu tiên thì dừng): B2B (`nhom_ca` = B2B) và chưa bật "Vẫn cần mua" → không mua ·
+**Mỗi ca** (theo thứ tự, gặp điều kiện đầu tiên thì dừng): KTV nằm trong danh sách **Bỏ qua** và kỳ chưa chốt → không mua (v0.008) · B2B (`nhom_ca` = B2B) và chưa bật "Vẫn cần mua" → không mua ·
 tỉnh thuộc "tỉnh không mua" (Hà Nội, Hồ Chí Minh, Bình Dương, Đồng Nai) → không mua · `Tỉnh All` / `Tỉnh Huyện` trong vùng không cần mua
 (bỏ tiền tố Tỉnh/Thành phố/Huyện/Quận/Thị xã, so không phân biệt hoa thường và **không phụ thuộc vị trí dấu thanh**: "Hoà Bình" = "Hòa Bình",
 "Thanh Hoá" = "Thanh Hóa" — `khoaSoTen()` trong `tinh.ts`, từ v0.007) → không mua · có xuất hoá đơn → không mua.
+Ca có DVBH mà KTV chưa có mã MISA vẫn tính cần mua (mã MISA chỉ dùng để khớp tiền về).
 Còn lại: **phải mua = tỷ lệ × DT linh kiện** (55,5%; HN/HCM 90% — hiện không dùng). Ca chuyển kỳ tính vào kỳ được chuyển.
 
 **Mỗi phiếu thu MISA** (logic sheet A3): Mã NV trống → không tính · Mã NV = Mã đối tượng, hoặc Tên đối tượng = Tên NV, hoặc cặp
@@ -29,7 +30,8 @@ Import lại file MISA vẫn **ghi đè** phiếu sửa tay (file kế toán là
 
 **Mỗi KTV**: Tổng cần mua = Σ phải mua + điều chỉnh tay · Đã mua = tiền về hợp lệ + tiền cắt mã ·
 Nợ chốt = Tổng cần mua + Còn thiếu kỳ trước − Đã mua − Trừ lương · Cần đặt hàng = Nợ chốt nếu > 0 và KTV không trong danh sách đã nghỉ.
-Còn thiếu kỳ trước = số dư nhập tay của kỳ (kỳ 202612 = nợ chốt Excel T11) nếu có, không thì Nợ chốt đã chốt của kỳ trước.
+Còn thiếu kỳ trước = **Nợ chốt của kỳ trước đã chốt trong app** (mặc định, từ v0.008); chỉ khi kỳ trước chưa chốt trong app mới dùng số dư nhập tay
+(kỳ đầu tiên, vd kỳ 202611 lấy cột G Excel). Kỳ 202612 lấy nợ chốt kỳ 11 đã chốt (bảng nhập tay 202612 không còn dùng).
 
 **Chốt kỳ**: lưu ảnh số từng KTV (`chot_ky_ktv`). Kỳ đã chốt: mọi sửa (đồng bộ, import, điều chỉnh ca, khoản tay, chốt lại) cần lý do + ghi nhật ký,
 chỉ được khi kỳ kế tiếp chưa chốt. Kỳ kế tiếp đã chốt → khoá hẳn (sai sót điều chỉnh ở kỳ đang mở).
@@ -41,8 +43,15 @@ danh mục / cấu hình / số dư / chốt kỳ / tài khoản / nhắc nhở 
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
 Gợi ý lấy từ danh bạ app Linh kiện (`ma_ktv` = ID DVBH, `ma_misa`); chỉ ghi vào danh mục khi Quản trị bấm Áp dụng.
 Mỗi KTV chỉ 1 dòng: KTV mới chưa có mã MISA gộp thành "KTV mới · chưa có mã MISA" (v0.005). **Bỏ qua** (Quản trị, bắt buộc lý do, ghi nhật ký):
-ID không thuộc DVBH (GS, tài khoản nhận ca…) lưu ở `nhac_nho_bo_qua`, ẩn khỏi Nhắc nhở mọi kỳ — KHÔNG đổi cách tính (ca vẫn tính); thẻ "Đã bỏ qua"
-xem lại (kèm số ca / cần mua kỳ đang chọn) và Khôi phục.
+ID không thuộc DVBH (GS, tài khoản nhận ca, ktv3t.ptdv-vn, bhptdv.mn…) lưu ở `nhac_nho_bo_qua`, ẩn khỏi Nhắc nhở mọi kỳ và **từ v0.008 không tính tiền
+ở kỳ chưa chốt**: ca của ID → "Bỏ qua (không thuộc DVBH)", cần mua 0; phiếu mua LK có ID KTV / mã NV trong danh sách → loại "ID bỏ qua", không tính đã mua.
+Kỳ đã chốt tính như lúc chốt (không áp danh sách). Số dư kỳ trước, khoản tay của ID vẫn giữ. Thẻ "Đã bỏ qua" xem lại và Khôi phục.
+
+**Ca doanh thu có vấn đề** (v0.008, menu Số liệu › Ca DT có vấn đề): ca của kỳ có số DVBH gốc **tiền < 1.000đ** (DT SP / LK / DV > 0 và < 1.000, hoặc âm),
+**có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ**. Mỗi ca: **Sửa DT** (bảng `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay số DVBH khi tính,
+giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
+DS đã sửa → nút "Xuất DS sửa gửi DVBH" (Excel: mã ca, DT DVBH, DT đúng, ghi chú) → "Đánh dấu đã gửi DVBH". Khi lần đồng bộ sau thấy số DVBH trùng số đã sửa
+→ trạng thái "DVBH đã sửa". Luồng: Phát hiện → Xử lý → Gửi DVBH → DVBH sửa. Chưa có API đẩy thẳng sang DVBH (gửi bằng file).
 
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
 truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"

@@ -116,6 +116,77 @@ r.get("/theo-tuan", async (c) => {
   return c.json({ tuan: out, du_kt: du, khoan_rong: dieuChinh, khoang_dt: kq.khoang_dt, khoang_tv: kq.khoang_tv });
 });
 
+// ---------- Ca doanh thu co van de (chu he thong 2026-12-19) ----------
+// Danh sach ca can soat DT: tien < 1.000d (hoac am) o DT SP / LK / DV, co DT san pham > 0, DT dich vu > 150.000d - xet tren so DVBH GOC.
+// Moi ca: sua DT (dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung; DS da sua gui DVBH de sua ben goc.
+// Sua / xac nhan chi khi ky cua ca CHUA chot (giong sua phieu thu).
+const NGUONG_DV = 150000;
+function vanDeCa(x: { goc_sp: number; goc_lk: number; goc_dv: number }): string[] {
+  const nho = (v: number) => v < 0 || (v > 0 && v < 1000);
+  const out: string[] = [];
+  if (nho(x.goc_sp) || nho(x.goc_lk) || nho(x.goc_dv)) out.push("Tiền < 1.000đ");
+  if (x.goc_sp > 0) out.push("Có DT sản phẩm");
+  if (x.goc_dv > NGUONG_DV) out.push("DT dịch vụ > 150k");
+  return out;
+}
+r.get("/ca-van-de", async (c) => {
+  const ky = c.req.query("ky");
+  if (!kyHopLe(ky)) return c.json({ error: "KY_SAI" }, 400);
+  const kq = await tinhKy(c.env.DB, ky, null);
+  const ds = kq.ca.map((x) => ({ x, vd: vanDeCa(x) })).filter((o) => o.vd.length || o.x.sua_tt);
+  const xl = new Map<string, any>();
+  if (ds.length) {
+    const rs = await c.env.DB.prepare("SELECT * FROM ca_sua_dt WHERE id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ds.map((o) => o.x.id))).all<any>();
+    for (const r0 of rs.results) xl.set(r0.id_ca, r0);
+  }
+  const rows = ds.map(({ x, vd }) => {
+    const s = xl.get(x.id) ?? null;
+    // DVBH da sua ben goc = so DVBH hien tai trung so app da sua
+    const dvbhDaSua = !!s && s.trang_thai === "sua" && x.goc_sp === (s.dt_sp ?? 0) && x.goc_lk === (s.dt_lk ?? 0) && x.goc_dv === (s.dt_dv ?? 0);
+    return { ...x, van_de: vd, xu_ly: s, dvbh_da_sua: dvbhDaSua };
+  });
+  return c.json({ rows, trang_thai: kq.trang_thai, nguong_dv: NGUONG_DV });
+});
+r.post("/ca-van-de/xu-ly", async (c) => {
+  const b = await c.req.json<{ ids: string[]; hanh_dong: "sua" | "dung" | "bo"; dt_sp?: unknown; dt_lk?: unknown; dt_dv?: unknown; ghi_chu?: string }>();
+  if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 2000 || !["sua", "dung", "bo"].includes(b.hanh_dong)) return c.json({ error: "DU_LIEU_SAI" }, 400);
+  if (b.hanh_dong === "sua" && b.ids.length !== 1) return c.json({ error: "SUA_DT_TUNG_CA" }, 400);
+  const so = (v: unknown) => { const n = typeof v === "number" ? v : Number(String(v ?? "").replace(/[.,\s]/g, "")); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+  const moi = { sp: so(b.dt_sp ?? 0), lk: so(b.dt_lk ?? 0), dv: so(b.dt_dv ?? 0) };
+  if (b.hanh_dong === "sua" && [moi.sp, moi.lk, moi.dv].some((n) => Number.isNaN(n))) return c.json({ error: "SO_TIEN_SAI" }, 400);
+  const db = c.env.DB;
+  const ca = (await db.prepare(`SELECT c.id, c.dt_sp, c.dt_lk, c.dt_dv, COALESCE(d.chuyen_ky, c.ky) AS ky FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id
+    WHERE c.id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(b.ids)).all<any>()).results;
+  if (!ca.length) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+  for (const k of new Set(ca.map((x) => x.ky as string))) if (!(await kyDangMo(db, k))) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_DT", ky: k }, 409);
+  const ai = nguoi(c), luc = nowVN(), ghi = String(b.ghi_chu ?? "").trim() || null;
+  const ids = ca.map((x) => x.id as string);
+  const truoc = (await db.prepare("SELECT * FROM ca_sua_dt WHERE id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).all()).results;
+  const stmts: D1PreparedStatement[] = [];
+  for (const x of ca) {
+    if (b.hanh_dong === "bo") { stmts.push(db.prepare("DELETE FROM ca_sua_dt WHERE id_ca = ?").bind(x.id)); continue; }
+    const sua = b.hanh_dong === "sua";
+    stmts.push(db.prepare(`INSERT OR REPLACE INTO ca_sua_dt (id_ca, trang_thai, dt_sp, dt_lk, dt_dv, goc_sp, goc_lk, goc_dv, ghi_chu, nguoi, luc, gui_dvbh_luc, gui_dvbh_nguoi)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)`).bind(x.id, b.hanh_dong, sua ? moi.sp : null, sua ? moi.lk : null, sua ? moi.dv : null,
+      Number(x.dt_sp) || 0, Number(x.dt_lk) || 0, Number(x.dt_dv) || 0, ghi, ai, luc));
+  }
+  for (let i = 0; i < stmts.length; i += 100) await db.batch(stmts.slice(i, i + 100));
+  const ten = { sua: "Sửa DT ca", dung: "Xác nhận DT ca đúng", bo: "Bỏ xử lý DT ca" }[b.hanh_dong];
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: ten, doi_tuong: ids.slice(0, 5).join(", ") + (ids.length > 5 ? ` +${ids.length - 5}` : ""), ky: ca[0].ky,
+    truoc: truoc.length ? truoc : undefined, sau: b.hanh_dong === "sua" ? { dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv, ghi_chu: ghi } : { so_ca: ids.length, ghi_chu: ghi } });
+  return c.json({ ok: true, so_ca: ids.length });
+});
+r.post("/ca-van-de/gui-dvbh", async (c) => {
+  const b = await c.req.json<{ ids: string[]; huy?: boolean }>();
+  if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 2000) return c.json({ error: "DU_LIEU_SAI" }, 400);
+  const db = c.env.DB, ai = nguoi(c), luc = nowVN();
+  const rs = await db.prepare(`UPDATE ca_sua_dt SET gui_dvbh_luc = ?, gui_dvbh_nguoi = ? WHERE trang_thai = 'sua' AND id_ca IN (SELECT value FROM json_each(?))`)
+    .bind(b.huy ? null : luc, b.huy ? null : ai, JSON.stringify(b.ids)).run();
+  const n = rs.meta.changes ?? 0;
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: b.huy ? "Bỏ đánh dấu gửi DVBH (DS sửa DT)" : "Đánh dấu đã gửi DVBH (DS sửa DT)", doi_tuong: b.ids.slice(0, 5).join(", ") + (b.ids.length > 5 ? ` +${b.ids.length - 5}` : ""), sau: { so_ca: n } });
+  return c.json({ ok: true, so_ca: n });
+});
+
 // ---------- Dieu chinh ca ----------
 r.put("/ca/dieu-chinh", async (c) => {
   const b = await c.req.json<{ ids: string[]; van_can_mua?: 0 | 1; chuyen_ky?: string | null; ghi_chu?: string; ly_do?: string }>();

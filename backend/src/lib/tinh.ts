@@ -35,14 +35,16 @@ export const khoaSoTen = (s: unknown) =>
 /** "(doctv.mn2) KTV Quang Nam - ..." -> "doctv.mn2"; khong co ngoac -> giu nguyen */
 export const idTuTen = (s: unknown) => { const t = nfc(s); const m = t.match(/^\(([^)]+)\)/); return m ? m[1].trim() : t; };
 
-export type LyDoKhong = "B2B" | "Tỉnh không mua" | "Vùng không cần mua" | "Có hóa đơn" | "";
+export type LyDoKhong = "Bỏ qua (không thuộc DVBH)" | "B2B" | "Tỉnh không mua" | "Vùng không cần mua" | "Có hóa đơn" | "";
 export interface CaTinh {
   id: string; ky: string; ky_goc: string; id_ktv: string; ktv: string | null; khu_vuc: string | null; tinh: string | null; huyen: string | null;
   tiep_nhan: string | null; hoan_thanh: string; dt_sp: number; dt_lk: number; dt_dv: number;
   la_b2b: number; xuat_hd: number; mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null; van_can_mua: number; chuyen_ky: string | null; ghi_chu: string | null;
   ly_do: LyDoKhong; ty_le: number; can_mua: number; tuan: string;
+  /** so DVBH goc (truoc khi sua DT trong app) + trang thai xu ly o man "Ca doanh thu co van de" */
+  goc_sp: number; goc_lk: number; goc_dv: number; sua_tt: "sua" | "dung" | null;
 }
-export type LoaiTienVe = "mua" | "hoa_don" | "khong_nv" | "chua_ma" | "ngoai_nhom";
+export type LoaiTienVe = "mua" | "hoa_don" | "khong_nv" | "chua_ma" | "ngoai_nhom" | "bo_qua";
 export interface TienVeTinh {
   so_ct: string; dong: number; ky: string; ngay_ht: string; dien_giai: string | null; so_tien: number;
   ma_dt: string | null; ten_dt: string | null; ma_nv: string | null; ten_nv: string | null; ten_muc: string | null;
@@ -85,8 +87,9 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   const denDt = den && den < khoangDt[1] ? den : khoangDt[1];
   const denTv = den && den < khoangTv[1] ? den : khoangTv[1];
   const truoc = kyCong(ky, -1);
-  const [caRs, vungRs, tvRs, maRs, ntRs, khRs, ktvRs, kyRs, sdRs, chotRs] = await db.batch([
-    db.prepare(`SELECT c.*, d.van_can_mua, d.chuyen_ky, d.ghi_chu FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id
+  const [caRs, vungRs, tvRs, maRs, ntRs, khRs, ktvRs, kyRs, sdRs, chotRs, bqRs] = await db.batch([
+    db.prepare(`SELECT c.*, d.van_can_mua, d.chuyen_ky, d.ghi_chu, s.trang_thai AS sua_tt, s.dt_sp AS sua_sp, s.dt_lk AS sua_lk, s.dt_dv AS sua_dv
+                FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id LEFT JOIN ca_sua_dt s ON s.id_ca = c.id
                 WHERE COALESCE(d.chuyen_ky, c.ky) = ? AND substr(c.hoan_thanh, 1, 10) <= ?`).bind(ky, den && den < khoangDt[1] ? den : "9999-12-31"),
     db.prepare("SELECT ghep FROM vung_khong_can_mua"),
     db.prepare("SELECT * FROM tien_ve WHERE ky = ? AND ngay_ht <= ? ORDER BY ngay_ht, so_ct, dong").bind(ky, denTv),
@@ -97,7 +100,13 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
     db.prepare("SELECT trang_thai FROM ky WHERE ky = ?").bind(ky),
     db.prepare("SELECT id_ktv, so_tien FROM so_du_dau_ky WHERE ky = ?").bind(ky),
     db.prepare("SELECT id_ktv, no_chot FROM chot_ky_ktv WHERE ky = ?").bind(truoc),
+    db.prepare("SELECT id FROM nhac_nho_bo_qua"),
   ]);
+  const trang_thai: string = (kyRs.results[0] as any)?.trang_thai ?? "mo";
+  // Danh sach "Bo qua" (man Nhac nho): ky CHUA CHOT -> ca / phieu mua LK cua ID nay KHONG tinh (chu he thong 2026-12-19 "Neu trong ds bo qua thi ky
+  // dang tinh se khong tinh"). Ky da chot giu nguyen cach tinh luc chot (xem lai / chot lai khong doi so).
+  const boQua = new Set(trang_thai === "da_chot" ? [] : (bqRs.results as { id: string }[]).map((x) => nfc(x.id).toLowerCase()));
+  const laBoQua = (id: unknown) => !!id && boQua.has(nfc(id).toLowerCase());
   // so khong phan biet hoa / thuong (giong VLOOKUP Excel: "Lai châu All" khop "Lai Châu")
   const vung = new Set((vungRs.results as { ghep: string }[]).map((x) => khoaSoTen(x.ghep)));
   const tinhKhong = new Set(cfg.tinh_khong_mua.map(khoaSoTen));
@@ -106,15 +115,20 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   const ca: CaTinh[] = (caRs.results as any[]).map((c) => {
     const tf = khoaSoTen(tinhFix(c.tinh)), hf = khoaSoTen(huyenFix(c.huyen));
     let ly_do: LyDoKhong = "";
-    if (c.la_b2b && !c.van_can_mua) ly_do = "B2B";
+    if (laBoQua(c.id_ktv)) ly_do = "Bỏ qua (không thuộc DVBH)";
+    else if (c.la_b2b && !c.van_can_mua) ly_do = "B2B";
     else if (tinhKhong.has(tf)) ly_do = "Tỉnh không mua";
     else if (vung.has(khoaSoTen(`${tf} All`)) || vung.has(khoaSoTen(`${tf} ${hf}`))) ly_do = "Vùng không cần mua";
     else if (c.xuat_hd) ly_do = "Có hóa đơn";
     const ty_le = hnHcm.has(tf) ? cfg.ty_le_hn_hcm : cfg.ty_le_tinh;
-    const dt_lk = Number(c.dt_lk) || 0;
+    // DT da sua trong app (ca_sua_dt 'sua') thay so DVBH - giong sheet "FIX DT" Excel cu, giu qua cac lan dong bo
+    const sua = c.sua_tt === "sua";
+    const goc_sp = Number(c.dt_sp) || 0, goc_lk = Number(c.dt_lk) || 0, goc_dv = Number(c.dt_dv) || 0;
+    const dt_lk = sua ? Number(c.sua_lk) || 0 : goc_lk;
     return {
       id: c.id, ky, ky_goc: c.ky, id_ktv: c.id_ktv ?? "", ktv: c.ktv, khu_vuc: c.khu_vuc, tinh: c.tinh, huyen: c.huyen,
-      tiep_nhan: c.tiep_nhan, hoan_thanh: c.hoan_thanh, dt_sp: Number(c.dt_sp) || 0, dt_lk, dt_dv: Number(c.dt_dv) || 0,
+      tiep_nhan: c.tiep_nhan, hoan_thanh: c.hoan_thanh, dt_sp: sua ? Number(c.sua_sp) || 0 : goc_sp, dt_lk, dt_dv: sua ? Number(c.sua_dv) || 0 : goc_dv,
+      goc_sp, goc_lk, goc_dv, sua_tt: c.sua_tt ?? null,
       la_b2b: c.la_b2b, xuat_hd: c.xuat_hd, mo_ta_loi: c.mo_ta_loi ?? null, nhom_yeu_cau: c.nhom_yeu_cau ?? null, loai_yeu_cau: c.loai_yeu_cau ?? null, van_can_mua: c.van_can_mua ?? 0, chuyen_ky: c.chuyen_ky ?? null, ghi_chu: c.ghi_chu ?? null,
       ly_do, ty_le, can_mua: ly_do ? 0 : r2(ty_le * dt_lk), tuan: dauTuan(c.hoan_thanh),
     };
@@ -124,18 +138,22 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   const nopThay = new Set((ntRs.results as { ma_doi_tuong: string; ma_nv: string }[]).map((x) => `${nfc(x.ma_doi_tuong)}|${nfc(x.ma_nv)}`));
   const nhomPM = new Set(cfg.nhom_phai_mua.map(nfc));
   const tien_ve: TienVeTinh[] = (tvRs.results as any[]).map((t) => {
-    const p = phanLoaiTienVe(t, maKt, nopThay, nhomPM);
+    const p0 = phanLoaiTienVe(t, maKt, nopThay, nhomPM);
+    // phieu mua LK cua ID trong danh sach Bo qua (theo ID KTV hoac ma NV) -> khong tinh da mua o ky chua chot
+    const p = (p0.loai === "mua" || p0.loai === "chua_ma" || p0.loai === "ngoai_nhom") && (laBoQua(p0.id_ktv) || laBoQua(t.ma_nv))
+      ? { ...p0, loai: "bo_qua" as LoaiTienVe } : p0;
     return { so_ct: t.so_ct, dong: t.dong, ky: t.ky, ngay_ht: t.ngay_ht, dien_giai: t.dien_giai, so_tien: Number(t.so_tien) || 0, ma_dt: t.ma_dt, ten_dt: t.ten_dt,
       ma_nv: t.ma_nv, ten_nv: t.ten_nv, ten_muc: t.ten_muc, ...p, tinh: p.loai === "mua" ? Number(t.so_tien) || 0 : 0, tuan: dauTuan(t.ngay_ht),
       ngay_ct: t.ngay_ct ?? null, tk_doi_ung: t.tk_doi_ung ?? null, muc: t.muc ?? null, sua_boi: t.sua_boi ?? null, sua_luc: t.sua_luc ?? null, them_tay: t.them_tay ?? 0 };
   });
   const khoan = (khRs.results as KhoanKhac[]).filter((k) => !den || !k.ngay || k.ngay <= den);
 
-  // so du dau ky: nhap tay (ky dau) > chot ky truoc > 0
+  // so du dau ky (chu he thong 2026-12-19 "thang sau se lay theo so chot cua ky truoc (mac dinh)"): no chot ky truoc da chot > nhap tay
+  // (nhap tay chi dung cho ky dau tien / khi ky truoc chua chot trong app) > 0
   const sdMap = new Map<string, number>();
   let nguon_du_kt: KetQuaKy["nguon_du_kt"] = "khong_co";
-  if (sdRs.results.length) { nguon_du_kt = "nhap_tay"; for (const x of sdRs.results as any[]) sdMap.set(x.id_ktv, Number(x.so_tien) || 0); }
-  else if (chotRs.results.length) { nguon_du_kt = "chot_ky_truoc"; for (const x of chotRs.results as any[]) sdMap.set(x.id_ktv, Number(x.no_chot) || 0); }
+  if (chotRs.results.length) { nguon_du_kt = "chot_ky_truoc"; for (const x of chotRs.results as any[]) sdMap.set(x.id_ktv, Number(x.no_chot) || 0); }
+  else if (sdRs.results.length) { nguon_du_kt = "nhap_tay"; for (const x of sdRs.results as any[]) sdMap.set(x.id_ktv, Number(x.so_tien) || 0); }
 
   const ktvInfo = new Map((ktvRs.results as any[]).map((k) => [k.id_ktv, k]));
   const dong = new Map<string, DongKtv>();
@@ -166,6 +184,6 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   }
   const ktv = [...dong.values()].filter((d) => d.du_kt || d.so_ca || d.tong_can_mua || d.da_mua || d.tru_luong)
     .sort((a, b) => b.can_dat - a.can_dat || b.no_chot - a.no_chot);
-  return { ky, den, trang_thai: (kyRs.results[0] as any)?.trang_thai ?? "mo", khoang_dt: [khoangDt[0], denDt], khoang_tv: [khoangTv[0], denTv],
+  return { ky, den, trang_thai, khoang_dt: [khoangDt[0], denDt], khoang_tv: [khoangTv[0], denTv],
     nguon_du_kt, ca, tien_ve, khoan, ktv };
 }

@@ -108,7 +108,8 @@ export default function NhacNho() {
         </div>
         <label className="form-luoi" style={{ display: "grid", gap: 4 }}><b>Lý do (bắt buộc)</b>
           <input value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="vd: tài khoản GS / tài khoản nhận ca, không mua linh kiện" autoFocus /></label>
-        <p className="ghichu">Chỉ ẩn khỏi Nhắc nhở (mọi kỳ). Không đổi cách tính tiền — ca của các ID này vẫn tính như cũ. Khôi phục được ở thẻ "Đã bỏ qua". Có ghi nhật ký.</p>
+        <p className="ghichu">Ẩn khỏi Nhắc nhở và <b>không tính tiền</b> ở kỳ chưa chốt: ca của ID này không cần mua ("Bỏ qua (không thuộc DVBH)"), phiếu mua LK của ID này không tính đã mua.
+          Kỳ đã chốt giữ nguyên số lúc chốt. Số dư kỳ trước (nếu có) vẫn giữ. Khôi phục được ở thẻ "Đã bỏ qua". Có ghi nhật ký.</p>
       </TamTruot>}
       {xemBoQua && <TamTruot tieuDe={`Đã bỏ qua — ${boQua.length} ID`} onClose={() => setXemBoQua(false)} rong={900}
         nutOk={quanTri && chonKp.size ? `Khôi phục ${chonKp.size} ID` : undefined} onOk={quanTri && chonKp.size ? khoiPhuc : undefined}>

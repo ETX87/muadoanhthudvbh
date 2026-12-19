@@ -6,6 +6,7 @@ import TongHop from "./pages/TongHop";
 import TheoTuan from "./pages/TheoTuan";
 import CaDvbh from "./pages/CaDvbh";
 import TienVe from "./pages/TienVe";
+import CaVanDe from "./pages/CaVanDe";
 import NhapLieu from "./pages/NhapLieu";
 import DanhMuc from "./pages/DanhMuc";
 import { ChotKy, NhatKy } from "./pages/ChotKy";
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/theo-tuan" element={<TheoTuan />} />
         <Route path="/ca" element={<CaDvbh />} />
         <Route path="/tien-ve" element={<TienVe />} />
+        <Route path="/ca-van-de" element={<CaVanDe />} />
         <Route path="/nhap" element={<NhapLieu />} />
         <Route path="/chot-ky" element={<ChotKy />} />
         <Route path="/nhat-ky" element={<NhatKy />} />

@@ -1,5 +1,29 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — v0.008 · Số dư lấy chốt kỳ trước · ID bỏ qua không tính tiền · Ca doanh thu có vấn đề
+
+**Yêu cầu nguyên văn:** "1. tháng sau sẽ lấy theo số chốt của kỳ trước (mặc định) => tháng 12 sẽ lấy theo số cuối tháng11
+2. ktv3t.ptdv-vn, bhptdv.mn có bỏ qua 3. Nếu trong ds bỏ qua thì kỳ đang tính sẽ không tính 4. Doanh thu trong DVBH có mà chưa có mã misa thì vẫn tính
+tiền cần mua. mã mISA sẽ bổ sung sau được (misa chỉ quan trọng khi có tiền về để đối chiếu họ đã mua) 5. b2b mặc định bị loại (ngoại trừ trường hợp và bật
+lên để tính) 6. Các ca có tiền < 1000 lập danh sách vào 1 menu riêng là các ca doanh thu có vấn đề. + các ca có doanh thu sản phẩm >0.doanh thu dv > 150k =>
+vào từng phiếu để sửa lại dt hoặc xác nhận doanh thu đúng. => các doanh thu fix sẽ gửi sang dvbh để tạo ds sửa."
+
+**Đã làm:**
+1. `tinhKy`: "Còn thiếu kỳ trước" ưu tiên nợ chốt kỳ trước đã chốt; nhập tay chỉ khi kỳ trước chưa chốt. Kỳ 12 hết lệch ngoctt.ns-3801 (dư 1.339.215 → 2.215,
+   cần đặt 1.366.965 → 29.965) và thaobhctv (−3.918.644 → −2.581.644).
+2–3. Danh sách Bỏ qua (đã có ktv3t.ptdv-vn, bhptdv.mn): kỳ chưa chốt → ca "Bỏ qua (không thuộc DVBH)" cần mua 0, phiếu mua LK của ID → "ID bỏ qua" không tính.
+   Kỳ đã chốt không áp. Chữ ở hộp Bỏ qua (Nhắc nhở) sửa theo.
+4–5. Đã đúng sẵn trong app (ca tính theo ID KTV, không cần mã MISA; B2B loại trừ khi bật "Vẫn cần mua" ở Ca DVBH) — ghi rõ vào tài liệu.
+6. Menu mới Số liệu › **Ca DT có vấn đề** (`CaVanDe.tsx`), API `/ca-van-de*`, migration `0006_ca_sua_dt.sql`. Gửi DVBH bằng file Excel + đánh dấu đã gửi
+   (DVBH chưa có API nhận DS sửa).
+
+**Kiểm thử:** bản sao D1 thật (19/12 tối): kỳ 11 đã chốt vẫn 0 dòng lệch với file Excel chốt; kỳ 12 tổng cần mua 815.971.224 → 799.963.914, cần đặt
+524.636.959 → 507.292.649 — chỉ đổi 4 KTV: ktv3t.ptdv-vn (−15.195.900), bhptdv.mn (cần mua 811.410 → 0; còn cần đặt 853.035 = nợ chốt T11), ngoctt.ns-3801,
+thaobhctv. 337 ca DT có vấn đề (211 có DT SP, 116 DT DV > 150k, 27 tiền < 1.000đ). Local kỳ 11: sửa DT LK 922.000 → 800.000 → cần mua 444.000, trạng thái
+"Đã sửa · chưa gửi"; xác nhận đúng 2 ca; sửa nhiều ca 1 lần → `SUA_DT_TUNG_CA`; đánh dấu gửi chỉ nhận ca đã sửa; Bỏ xử lý về Chờ. Typecheck + build sạch.
+
+**Còn dở:** chưa lên bản thật (migration 0006 + deploy). API đẩy DS sửa thẳng sang DVBH: cần làm bên repo DVBH.
+
 ## 2026-12-19 — v0.007 · Đối soát kỳ 11 với file chốt Excel · sửa so tên Hoà/Hòa
 
 **Yêu cầu nguyên văn:** "đây là file chốt mua doanh thu kỳ 11. hãy đối soát với kỳ trên web để xác định các điểm lệch => từ đó xác định nguyên nhân" ·

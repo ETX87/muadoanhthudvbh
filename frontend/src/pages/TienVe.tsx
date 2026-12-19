@@ -14,7 +14,7 @@ interface Phieu { so_ct: string; dong: number; ngay_ht: string; dien_giai: strin
 interface Khoan { id: number; loai: string; id_ktv: string; so_tien: number; ngay: string | null; ghi_chu: string | null; tao_boi: string | null; tao_luc: string | null }
 
 export const LOAI_TV: Record<string, string> = { mua: "✓ Mua linh kiện (tính)", hoa_don: "Xuất hoá đơn", khong_nv: "Không có mã NV", chua_ma: "⚠ Mua LK — chưa có mã KT",
-  ngoai_nhom: "Mua LK — ngoài nhóm phải mua" };
+  ngoai_nhom: "Mua LK — ngoài nhóm phải mua", bo_qua: "Mua LK — ID bỏ qua (không tính)" };
 const LOAI_KHOAN: Record<string, string> = { tru_luong: "Trừ lương", cat_ma: "Tiền cắt mã (= đã mua)", dieu_chinh: "Điều chỉnh cần mua" };
 
 export default function TienVe() {

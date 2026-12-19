@@ -4,6 +4,8 @@ export class ApiLoi extends Error {
 
 const THONG_DIEP: Record<string, string> = {
   KY_DA_CHOT_KHONG_SUA_PHIEU: "Kỳ này đã chốt — không sửa / thêm / xoá phiếu thu được. Sai sót hãy nhập khoản tay ở kỳ đang mở.",
+  KY_DA_CHOT_KHONG_SUA_DT: "Kỳ của ca này đã chốt — không sửa / xác nhận doanh thu được. Sai sót hãy điều chỉnh ở kỳ đang mở.",
+  SUA_DT_TUNG_CA: "Sửa doanh thu từng ca một (bấm vào ca để sửa).",
   THIEU_NGAY_HT: "Thiếu ngày hạch toán.",
   THIEU_SO_CT: "Thiếu số chứng từ.",
   SO_TIEN_SAI: "Số tiền không hợp lệ.",
