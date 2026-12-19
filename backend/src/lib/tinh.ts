@@ -24,6 +24,14 @@ export const tinhFix = (s: unknown) => nfc(s).replace(/Thành phố /g, "").repl
 export const huyenFix = (s: unknown) =>
   nfc(s).replace(/Thị xã /g, "").replace(/Thị Xã /g, "").replace(/Xã\/Phường /g, "").replace(/Huyện /g, "")
     .replace(/Thành phố /g, "").replace(/Xã/g, "").replace(/Quận /g, "").trim();
+/**
+ * Khoa SO SANH ten tinh / huyen (khong dung de hien thi): chu thuong + dau thanh ve 1 vi tri.
+ * DVBH ghi "Hoà Bình" (dau tren a, kieu cu), danh muc ghi "Hòa Bình" (dau tren o) -> 2 chuoi Unicode khac nhau, truoc day khong khop vung
+ * "Hòa Bình All" (doi soat T11 2026-12-19: 4 ca binhanhb.mb / linhnn.mb bi tinh can mua). Tach to hop (NFD), dau thanh (huyen, sac, hoi, nga, nang)
+ * dung ngay sau o / u ma ke tiep la a / e / y thi doi ra sau nguyen am thu 2: oà = òa, uý = úy, oè = òe. Ap dung cho CA 2 ve nen khong lam lech ten khac.
+ */
+export const khoaSoTen = (s: unknown) =>
+  String(s ?? "").trim().toLowerCase().normalize("NFD").replace(/([ou])([\u0300\u0301\u0303\u0309\u0323])([aey])/g, "$1$3$2").normalize("NFC");
 /** "(doctv.mn2) KTV Quang Nam - ..." -> "doctv.mn2"; khong co ngoac -> giu nguyen */
 export const idTuTen = (s: unknown) => { const t = nfc(s); const m = t.match(/^\(([^)]+)\)/); return m ? m[1].trim() : t; };
 
@@ -91,16 +99,16 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
     db.prepare("SELECT id_ktv, no_chot FROM chot_ky_ktv WHERE ky = ?").bind(truoc),
   ]);
   // so khong phan biet hoa / thuong (giong VLOOKUP Excel: "Lai châu All" khop "Lai Châu")
-  const vung = new Set((vungRs.results as { ghep: string }[]).map((x) => nfc(x.ghep).toLowerCase()));
-  const tinhKhong = new Set(cfg.tinh_khong_mua.map(nfc));
-  const hnHcm = new Set(["Hà Nội", "Hồ Chí Minh"]);
+  const vung = new Set((vungRs.results as { ghep: string }[]).map((x) => khoaSoTen(x.ghep)));
+  const tinhKhong = new Set(cfg.tinh_khong_mua.map(khoaSoTen));
+  const hnHcm = new Set(["Hà Nội", "Hồ Chí Minh"].map(khoaSoTen));
 
   const ca: CaTinh[] = (caRs.results as any[]).map((c) => {
-    const tf = tinhFix(c.tinh), hf = huyenFix(c.huyen);
+    const tf = khoaSoTen(tinhFix(c.tinh)), hf = khoaSoTen(huyenFix(c.huyen));
     let ly_do: LyDoKhong = "";
     if (c.la_b2b && !c.van_can_mua) ly_do = "B2B";
     else if (tinhKhong.has(tf)) ly_do = "Tỉnh không mua";
-    else if (vung.has(`${tf} All`.toLowerCase()) || vung.has(`${tf} ${hf}`.toLowerCase())) ly_do = "Vùng không cần mua";
+    else if (vung.has(khoaSoTen(`${tf} All`)) || vung.has(khoaSoTen(`${tf} ${hf}`))) ly_do = "Vùng không cần mua";
     else if (c.xuat_hd) ly_do = "Có hóa đơn";
     const ty_le = hnHcm.has(tf) ? cfg.ty_le_hn_hcm : cfg.ty_le_tinh;
     const dt_lk = Number(c.dt_lk) || 0;

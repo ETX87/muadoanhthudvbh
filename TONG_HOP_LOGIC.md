@@ -13,7 +13,8 @@ mô tả lỗi, nhóm yêu cầu, loại yêu cầu (3 cột cuối chỉ để 
 
 **Mỗi ca** (theo thứ tự, gặp điều kiện đầu tiên thì dừng): B2B (`nhom_ca` = B2B) và chưa bật "Vẫn cần mua" → không mua ·
 tỉnh thuộc "tỉnh không mua" (Hà Nội, Hồ Chí Minh, Bình Dương, Đồng Nai) → không mua · `Tỉnh All` / `Tỉnh Huyện` trong vùng không cần mua
-(bỏ tiền tố Tỉnh/Thành phố/Huyện/Quận/Thị xã, so không phân biệt hoa thường) → không mua · có xuất hoá đơn → không mua.
+(bỏ tiền tố Tỉnh/Thành phố/Huyện/Quận/Thị xã, so không phân biệt hoa thường và **không phụ thuộc vị trí dấu thanh**: "Hoà Bình" = "Hòa Bình",
+"Thanh Hoá" = "Thanh Hóa" — `khoaSoTen()` trong `tinh.ts`, từ v0.007) → không mua · có xuất hoá đơn → không mua.
 Còn lại: **phải mua = tỷ lệ × DT linh kiện** (55,5%; HN/HCM 90% — hiện không dùng). Ca chuyển kỳ tính vào kỳ được chuyển.
 
 **Mỗi phiếu thu MISA** (logic sheet A3): Mã NV trống → không tính · Mã NV = Mã đối tượng, hoặc Tên đối tượng = Tên NV, hoặc cặp

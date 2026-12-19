@@ -1,5 +1,25 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — v0.007 · Đối soát kỳ 11 với file chốt Excel · sửa so tên Hoà/Hòa
+
+**Yêu cầu nguyên văn:** "đây là file chốt mua doanh thu kỳ 11. hãy đối soát với kỳ trên web để xác định các điểm lệch => từ đó xác định nguyên nhân" ·
+"Sửa lỗi Hoà/Hòa" · "ok, sửa lại bản chốt kỳ theo file excel rồi chốt kỳ, tháng 12 sẽ fix lại các doanh thu sai, hoàn lại các khoản tính sau".
+
+**Đối soát** (bản sao D1 thật, file `BC mua LK 1026-1125 (update 1130) - fix ngoctt.ns-3801.xlsx`): số dư, đã mua, trừ lương khớp 100%;
+cần mua web +17.869.902 ở 21 KTV vì kỳ 11 bị Đồng bộ DVBH đè (18/12 16:14, 19/12 18:44) — 22.579 ca thay 17.465 ca Excel. 8 nhóm nguyên nhân
+ghi ở `CLAUDE-full.md` mục "Đối soát kỳ 11".
+
+**Đã làm:**
+- Sửa app: so tên tỉnh / huyện với danh sách vùng không cần mua, tỉnh không mua không phụ thuộc vị trí dấu thanh (`khoaSoTen` trong `tinh.ts`):
+  "Tỉnh Hoà Bình" (DVBH) nay khớp "Hòa Bình All". Ảnh hưởng kỳ 12 trở đi.
+- Thử trên bản sao D1 thật: nạp lại 17.465 ca kỳ 11 từ file Excel + 2 khoản điều chỉnh (linhnn.mb +721.500, binhanhb.mb +1.332.000) bù 4 ca Hoà Bình
+  Excel tính cần mua → dư đầu kỳ, DT LK, tổng cần mua, đã mua, trừ lương, nợ chốt, cần đặt đều 0 dòng lệch so với sheet TỔNG HỢP.
+
+**Còn dở:** deploy v0.007, nạp lại ca kỳ 11 + 2 khoản điều chỉnh lên D1 thật, chốt kỳ 11 — chờ chủ hệ thống duyệt thao tác trên bản thật.
+
+**Việc kỳ 12 (chủ hệ thống tự xử lý):** hoàn 2 khoản Hoà Bình; doanh thu FIX DT Excel bỏ sót (nhóm 2); ca Excel trùng (nhóm 6); quyết định `ktv3t.ptdv-vn`,
+định nghĩa B2B, nguồn hoá đơn đỏ.
+
 ## 2026-12-18 — v0.006 · Sửa / thêm / xoá từng phiếu thu khi kỳ chưa chốt
 
 **Yêu cầu nguyên văn:** "file tiền về cần thêm chức năng cho phép sửa lại nếu tháng đó chưa chốt (thay vì phải import lại cả file)" (kèm ảnh phiếu NTTK129711/26BN).

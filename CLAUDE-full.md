@@ -48,6 +48,17 @@ GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (
 - Lọc theo `thoi_gian_hoan_thanh` (giờ VN), bỏ ca huỷ / lưu trữ; `ktv` dạng "(id) Tên" hoặc id.
 Khi chưa có API: nút "Đồng bộ DVBH" báo `CHUA_CO_KHOA_DVBH` → dùng mục dự phòng tải file Excel ca DVBH.
 
+## Đối soát kỳ 11 với file chốt Excel (2026-12-19)
+
+File `BC mua LK 1026-1125 (update 1130) - fix ngoctt.ns-3801.xlsx`. Web lệch +17.869.902 cần mua vì kỳ 11 bị **Đồng bộ DVBH** đè (18/12, 19/12)
+lên bộ ca nạp từ Excel. 8 nhóm lệch: (1) DVBH có thêm 5.122 ca, 22 ca có tiền của `ktv3t.ptdv-vn` +13,23tr · (2) công thức Excel BR
+`=IF(BM<>"",…FIX DT…,0)` bỏ qua FIX DT khi DT gốc trống +8,06tr (Excel sai) · (3) Hoà/Hòa không khớp vùng không cần mua +1,08tr (app sai → v0.007)
+· (4) B2B DVBH (`nhom_ca`) ≠ Excel (cột G) −1,45tr · (5) xuất HĐ DVBH ≠ sheet HÓA ĐƠN ĐỎ −2,38tr · (6) Excel trùng dòng 1331768, 1356244 −1,01tr
+(Excel sai; nạp lại vẫn giữ trùng vì 1 dòng có mã dạng "1331768.0") · (7) DT trên DVBH sửa sau khi xuất +0,35tr · (8) ca test 8đ. Ngoài ra 375 ca đổi KTV
+sang `bhptdv.mn` trên DVBH. Chủ hệ thống chốt: kỳ 11 theo đúng file Excel, sai sót sửa / hoàn ở kỳ 12.
+Cách khôi phục: `tao_sql_nap.py thu-202611` → chỉ lấy lệnh `ca_dvbh` (tách lệnh theo `;\n` vì mô tả lỗi có xuống dòng) → nạp D1; + 2 khoản điều chỉnh kỳ 11
+(linhnn.mb +721.500, binhanhb.mb +1.332.000) bù 4 ca Hoà Bình Excel tính cần mua (app v0.007 không tính) → đối soát 0 lệch mọi cột (đã thử trên bản sao D1 thật).
+
 ## Quyết định đã chốt (chủ hệ thống 2026-12-13)
 
 - B2B mặc định không cần mua, có nút "Vẫn cần mua" cho ngoại lệ (`ca_dieu_chinh.van_can_mua`).
