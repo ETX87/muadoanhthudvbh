@@ -74,7 +74,7 @@ Cách khôi phục: `tao_sql_nap.py thu-202611` → chỉ lấy lệnh `ca_dvbh`
 
 - D1 `muadoanhthudvbh-db` (id trong `wrangler.jsonc`), Worker `muadoanhthudvbh`. Nạp danh mục + số dư 202612 bằng
   `wrangler d1 execute DB --remote --file seed/nap_danh_muc.sql` (file sinh từ `scripts/tao_sql_nap.py`, không commit).
-- Đang chạy: v0.008 (19/12/2026, Worker version `ea90ae65`); migration D1 thật đã chạy tới `0006_ca_sua_dt.sql`.
+- Đang chạy: v0.009 (19/12/2026, Worker version `5af968d8`; cần DVBH ≥ v1.814 cho nút Gửi DVBH); migration D1 thật đã chạy tới `0006_ca_sua_dt.sql`.
 - Khoá: `muadoanhthudvbh__GOOGLE_CLIENT_ID`, `__GOOGLE_CLIENT_SECRET`, `__SESSION_SECRET`, `__DVBH_MUA_LK_API_KEY` (dùng chung với `dvbh__MUA_LK_API_KEY`) trong kho etx87-khoa.
 
 ## Kiểm thử đã chạy (2026-12-14, local)

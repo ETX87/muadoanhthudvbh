@@ -18,7 +18,10 @@ Tại sao — bỏ bước gửi file + sửa tay bên DVBH, hai bên cùng mộ
 **Kiểm thử:** typecheck + build cả 2 repo. Local: 2 Worker (khoá thử), gửi 2 ca → 1 ghi (DVBH giữ CRM gốc, nguồn mua-lk), 1 lệch gốc giữ "chưa gửi"; nhật ký ghi
 đủ. Gọi thẳng API DVBH: khoá sai 401, gửi lại → không đổi, số âm → lỗi. Đã trả dữ liệu local 2 bên như cũ. Chưa xem giao diện trên trình duyệt.
 
-**Còn dở:** chưa lên bản thật — phải deploy DVBH (`deploy:smarttrade`, tăng APP_VERSION) TRƯỚC, rồi app này (v0.009).
+**Đã lên bản thật** 19/12/2026 (chủ hệ thống duyệt: "Deploy cả hai"): DVBH v1.814 trước (commit `c1afe0a`, Worker `70798a42`, không migration), rồi app này
+v0.009 (commit `3587311`, Worker `5af968d8`, không migration). Kiểm: DVBH `POST /api/partner/mua-lk/sua-dt` không khoá → 401 `MISSING_API_KEY` (route có);
+bundle app có 0.009 + nút "Gửi DVBH các ca đã tick"; `/api/ca-van-de/gui-dvbh-api` → 401 khi chưa đăng nhập. Chưa bấm gửi thật lần nào (chưa có ca đã sửa
+nào trên bản thật được gửi) — lần bấm đầu xem thông báo số ca đã ghi.
 
 ## 2026-12-19 — v0.008 · Số dư lấy chốt kỳ trước · ID bỏ qua không tính tiền · Ca doanh thu có vấn đề
 
