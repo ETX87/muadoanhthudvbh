@@ -1,5 +1,22 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — (chưa deploy, vẫn v0.009) · Ca DT có vấn đề chỉ xét KTV thuộc danh sách cần mua
+
+**Yêu cầu nguyên văn:** "1. mục doanh thu có vấn đề, chỉ xử lý các ID ktv thuộc danh sách cần mua"
+
+**Đã làm:** "Danh sách cần mua" = danh bạ KTV có nhóm thuộc cấu hình "nhóm phải mua" (Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h — cùng tập dùng để tính tiền về).
+Màn Số liệu › Ca DT có vấn đề chỉ liệt kê ca của các KTV này, ghi chú số ca đã ẩn; API sửa / xác nhận chặn ca KTV ngoài danh sách. Ca đã sửa DT trước đó vẫn hiện
+(số sửa vẫn đang dùng khi tính) để bỏ xử lý hoặc gửi DVBH. Không đổi cách tính tiền.
+
+**5W1H:** Ai — Quản trị / Nhập liệu soát doanh thu. Khi nào — trong kỳ chưa chốt. Ở đâu — Số liệu › Ca DT có vấn đề. Làm gì — bớt ca không cần soát (KTV không phải
+mua linh kiện thì sai DT không ảnh hưởng tiền phải mua). Tại sao — tập trung vào ca ảnh hưởng tiền. Thế nào — mở màn như cũ; ca ngoài danh sách không hiện; nếu cần
+xử lý ca của KTV mới → thêm KTV vào danh bạ với nhóm phải mua ở Danh mục.
+
+**Kiểm thử:** typecheck + build. Local kỳ 11: 157 ca hiện, 19 ca ngoài danh sách bị ẩn; xác nhận đúng 1 ca ngoài danh sách → bị chặn với thông báo rõ.
+Ghi nhận: danh bạ có 1 KTV nhóm "CTV 24H" (viết hoa H) không khớp "CTV 24h" → bị coi ngoài danh sách (giống tính tiền về hiện nay).
+
+**Còn dở:** chưa lên bản thật (v0.010).
+
 ## 2026-12-19 — v0.009 · API đẩy DS sửa doanh thu sang DVBH
 
 **Yêu cầu nguyên văn:** "làm API đẩy DS sửa doanh thu sang DVBH". Hỏi DVBH nhận thế nào → chủ hệ thống chọn **"Ghi thẳng doanh thu"** (không qua DS chờ duyệt).

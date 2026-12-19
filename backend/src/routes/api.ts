@@ -120,7 +120,15 @@ r.get("/theo-tuan", async (c) => {
 // Danh sach ca can soat DT: tien < 1.000d (hoac am) o DT SP / LK / DV, co DT san pham > 0, DT dich vu > 150.000d - xet tren so DVBH GOC.
 // Moi ca: sua DT (dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung; DS da sua gui DVBH de sua ben goc.
 // Sua / xac nhan chi khi ky cua ca CHUA chot (giong sua phieu thu).
+// Chi xet KTV thuoc DS can mua (chu he thong 2026-12-19 "chi xu ly cac ID ktv thuoc danh sach can mua") = danh ba KTV co nhom thuoc cau hinh
+// "nhom phai mua" (Tinh MN, Tinh MB, BH HCM, BH HN, CTV 24h). Ca DA sua DT van hien du KTV ngoai DS (so sua van dang dung khi tinh).
 const NGUONG_DV = 150000;
+async function dsKtvCanMua(db: D1Database): Promise<Set<string>> {
+  const cfg = await docCauHinh(db);
+  const nhom = new Set(cfg.nhom_phai_mua.map((x) => x.normalize("NFC").trim()));
+  const rs = await db.prepare("SELECT id_ktv, nhom FROM ktv WHERE nhom IS NOT NULL").all<{ id_ktv: string; nhom: string }>();
+  return new Set(rs.results.filter((x) => nhom.has(x.nhom.normalize("NFC").trim())).map((x) => x.id_ktv));
+}
 function vanDeCa(x: { goc_sp: number; goc_lk: number; goc_dv: number }): string[] {
   const nho = (v: number) => v < 0 || (v > 0 && v < 1000);
   const out: string[] = [];
@@ -132,8 +140,10 @@ function vanDeCa(x: { goc_sp: number; goc_lk: number; goc_dv: number }): string[
 r.get("/ca-van-de", async (c) => {
   const ky = c.req.query("ky");
   if (!kyHopLe(ky)) return c.json({ error: "KY_SAI" }, 400);
-  const kq = await tinhKy(c.env.DB, ky, null);
-  const ds = kq.ca.map((x) => ({ x, vd: vanDeCa(x) })).filter((o) => o.vd.length || o.x.sua_tt);
+  const [kq, canMua] = await Promise.all([tinhKy(c.env.DB, ky, null), dsKtvCanMua(c.env.DB)]);
+  const tatCa = kq.ca.map((x) => ({ x, vd: vanDeCa(x) }));
+  const ds = tatCa.filter((o) => (o.vd.length && canMua.has(o.x.id_ktv)) || o.x.sua_tt);
+  const ngoaiDs = tatCa.filter((o) => o.vd.length && !o.x.sua_tt && !canMua.has(o.x.id_ktv)).length;
   const xl = new Map<string, any>();
   if (ds.length) {
     const rs = await c.env.DB.prepare("SELECT * FROM ca_sua_dt WHERE id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ds.map((o) => o.x.id))).all<any>();
@@ -145,7 +155,7 @@ r.get("/ca-van-de", async (c) => {
     const dvbhDaSua = !!s && s.trang_thai === "sua" && x.goc_sp === (s.dt_sp ?? 0) && x.goc_lk === (s.dt_lk ?? 0) && x.goc_dv === (s.dt_dv ?? 0);
     return { ...x, van_de: vd, xu_ly: s, dvbh_da_sua: dvbhDaSua };
   });
-  return c.json({ rows, trang_thai: kq.trang_thai, nguong_dv: NGUONG_DV });
+  return c.json({ rows, trang_thai: kq.trang_thai, nguong_dv: NGUONG_DV, so_ca_ngoai_ds: ngoaiDs });
 });
 r.post("/ca-van-de/xu-ly", async (c) => {
   const b = await c.req.json<{ ids: string[]; hanh_dong: "sua" | "dung" | "bo"; dt_sp?: unknown; dt_lk?: unknown; dt_dv?: unknown; ghi_chu?: string }>();
@@ -155,10 +165,15 @@ r.post("/ca-van-de/xu-ly", async (c) => {
   const moi = { sp: so(b.dt_sp ?? 0), lk: so(b.dt_lk ?? 0), dv: so(b.dt_dv ?? 0) };
   if (b.hanh_dong === "sua" && [moi.sp, moi.lk, moi.dv].some((n) => Number.isNaN(n))) return c.json({ error: "SO_TIEN_SAI" }, 400);
   const db = c.env.DB;
-  const ca = (await db.prepare(`SELECT c.id, c.dt_sp, c.dt_lk, c.dt_dv, COALESCE(d.chuyen_ky, c.ky) AS ky FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id
+  const ca = (await db.prepare(`SELECT c.id, c.id_ktv, c.dt_sp, c.dt_lk, c.dt_dv, COALESCE(d.chuyen_ky, c.ky) AS ky FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id
     WHERE c.id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(b.ids)).all<any>()).results;
   if (!ca.length) return c.json({ error: "KHONG_TIM_THAY" }, 404);
   for (const k of new Set(ca.map((x) => x.ky as string))) if (!(await kyDangMo(db, k))) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_DT", ky: k }, 409);
+  if (b.hanh_dong !== "bo") {
+    const canMua = await dsKtvCanMua(db);
+    const ngoai = ca.filter((x) => !canMua.has(x.id_ktv)).map((x) => x.id as string);
+    if (ngoai.length) return c.json({ error: "KTV_NGOAI_DS_CAN_MUA", ky: ngoai.slice(0, 5).join(", ") }, 400);
+  }
   const ai = nguoi(c), luc = nowVN(), ghi = String(b.ghi_chu ?? "").trim() || null;
   const ids = ca.map((x) => x.id as string);
   const truoc = (await db.prepare("SELECT * FROM ca_sua_dt WHERE id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).all()).results;

@@ -48,7 +48,9 @@ ID không thuộc DVBH (GS, tài khoản nhận ca, ktv3t.ptdv-vn, bhptdv.mn…)
 Kỳ đã chốt tính như lúc chốt (không áp danh sách). Số dư kỳ trước, khoản tay của ID vẫn giữ. Thẻ "Đã bỏ qua" xem lại và Khôi phục.
 
 **Ca doanh thu có vấn đề** (v0.008, menu Số liệu › Ca DT có vấn đề): ca của kỳ có số DVBH gốc **tiền < 1.000đ** (DT SP / LK / DV > 0 và < 1.000, hoặc âm),
-**có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ**. Mỗi ca: **Sửa DT** (bảng `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay số DVBH khi tính,
+**có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ** — **chỉ KTV thuộc danh sách cần mua** (danh bạ KTV có nhóm thuộc cấu hình "nhóm phải mua":
+Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h; so khớp đúng tên nhóm như khi tính tiền về; KTV chưa có trong danh bạ / chưa có nhóm = ngoài danh sách). Ca của KTV
+ngoài danh sách bị ẩn (màn ghi số ca đã ẩn), sửa / xác nhận bị chặn (`KTV_NGOAI_DS_CAN_MUA`); ca **đã sửa** DT vẫn hiện để bỏ xử lý / gửi DVBH. Mỗi ca: **Sửa DT** (bảng `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay số DVBH khi tính,
 giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
 DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import

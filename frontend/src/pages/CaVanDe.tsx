@@ -10,7 +10,8 @@ import { exportRowsToXlsx } from "../lib/exportXlsx";
 import { ngayDu, tien, useKy } from "../lib/ky";
 
 /**
- * CA DOANH THU CO VAN DE (chu he thong 2026-12-19): ca co tien < 1.000d, co DT san pham > 0, DT dich vu > 150k (xet so DVBH goc).
+ * CA DOANH THU CO VAN DE (chu he thong 2026-12-19): ca co tien < 1.000d, co DT san pham > 0, DT dich vu > 150k (xet so DVBH goc),
+ * CHI KTV thuoc DS can mua (nhom thuoc "nhom phai mua"); ca da sua DT van hien.
  * Bam 1 ca -> sua DT (app dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung. DS da sua -> nut "Gui DVBH" goi API, DVBH ghi thang so sua
  * (2026-12-19); van giu xuat file + danh dau tay lam du phong.
  */
@@ -36,7 +37,7 @@ export default function CaVanDe() {
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [loc, setLoc] = useState<TT | null>(null);
   const [mo, setMo] = useState<CaVD | null>(null);
-  const q = useQuery({ queryKey: ["ca-van-de", ky], queryFn: () => api.get<{ rows: CaVD[] }>(`/ca-van-de?ky=${ky}`), enabled: !!ky });
+  const q = useQuery({ queryKey: ["ca-van-de", ky], queryFn: () => api.get<{ rows: CaVD[]; so_ca_ngoai_ds: number }>(`/ca-van-de?ky=${ky}`), enabled: !!ky });
   useThanhTren({ tieuDe: "Ca doanh thu có vấn đề" }, []);
   const tat = q.data?.rows ?? [];
   const dem = useMemo(() => { const d: Record<TT, number> = { cho: 0, sua: 0, gui: 0, dvbh: 0, dung: 0 }; for (const r of tat) d[ttCa(r)]++; return d; }, [tat]);
@@ -108,6 +109,8 @@ export default function CaVanDe() {
         bam={(r) => setMo(r)} soDongTrang={[20, 50, 100, 200]} anMacDinh={["loai_yeu_cau", "ly_do", "nguoi", "luc", "mo_ta_loi"]} tenFile={`ca-dt-van-de-${ky}`}
         chanCot={(rs) => ({ goc_lk: tien(rs.reduce((s, x) => s + x.goc_lk, 0)), dt_lk: tien(rs.reduce((s, x) => s + x.dt_lk, 0)), can_mua: tien(rs.reduce((s, x) => s + x.can_mua, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Không có ca nào có vấn đề doanh thu trong kỳ"} />
+      {!!q.data?.so_ca_ngoai_ds && <p className="ghichu" style={{ marginTop: 8 }}>Chỉ xét KTV thuộc danh sách cần mua (danh bạ KTV có nhóm thuộc "nhóm phải mua" ở Danh mục ›
+        Cấu hình). Đã ẩn {q.data.so_ca_ngoai_ds.toLocaleString("vi-VN")} ca có vấn đề của KTV ngoài danh sách.</p>}
       <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} ca` : "Soát doanh thu"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
         moTa={daChot ? "Kỳ đã chốt — chỉ xem." : chon.size ? "Xác nhận DT đúng / gửi DVBH cho các ca đã tick" : "Bấm 1 ca để sửa DT hoặc xác nhận đúng · DS đã sửa gửi thẳng sang DVBH (DVBH ghi số sửa vào doanh thu ca)"}
         chinh={!duocSua ? { label: "Xuất DS sửa gửi DVBH", onClick: xuatDsSua } : chon.size ? { label: `Xác nhận DT đúng (${chon.size})`, onClick: () => xuLy(ids, "dung") }

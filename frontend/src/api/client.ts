@@ -27,6 +27,7 @@ const THONG_DIEP: Record<string, string> = {
   CHUA_CO_KHOA_LINH_KIEN: "Chưa có khoá API app Linh kiện (LINHKIEN_API_KEY) — Quản trị cần cấp khoá đối tác bên app Linh kiện.",
   LINH_KIEN_LOI: "Không kéo được danh bạ từ app Linh kiện.",
   CHUA_CO_KHOA_DVBH: "Chưa có khoá API DVBH.",
+  KTV_NGOAI_DS_CAN_MUA: "Ca của KTV không thuộc danh sách cần mua (nhóm phải mua) — không cần xử lý",
   KHONG_CO_CA_DA_SUA: "Không có ca nào đã sửa DT cần gửi DVBH.",
   QUA_NHIEU_CA: "Quá 2.000 ca một lần — tick bớt rồi gửi từng đợt.",
   GUI_DVBH_LOI: "Không gửi được sang DVBH.",
