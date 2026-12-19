@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 2026-12-19 — (chưa deploy, vẫn v0.010) · Mở nhanh ca bên DVBH + thông tin ca từ API Odoo
+## 2026-12-19 — v0.011 · Mở nhanh ca bên DVBH + thông tin ca từ API Odoo
 
 **Yêu cầu nguyên văn:** "khi xem ca chi tiết, hiện 1 nút mở nhanh ca đó bên dvbh để tra cứu thông tin (hoặc load thông tin cơ bản từ app api của giám đốc)";
 gửi kèm địa chỉ + khoá "API ca bảo hành CRM Odoo (Karofi + 3T)".
