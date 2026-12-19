@@ -21,6 +21,7 @@
 | `POST /import/misa` | file Sổ tiền gửi ngân hàng (luỹ kế) → thay phiếu của tháng đến ngày cuối file |
 | `POST /tien-ve/sua` · `/tien-ve/them` · `/tien-ve/xoa` | v0.006: sửa `{so_ct, dong, phieu}` / thêm `{so_ct, phieu}` / xoá `{so_ct, dong, ly_do}` 1 phiếu thu; chỉ kỳ chưa chốt (`KY_DA_CHOT_KHONG_SUA_PHIEU`); số CT có "/" nên truyền trong body; cột `sua_boi/sua_luc/them_tay` (migration 0005) |
 | `GET /ca-van-de?ky` · `POST /ca-van-de/xu-ly` · `POST /ca-van-de/gui-dvbh` | v0.008 ca DT có vấn đề: `{ids, hanh_dong: sua|dung|bo, dt_sp, dt_lk, dt_dv, ghi_chu}` (sửa 1 ca / lần, chỉ kỳ chưa chốt `KY_DA_CHOT_KHONG_SUA_DT`); `{ids, huy?}` đánh dấu đã gửi DVBH. Bảng `ca_sua_dt` (migration 0006), `tinhKy` LEFT JOIN dùng DT sửa |
+| `POST /ca-van-de/gui-dvbh-api` | `{ids}` hoặc `{ky}` (mọi ca 'sua' chưa gửi của kỳ) → `guiSuaDtDvbh()` (`lib/dvbh.ts`) POST DVBH `/api/partner/mua-lk/sua-dt` qua `DVBH_SERVICE`, gửi `dt_*` + `goc_*` + `ly_do` "Mua LK: <ghi chú>" + `nguoi`. `da_ghi` + `khong_doi` → `gui_dvbh_luc`, `gui_dvbh_nguoi` "<email> (API)"; còn lại giữ chưa gửi. Lỗi gọi → 502 `GUI_DVBH_LOI`. Thử local 19/12: 2 wrangler dev (DVBH `--name dvbh`, khoá thử bằng `--var`) — 1 ca ghi, 1 ca lệch gốc giữ chưa gửi |
 | `POST /import/khoan` | `{loai: tru_luong|cat_ma|dieu_chinh, ky, rows, thay_the}` |
 | `GET/POST /danh-muc/:bang`, `POST /danh-muc/:bang/xoa` | ktv, ma-ke-toan, cong-ty-nop-thay, vung-khong-can-mua |
 | `GET/PUT /cau-hinh` | tỷ lệ, tỉnh không mua, nhóm phải mua |

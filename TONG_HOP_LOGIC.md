@@ -50,8 +50,12 @@ Kỳ đã chốt tính như lúc chốt (không áp danh sách). Số dư kỳ t
 **Ca doanh thu có vấn đề** (v0.008, menu Số liệu › Ca DT có vấn đề): ca của kỳ có số DVBH gốc **tiền < 1.000đ** (DT SP / LK / DV > 0 và < 1.000, hoặc âm),
 **có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ**. Mỗi ca: **Sửa DT** (bảng `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay số DVBH khi tính,
 giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
-DS đã sửa → nút "Xuất DS sửa gửi DVBH" (Excel: mã ca, DT DVBH, DT đúng, ghi chú) → "Đánh dấu đã gửi DVBH". Khi lần đồng bộ sau thấy số DVBH trùng số đã sửa
-→ trạng thái "DVBH đã sửa". Luồng: Phát hiện → Xử lý → Gửi DVBH → DVBH sửa. Chưa có API đẩy thẳng sang DVBH (gửi bằng file).
+DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
+`POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import
+Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", giữ bản CRM gốc). Gửi kèm số DVBH lúc sửa (`goc_*`): DVBH thấy số hiện tại khác → **không ghi đè**
+(lệch gốc). Ca DVBH ghi xong hoặc đã trùng số → "Đã gửi DVBH" (người gửi ghi kèm "(API)"); lệch gốc / không tìm thấy / lỗi → giữ "Đã sửa · chưa gửi",
+báo số ca trong thông báo + nhật ký. Dự phòng: "Xuất DS sửa (Excel)" + "Đánh dấu đã gửi DVBH (không qua API)". Khi lần đồng bộ sau thấy số DVBH trùng
+số đã sửa → "DVBH đã sửa". Luồng: Phát hiện → Xử lý → Gửi DVBH → DVBH sửa.
 
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
 truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"

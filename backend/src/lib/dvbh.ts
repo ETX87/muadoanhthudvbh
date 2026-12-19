@@ -65,6 +65,22 @@ export async function keoCaDvbh(env: Env, tu: string, den: string): Promise<CaVa
   return out;
 }
 
+/**
+ * Day DS sua DT sang DVBH (2026-12-19, chu he thong chon GHI THANG): POST {DVBH_API_BASE}/api/partner/mua-lk/sua-dt, cung khoa X-API-Key.
+ * DVBH ghi thang dt_* (giong import Excel module "Sua DT · HĐ · BH", nguon "mua-lk"); goc_* lech so DVBH hien tai -> tra lech_goc, khong ghi de.
+ */
+export interface DongSuaDt { id: string; dt_san_pham: number; dt_linh_kien: number; dt_dich_vu: number;
+  goc_san_pham: number; goc_linh_kien: number; goc_dich_vu: number; ly_do: string | null; nguoi: string }
+export interface KqSuaDt { da_ghi: string[]; khong_doi: string[]; khong_tim_thay: string[]; lech_goc: { id: string; hien_tai: (number | null)[] }[]; loi: { id: string; loi: string }[] }
+export async function guiSuaDtDvbh(env: Env, rows: DongSuaDt[]): Promise<KqSuaDt> {
+  if (!env.DVBH_MUA_LK_API_KEY) throw new Error("CHUA_CO_KHOA_DVBH");
+  const res = await env.DVBH_SERVICE.fetch(`${env.DVBH_API_BASE}/api/partner/mua-lk/sua-dt`, {
+    method: "POST", headers: { "X-API-Key": env.DVBH_MUA_LK_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ rows }),
+  });
+  if (!res.ok) throw new Error(`DVBH_HTTP_${res.status}`);
+  return (await res.json()) as KqSuaDt;
+}
+
 /** Ghi de toan bo ca cua ky (ca khong con trong nguon = xoa). Dieu chinh tay (ca_dieu_chinh) giu nguyen. */
 export async function ghiCaKy(db: D1Database, ky: string, ds: CaGhi[], nguon: "api" | "excel", luc: string) {
   const cua = ds.filter((c) => c.ky === ky);

@@ -11,7 +11,8 @@ import { ngayDu, tien, useKy } from "../lib/ky";
 
 /**
  * CA DOANH THU CO VAN DE (chu he thong 2026-12-19): ca co tien < 1.000d, co DT san pham > 0, DT dich vu > 150k (xet so DVBH goc).
- * Bam 1 ca -> sua DT (app dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung. DS da sua -> xuat file gui DVBH sua ben goc -> danh dau da gui.
+ * Bam 1 ca -> sua DT (app dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung. DS da sua -> nut "Gui DVBH" goi API, DVBH ghi thang so sua
+ * (2026-12-19); van giu xuat file + danh dau tay lam du phong.
  */
 interface XuLy { trang_thai: "sua" | "dung"; dt_sp: number | null; dt_lk: number | null; dt_dv: number | null; goc_sp: number; goc_lk: number; goc_dv: number;
   ghi_chu: string | null; nguoi: string; luc: string; gui_dvbh_luc: string | null; gui_dvbh_nguoi: string | null }
@@ -49,6 +50,18 @@ export default function CaVanDe() {
   const guiDvbh = async (ids: string[], huy = false) => {
     try { const r = await api.post<{ so_ca: number }>("/ca-van-de/gui-dvbh", { ids, huy }); toast(`${huy ? "Bỏ đánh dấu" : "Đã đánh dấu gửi DVBH"} ${r.so_ca} ca`); setChon(new Set()); lamMoi(); }
     catch (e) { toast(loiVN(e)); }
+  };
+  const [dangGui, setDangGui] = useState(false);
+  const guiApi = async (idsGui?: string[]) => {
+    if (idsGui && !idsGui.length) return toast("Các ca đã tick chưa có ca nào đã sửa DT");
+    setDangGui(true);
+    try {
+      const r = await api.post<{ da_ghi: number; khong_doi: number; khong_tim_thay: number; lech_goc: number; loi: number }>("/ca-van-de/gui-dvbh-api", idsGui ? { ids: idsGui } : { ky });
+      const loiCon = r.khong_tim_thay + r.lech_goc + r.loi;
+      toast(`DVBH đã ghi ${r.da_ghi} ca` + (r.khong_doi ? ` · ${r.khong_doi} ca DVBH đã đúng sẵn` : "") +
+        (loiCon ? ` · ${loiCon} ca CHƯA ghi (${[r.lech_goc && `${r.lech_goc} lệch số gốc — DVBH vừa sửa khác`, r.khong_tim_thay && `${r.khong_tim_thay} không tìm thấy`, r.loi && `${r.loi} lỗi số`].filter(Boolean).join(", ")})` : ""));
+      setChon(new Set()); lamMoi();
+    } catch (e) { toast(loiVN(e)); } finally { setDangGui(false); }
   };
   const xuatDsSua = () => {
     const ds = tat.filter((r) => ttCa(r) === "sua" || ttCa(r) === "gui");
@@ -96,15 +109,17 @@ export default function CaVanDe() {
         chanCot={(rs) => ({ goc_lk: tien(rs.reduce((s, x) => s + x.goc_lk, 0)), dt_lk: tien(rs.reduce((s, x) => s + x.dt_lk, 0)), can_mua: tien(rs.reduce((s, x) => s + x.can_mua, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Không có ca nào có vấn đề doanh thu trong kỳ"} />
       <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} ca` : "Soát doanh thu"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
-        moTa={daChot ? "Kỳ đã chốt — chỉ xem." : chon.size ? "Xác nhận DT đúng / đánh dấu đã gửi DVBH cho các ca đã tick" : "Bấm 1 ca để sửa DT hoặc xác nhận đúng · DS đã sửa xuất file gửi DVBH"}
+        moTa={daChot ? "Kỳ đã chốt — chỉ xem." : chon.size ? "Xác nhận DT đúng / gửi DVBH cho các ca đã tick" : "Bấm 1 ca để sửa DT hoặc xác nhận đúng · DS đã sửa gửi thẳng sang DVBH (DVBH ghi số sửa vào doanh thu ca)"}
         chinh={!duocSua ? { label: "Xuất DS sửa gửi DVBH", onClick: xuatDsSua } : chon.size ? { label: `Xác nhận DT đúng (${chon.size})`, onClick: () => xuLy(ids, "dung") }
-          : { label: "Xuất DS sửa gửi DVBH", onClick: xuatDsSua }}
+          : { label: dangGui ? "Đang gửi DVBH…" : `Gửi DVBH (${dem.sua} ca đã sửa)`, onClick: () => { if (!dangGui) guiApi(); } }}
         phu={!duocSua ? [] : chon.size ? [
-          { label: "Đánh dấu đã gửi DVBH", onClick: () => guiDvbh(chonRows.filter((r) => r.xu_ly?.trang_thai === "sua").map((r) => r.id)) },
+          { label: "Gửi DVBH các ca đã tick", onClick: () => { if (!dangGui) guiApi(chonRows.filter((r) => r.xu_ly?.trang_thai === "sua").map((r) => r.id)); } },
+          { label: "Đánh dấu đã gửi DVBH (không qua API)", onClick: () => guiDvbh(chonRows.filter((r) => r.xu_ly?.trang_thai === "sua").map((r) => r.id)) },
           { label: "Bỏ đánh dấu gửi", onClick: () => guiDvbh(chonRows.filter((r) => r.xu_ly?.gui_dvbh_luc).map((r) => r.id), true) },
           { label: "Bỏ xử lý (về Chờ)", onClick: () => xuLy(ids, "bo"), nguyHiem: true },
           { label: "Bỏ chọn", onClick: () => setChon(new Set()) },
-        ] : [{ label: "Đánh dấu đã gửi DVBH (tất cả đã sửa)", onClick: () => guiDvbh(tat.filter((r) => ttCa(r) === "sua").map((r) => r.id)) }]} />
+        ] : [{ label: "Xuất DS sửa (Excel)", onClick: xuatDsSua },
+          { label: "Đánh dấu đã gửi DVBH (không qua API)", onClick: () => guiDvbh(tat.filter((r) => ttCa(r) === "sua").map((r) => r.id)) }]} />
       {mo && <TamCa r={mo} duocSua={duocSua} onClose={() => setMo(null)} onXong={() => { setMo(null); lamMoi(); }} onXuLy={xuLy} />}
     </div>
   );

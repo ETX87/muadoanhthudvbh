@@ -4,7 +4,7 @@ import { verifySessionMiddleware, daDuyet } from "../middleware/session";
 import { dangKyQuanTri } from "./quanTri";
 import { tinhKy, docCauHinh } from "../lib/tinh";
 import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } from "../lib/ky";
-import { chuanCa, chuanNgay, ghiCaKy, keoCaDvbh, type CaVao } from "../lib/dvbh";
+import { chuanCa, chuanNgay, ghiCaKy, guiSuaDtDvbh, keoCaDvbh, type CaVao } from "../lib/dvbh";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
@@ -185,6 +185,36 @@ r.post("/ca-van-de/gui-dvbh", async (c) => {
   const n = rs.meta.changes ?? 0;
   await ghiNhatKy(db, { nguoi: ai, hanh_dong: b.huy ? "Bỏ đánh dấu gửi DVBH (DS sửa DT)" : "Đánh dấu đã gửi DVBH (DS sửa DT)", doi_tuong: b.ids.slice(0, 5).join(", ") + (b.ids.length > 5 ? ` +${b.ids.length - 5}` : ""), sau: { so_ca: n } });
   return c.json({ ok: true, so_ca: n });
+});
+
+// Gui DS sua DT thang sang DVBH qua API (2026-12-19). ids = ca da sua (trang_thai 'sua'); bo trong = moi ca da sua CHUA gui cua ky.
+// DVBH ghi xong (hoac so DVBH da trung) -> danh dau da gui; lech_goc / khong tim thay / loi -> giu "chua gui", tra danh sach de xem.
+r.post("/ca-van-de/gui-dvbh-api", async (c) => {
+  const b = await c.req.json<{ ids?: string[]; ky?: string }>();
+  const db = c.env.DB, ai = nguoi(c);
+  let ds: any[];
+  if (Array.isArray(b.ids) && b.ids.length) {
+    if (b.ids.length > 2000) return c.json({ error: "DU_LIEU_SAI" }, 400);
+    ds = (await db.prepare("SELECT * FROM ca_sua_dt WHERE trang_thai = 'sua' AND id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(b.ids)).all<any>()).results;
+  } else {
+    if (!kyHopLe(b.ky)) return c.json({ error: "KY_SAI" }, 400);
+    ds = (await db.prepare(`SELECT s.* FROM ca_sua_dt s JOIN ca_dvbh c ON c.id = s.id_ca LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id
+      WHERE s.trang_thai = 'sua' AND s.gui_dvbh_luc IS NULL AND COALESCE(d.chuyen_ky, c.ky) = ?`).bind(b.ky).all<any>()).results;
+  }
+  if (!ds.length) return c.json({ error: "KHONG_CO_CA_DA_SUA" }, 400);
+  if (ds.length > 2000) return c.json({ error: "QUA_NHIEU_CA", so_ca: ds.length }, 400);
+  let kq;
+  try {
+    kq = await guiSuaDtDvbh(c.env, ds.map((s) => ({ id: s.id_ca, dt_san_pham: s.dt_sp ?? 0, dt_linh_kien: s.dt_lk ?? 0, dt_dich_vu: s.dt_dv ?? 0,
+      goc_san_pham: s.goc_sp ?? 0, goc_linh_kien: s.goc_lk ?? 0, goc_dich_vu: s.goc_dv ?? 0, ly_do: s.ghi_chu ? `Mua LK: ${s.ghi_chu}` : null, nguoi: s.nguoi })));
+  } catch (e) { return c.json({ error: "GUI_DVBH_LOI", chi_tiet: String((e as Error).message) }, 502); }
+  const xong = [...kq.da_ghi, ...kq.khong_doi], luc = nowVN();
+  if (xong.length) await db.prepare("UPDATE ca_sua_dt SET gui_dvbh_luc = ?, gui_dvbh_nguoi = ? WHERE id_ca IN (SELECT value FROM json_each(?))")
+    .bind(luc, `${ai} (API)`, JSON.stringify(xong)).run();
+  const tom = { da_ghi: kq.da_ghi.length, khong_doi: kq.khong_doi.length, khong_tim_thay: kq.khong_tim_thay.length, lech_goc: kq.lech_goc.length, loi: kq.loi.length };
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Gửi DS sửa DT sang DVBH (API)", doi_tuong: ds.slice(0, 5).map((s) => s.id_ca).join(", ") + (ds.length > 5 ? ` +${ds.length - 5}` : ""),
+    ky: b.ky ?? null, sau: { ...tom, chua_xong: [...kq.khong_tim_thay, ...kq.lech_goc.map((x) => x.id), ...kq.loi.map((x) => x.id)].slice(0, 50) } });
+  return c.json({ ok: true, ...tom, chi_tiet: kq });
 });
 
 // ---------- Dieu chinh ca ----------

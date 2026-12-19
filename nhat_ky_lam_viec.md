@@ -1,5 +1,25 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-19 — (chưa deploy, vẫn v0.008) · API đẩy DS sửa doanh thu sang DVBH
+
+**Yêu cầu nguyên văn:** "làm API đẩy DS sửa doanh thu sang DVBH". Hỏi DVBH nhận thế nào → chủ hệ thống chọn **"Ghi thẳng doanh thu"** (không qua DS chờ duyệt).
+
+**Đã làm:**
+- Repo DVBH (`cloudflare smarttrade base`, commit `19057c5`, nhánh `docs/module-sua-chua-bao-hanh-plan`): `POST /api/partner/mua-lk/sua-dt` ghi thẳng `dt_*`
+  như import Excel module "Sửa DT · HĐ · BH" (giữ CRM gốc, nhật ký nguồn "App Mua LK"), không ghi đè khi số gốc lệch.
+- App này: `POST /ca-van-de/gui-dvbh-api` + `guiSuaDtDvbh()` (`lib/dvbh.ts`); màn Ca DT có vấn đề: nút chính "Gửi DVBH (n ca đã sửa)", tick → "Gửi DVBH các ca
+  đã tick"; giữ xuất Excel + đánh dấu tay làm dự phòng. Không có migration, không khoá mới (dùng lại `DVBH_MUA_LK_API_KEY`).
+
+**5W1H:** Ai — Quản trị / Nhập liệu (kỳ chưa chốt) bấm gửi; GS / báo cáo DVBH thấy doanh thu đã sửa. Khi nào — sau khi sửa DT ca ở Ca DT có vấn đề, trước chốt kỳ.
+Ở đâu — Số liệu › Ca DT có vấn đề, thanh việc đáy. Làm gì — DVBH ghi số sửa vào doanh thu ca, ca chuyển "Đã gửi DVBH", lần đồng bộ sau thành "DVBH đã sửa".
+Tại sao — bỏ bước gửi file + sửa tay bên DVBH, hai bên cùng một số. Thế nào — bấm "Gửi DVBH"; thông báo nêu số ca đã ghi, ca lệch gốc (bên DVBH vừa sửa khác
+→ mở ca xem lại rồi sửa + gửi lại), ca không tìm thấy.
+
+**Kiểm thử:** typecheck + build cả 2 repo. Local: 2 Worker (khoá thử), gửi 2 ca → 1 ghi (DVBH giữ CRM gốc, nguồn mua-lk), 1 lệch gốc giữ "chưa gửi"; nhật ký ghi
+đủ. Gọi thẳng API DVBH: khoá sai 401, gửi lại → không đổi, số âm → lỗi. Đã trả dữ liệu local 2 bên như cũ. Chưa xem giao diện trên trình duyệt.
+
+**Còn dở:** chưa lên bản thật — phải deploy DVBH (`deploy:smarttrade`, tăng APP_VERSION) TRƯỚC, rồi app này (v0.009).
+
 ## 2026-12-19 — v0.008 · Số dư lấy chốt kỳ trước · ID bỏ qua không tính tiền · Ca doanh thu có vấn đề
 
 **Yêu cầu nguyên văn:** "1. tháng sau sẽ lấy theo số chốt của kỳ trước (mặc định) => tháng 12 sẽ lấy theo số cuối tháng11
