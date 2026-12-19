@@ -13,7 +13,8 @@ Odoo cho ca cần kiểm. Tại sao — không tốn lượt API / thời gian c
 **Kiểm thử:** typecheck + build. Trình duyệt local: mở ca SC261024528 → không có lượt gọi `/api/ca-odoo` nào, chỉ hiện nút; bấm nút → 1 lượt 200, hiện đủ thông tin
 (Completed, LK 0 / DV 400.000 khớp DVBH, lỗi linh kiện, phiếu BH).
 
-**Còn dở:** chưa lên bản thật (v0.012).
+**Đã lên bản thật** 20/12/2026 (chủ hệ thống duyệt: "Lên bản thật") · v0.012 · commit `d71068a` · Worker `f571fc15`, không migration.
+Kiểm: bundle có 0.012 + nút "Đồng bộ từ Odoo".
 
 ## 2026-12-19 — v0.011 · Mở nhanh ca bên DVBH + thông tin ca từ API Odoo
 
