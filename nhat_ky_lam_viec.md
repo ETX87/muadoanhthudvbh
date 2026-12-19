@@ -22,7 +22,12 @@ vào từng phiếu để sửa lại dt hoặc xác nhận doanh thu đúng. =>
 thaobhctv. 337 ca DT có vấn đề (211 có DT SP, 116 DT DV > 150k, 27 tiền < 1.000đ). Local kỳ 11: sửa DT LK 922.000 → 800.000 → cần mua 444.000, trạng thái
 "Đã sửa · chưa gửi"; xác nhận đúng 2 ca; sửa nhiều ca 1 lần → `SUA_DT_TUNG_CA`; đánh dấu gửi chỉ nhận ca đã sửa; Bỏ xử lý về Chờ. Typecheck + build sạch.
 
-**Còn dở:** chưa lên bản thật (migration 0006 + deploy). API đẩy DS sửa thẳng sang DVBH: cần làm bên repo DVBH.
+**Đã lên bản thật** 19/12/2026 (giờ VN, chủ hệ thống duyệt: "Lên bản thật") · v0.008 · code commit `531f0cc` · Worker version `ea90ae65`.
+D1 thật: chạy migration `0006_ca_sua_dt.sql` (chỉ tạo bảng `ca_sua_dt`, rỗng, không đổi dữ liệu cũ). Không tạo / đổi khoá API nào.
+Kiểm sau deploy: trang chủ 200, bundle có `0.008` + menu "Ca DT có vấn đề", `/api/ca-van-de` trả 401 khi chưa đăng nhập (route có, không 404),
+bảng `ca_sua_dt` có trên D1 thật. Chưa đăng nhập để xem số kỳ 12 trên giao diện thật (số đã kiểm trên bản sao D1 thật ở trên).
+
+**Còn dở:** API đẩy DS sửa thẳng sang DVBH: cần làm bên repo DVBH.
 
 ## 2026-12-19 — v0.007 · Đối soát kỳ 11 với file chốt Excel · sửa so tên Hoà/Hòa
 

@@ -1,6 +1,6 @@
 # SRS TỔNG HỢP — App Tiền mua linh kiện theo doanh thu DVBH
 
-> Trạng thái: **bản 2 (2026-12-14)** — đã chốt với chủ hệ thống, app v0.001 cài đủ các màn mục 7 (chạy local).
+> Trạng thái: **bản 2 (2026-12-14)** — đã chốt với chủ hệ thống, cài đủ các màn mục 7 · bổ sung 2026-12-19 (v0.008, đã lên bản thật): màn Ca DT có vấn đề, ID bỏ qua không tính tiền, số dư lấy nợ chốt kỳ trước.
 
 ## 1. Mục tiêu
 
