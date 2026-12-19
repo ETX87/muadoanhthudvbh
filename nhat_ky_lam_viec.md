@@ -20,8 +20,14 @@ D1 thật: xoá 22.579 ca kỳ 202611 (bộ đồng bộ DVBH), nạp 17.465 ca 
 Kiểm: số ca, DT LK 2.685.256.221, khoản tay (36 dòng), phiếu thu, số dư, danh mục, cấu hình trên D1 thật trùng bản sao đã đối soát 0 lệch
 → số web kỳ 11 = file Excel (cần đặt 62.010.090, nợ chốt −2.608.306.744).
 
-**Còn dở:** chủ hệ thống bấm **Chốt kỳ 11** trên web (cần đăng nhập — nhật ký ghi đúng người chốt). Chưa bấm thì kỳ 11 vẫn "Đang mở",
-bấm Đồng bộ DVBH kỳ 11 sẽ đè lại bộ ca.
+**Chốt kỳ 11:** meomeo3101@gmail.com chốt lúc 19/12/2026 20:58. Bảng `chot_ky_ktv` kỳ 11 (373 KTV) khớp tổng sheet TỔNG HỢP:
+tổng cần mua 980.636.369, đã mua 995.224.204, trừ lương 58.408.327, nợ chốt −2.608.306.744, cần đặt 62.010.091 (lệch 1đ do làm tròn).
+Các mã ca trùng trong Excel được nạp thành 2 dòng ("1331768" và "1331768.0") nên web cũng tính 2 lần như Excel.
+
+**Trả lại KTV ở kỳ 12** (yêu cầu: "thêm các khoản bị sai này vào khoản trả lại ktv trong kỳ tháng 12"): 4 khoản điều chỉnh âm kỳ 202612 trên D1 thật
+(người tạo "doi-soat T11", có ghi chú): minhtrang.mn −846.930 và phudd.dvkh −160.395 (ca Excel tính trùng 1331768, 1356244); linhnn.mb −721.500
+và binhanhb.mb −1.332.000 (hoàn khoản điều chỉnh Hoà Bình T11). Tổng −3.060.825. Các nhóm còn chờ quyết (FIX DT bỏ sót, hoá đơn đỏ, B2B,
+`ktv3t.ptdv-vn`) chưa nhập.
 
 **Việc kỳ 12 (chủ hệ thống tự xử lý):** hoàn 2 khoản Hoà Bình; doanh thu FIX DT Excel bỏ sót (nhóm 2); ca Excel trùng (nhóm 6); quyết định `ktv3t.ptdv-vn`,
 định nghĩa B2B, nguồn hoá đơn đỏ.
