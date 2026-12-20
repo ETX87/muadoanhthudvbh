@@ -19,8 +19,14 @@ người đã gửi (bỏ qua trừ khi tick gửi lại), chưa kết nối h�
 **Kiểm thử:** typecheck + build 2 repo. Local (email giả): xếp 2 mail nhắc, 45 thiếu email bỏ qua; xếp lại không trùng; báo cáo kỳ bị chặn khi kỳ chưa chốt;
 chế độ thử không gọi Gmail; mail thử OK; xem trước 2 mẫu trên trình duyệt, tab Hàng đợi. Đã xoá dữ liệu thử local.
 
-**Còn dở / cần chủ hệ thống:** (1) deploy app Linh kiện (v1.639) để có email; (2) thêm `https://muadoanhthudvbh.dichvu3t.workers.dev/api/gmail/callback` vào
-Authorized redirect URIs của OAuth Client Google; (3) deploy app này (v0.013, migration 0007 + cron); (4) Quản trị kết nối hộp thư gửi; (5) cho phép đổi
+**Đã lên bản thật** 20/12/2026 (chủ hệ thống duyệt: "Deploy cả hai"): app Linh kiện v1.639 trước (commit `a9b0a2c`, Worker `1d300384`), rồi app này v0.013
+(commit `dadc71c`, Worker `7235fa87`), D1 thật chạy migration `0007_mail.sql`, cron `* * * * *` bật, `MAIL_CHE_DO = thu`. Kiểm: bundle có 0.013 + menu "Gửi mail nhân viên";
+`/api/gmail/trang-thai` → 401 khi chưa đăng nhập; bảng `mail_hang_doi` rỗng; `lk_danh_ba` 1.346 dòng, chưa có email (cần Quản trị bấm kéo lại danh bạ).
+Khoá: đối chiếu tên secret Cloudflare của Worker với kho `etx87-khoa` — đủ 6/6 (DVBH_MUA_LK_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, LINHKIEN_API_KEY,
+ODOO_CA_API_KEY, SESSION_SECRET). Token Gmail không phải secret Worker — lưu mã hoá trong D1 khi Quản trị kết nối.
+
+**Còn dở / cần chủ hệ thống:** (1) ~~deploy app Linh kiện~~ xong; (2) thêm `https://muadoanhthudvbh.dichvu3t.workers.dev/api/gmail/callback` vào
+Authorized redirect URIs của OAuth Client Google; (3) ~~deploy app này~~ xong; (3b) Quản trị bấm thẻ "Email trong danh bạ" để kéo email; (4) Quản trị kết nối hộp thư gửi; (5) cho phép đổi
 `MAIL_CHE_DO` sang gửi thật.
 
 ## 2026-12-19 — v0.012 · Thông tin Odoo chỉ tải khi bấm "Đồng bộ từ Odoo"
