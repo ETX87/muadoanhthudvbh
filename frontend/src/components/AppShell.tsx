@@ -24,6 +24,7 @@ export const NAV: MucGoc[] = [
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
     { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap" },
     { to: "/chot-ky", label: "Chốt kỳ", icon: "check" },
+    { to: "/gui-mail", label: "Gửi mail nhân viên", icon: "send" },
     { to: "/nhat-ky", label: "Nhật ký", icon: "clock" },
   ] },
   { to: "/danh-muc", label: "Danh mục", icon: "gear", con: [

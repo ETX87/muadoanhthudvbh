@@ -14,7 +14,8 @@ export interface Env {
   LINHKIEN_API_BASE: string;
   LINHKIEN_API_KEY?: string;
   ODOO_CA_API_BASE?: string;   // API ca bao hanh CRM Odoo (Karofi + 3T) cua Giam doc
-  ODOO_CA_API_KEY?: string;    // secret, ban goc kho etx87-khoa muadoanhthudvbh__ODOO_CA_API_KEY
+  ODOO_CA_API_KEY?: string;
+  MAIL_CHE_DO?: string;        // "that" = gui that qua Gmail; khac / khong dat = che do thu (khong goi Gmail)    // secret, ban goc kho etx87-khoa muadoanhthudvbh__ODOO_CA_API_KEY
   LOCAL_DEV_BYPASS_AUTH?: string;
 }
 

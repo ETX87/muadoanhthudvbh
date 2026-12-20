@@ -38,6 +38,23 @@ khoá `LINHKIEN_API_KEY` (khoá đối tác id 6 "Mua doanh thu DVBH" bên app L
 Bỏ qua nhắc nhở (v0.005): `POST /nhac-nho/bo-qua` {rows:[{id,ten}], ly_do} · `POST /nhac-nho/bo-qua/khoi-phuc` {ids} (đường `/nhac-nho/` = quản trị),
 bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong bảng, trả thêm `bo_qua[]` (so_ca, so_tien của kỳ).
 
+## Gửi mail nhân viên (2026-12-20)
+
+- Yêu cầu: "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chốt: 2 loại (báo cáo kỳ + nhắc đặt hàng) · email "kéo từ app đặt hàng" ·
+  "Gmail API, kết nối riêng". Khuôn chép app tính lương (`lib/gmail.ts`, `lib/secretBox.ts` nguyên bản; `routes/mail.ts`, `lib/mauMail.ts` viết lại).
+- Migration `0007_mail.sql`: `lk_danh_ba.email`, `gmail_oauth` (id = 1), `mail_hang_doi` (loai `bao_cao_ky` | `nhac_dat_hang` | `thu`, `id_ktv`, `so_tien` = cần đặt).
+- Email: app Linh kiện `GET /api/partner/v1/danh-ba-kho` trả thêm `email` (= `ktv_lien_he.email_dang_nhap`, commit `606d0df` repo linh-kien-app, cần deploy
+  bên đó) → `quanTri.ts /nhac-nho/dong-bo-linh-kien` lưu `lk_danh_ba.email` (chữ thường). Khớp `id_ktv` ↔ `ma_ktv` không phân biệt hoa thường.
+- `routes/mail.ts nguoiNhan(env, ky, loai)`: `tinhKy` + `chot_ky_ktv` (báo cáo kỳ dùng số chốt) + email; `chan` = báo cáo kỳ mà kỳ chưa chốt / nhắc mà kỳ đã chốt.
+  API: `GET /gmail/trang-thai`, `GET /gmail/ket-noi` + `/gmail/callback` (chỉ Admin, redirect `${origin}/api/gmail/callback` — **phải thêm URI này vào OAuth
+  Client Google**), `GET /mail/nguoi-nhan?ky&loai`, `GET /mail/xem-mau?ky&loai&id`, `POST /mail/len-lich {ky, loai, ids?, hen_gio?, gui_lai?}`, `POST /mail/gui-thu`,
+  `GET /mail?ky`, `GET /mail/:id/xem`, `POST /mail/xu-ly-ngay | gui-lai | huy`. POST cần quyền Nhập liệu (middleware mặc định).
+- `index.ts` export `{ fetch, scheduled }`; `wrangler.jsonc` `triggers.crons ["* * * * *"]`, var `MAIL_CHE_DO: "thu"` (đổi "that" chỉ khi chủ hệ thống cho phép).
+- FE `pages/GuiMail.tsx` (route `/gui-mail`, menu Nhập liệu): xem mail = fetch HTML rồi `iframe srcDoc sandbox="allow-same-origin"` (iframe `src` bị khung trình
+  duyệt chặn; sandbox rỗng không vẽ được). Tên DVBH "(id) Tên" bỏ phần "(id) " trong lời chào (`tenGon`).
+- Thử local 20/12 (email giả `@example.test`): kỳ 11 đang mở → nhắc 47 người, 2 có email → xếp 2 thư (45 thiếu email); xếp lại → `KHONG_CO_THU_NAO` (không trùng);
+  báo cáo kỳ → `KHONG_DUOC_GUI` (kỳ chưa chốt); chế độ thử đánh dấu đã gửi `che_do = thu`; xem trước 2 mẫu đúng số (huynt.mb cần đặt 7.808.820).
+
 ## Hợp đồng API phía DVBH (CHƯA làm bên repo `cloudflare smarttrade base`)
 
 ```

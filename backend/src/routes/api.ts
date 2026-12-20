@@ -6,6 +6,7 @@ import { tinhKy, docCauHinh } from "../lib/tinh";
 import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } from "../lib/ky";
 import { chuanCa, chuanNgay, ghiCaKy, guiSuaDtDvbh, keoCaDvbh, type CaVao } from "../lib/dvbh";
 import { docCaOdoo } from "../lib/odoo";
+import { dangKyMail } from "./mail";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
@@ -35,6 +36,8 @@ async function kiemTraSua(db: D1Database, ky: string, lyDo: unknown): Promise<{ 
   if (!String(lyDo ?? "").trim()) return { ok: false, loi: "CAN_LY_DO_SUA_KY_DA_CHOT" };
   return { ok: true, daChot: true };
 }
+
+dangKyMail(r, ghiNhatKy);
 
 // ---------- Ky ----------
 r.get("/ky", async (c) => {

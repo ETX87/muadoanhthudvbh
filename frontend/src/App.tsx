@@ -12,6 +12,7 @@ import DanhMuc from "./pages/DanhMuc";
 import { ChotKy, NhatKy } from "./pages/ChotKy";
 import TaiKhoan from "./pages/TaiKhoan";
 import NhacNho from "./pages/NhacNho";
+import GuiMail from "./pages/GuiMail";
 import { MeCtx, VAI_TRO, TEN_TRANG_THAI, useQuyen } from "./lib/quyen";
 
 import type { Me } from "./lib/quyen";
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/nhap" element={<NhapLieu />} />
         <Route path="/chot-ky" element={<ChotKy />} />
         <Route path="/nhat-ky" element={<NhatKy />} />
+        <Route path="/gui-mail" element={<GuiMail />} />
         <Route path="/danh-muc" element={<DanhMuc />} />
         <Route path="/danh-muc/:bang" element={<DanhMuc />} />
         <Route path="/nhac-nho" element={<NhacNho />} />

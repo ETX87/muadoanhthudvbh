@@ -9,4 +9,12 @@ app.route("/api", apiRoutes);
 app.onError((err, c) => { console.error(err); return c.json({ error: "INTERNAL_ERROR", chi_tiet: String(err?.message ?? err) }, 500); });
 app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 
-export default app;
+import { xuLyHangDoi } from "./lib/gmail";
+
+// Cron moi phut: gui mail den han trong hang doi (routes/mail.ts, lib/gmail.ts)
+export default {
+  fetch: app.fetch,
+  async scheduled(_e: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(xuLyHangDoi(env).then((k) => { if (k.gui || k.loi) console.log("hang doi mail", JSON.stringify(k)); }).catch((e) => console.error("cron mail", e)));
+  },
+};

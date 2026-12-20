@@ -148,17 +148,18 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
       j = await res.json();
     } catch (e) { return c.json({ error: "LINH_KIEN_LOI", chi_tiet: String((e as Error).message) }, 502); }
     const ds = (j.ktv ?? []).filter((x) => x?.ma_ktv).map((x) => ({ ma_ktv: String(x.ma_ktv).trim(), ma_misa: x.ma_misa ? String(x.ma_misa).trim() : null,
-      ten: x.ten ?? null, vai_tro_ktv: x.vai_tro_ktv ?? null, khu_vuc_ma: x.khu_vuc_ma ?? null, khu_vuc_ten: x.khu_vuc_ten ?? null, dang_lam: x.dang_lam ? 1 : 0 }));
+      ten: x.ten ?? null, vai_tro_ktv: x.vai_tro_ktv ?? null, khu_vuc_ma: x.khu_vuc_ma ?? null, khu_vuc_ten: x.khu_vuc_ten ?? null, dang_lam: x.dang_lam ? 1 : 0,
+      email: x.email ? String(x.email).trim().toLowerCase() : null }));
     const db = c.env.DB, luc = nowVN();
     const stmts: D1PreparedStatement[] = [db.prepare("DELETE FROM lk_danh_ba")];
     for (let i = 0; i < ds.length; i += 400) stmts.push(db.prepare(
-      `INSERT OR REPLACE INTO lk_danh_ba (ma_ktv, ma_misa, ten, vai_tro_ktv, khu_vuc_ma, khu_vuc_ten, dang_lam, cap_nhat_luc)
+      `INSERT OR REPLACE INTO lk_danh_ba (ma_ktv, ma_misa, ten, vai_tro_ktv, khu_vuc_ma, khu_vuc_ten, dang_lam, email, cap_nhat_luc)
        SELECT json_extract(value,'$.ma_ktv'), json_extract(value,'$.ma_misa'), json_extract(value,'$.ten'), json_extract(value,'$.vai_tro_ktv'),
-              json_extract(value,'$.khu_vuc_ma'), json_extract(value,'$.khu_vuc_ten'), json_extract(value,'$.dang_lam'), ? FROM json_each(?)`).bind(luc, JSON.stringify(ds.slice(i, i + 400))));
+              json_extract(value,'$.khu_vuc_ma'), json_extract(value,'$.khu_vuc_ten'), json_extract(value,'$.dang_lam'), json_extract(value,'$.email'), ? FROM json_each(?)`).bind(luc, JSON.stringify(ds.slice(i, i + 400))));
     await db.batch(stmts);
     await db.prepare("INSERT INTO lan_chay (loai, luc, nguoi, so_dong, ket_qua) VALUES ('dong_bo_linh_kien', ?, ?, ?, ?)")
-      .bind(luc, nguoi(c), ds.length, JSON.stringify({ co_ma_misa: ds.filter((x) => x.ma_misa).length })).run();
-    return c.json({ ok: true, so_ktv: ds.length });
+      .bind(luc, nguoi(c), ds.length, JSON.stringify({ co_ma_misa: ds.filter((x) => x.ma_misa).length, co_email: ds.filter((x) => x.email).length })).run();
+    return c.json({ ok: true, so_ktv: ds.length, co_email: ds.filter((x) => x.email).length });
   });
 
   /** Ap dung goi y: them / sua KTV + ma ke toan theo du lieu Admin xac nhan tren man Nhac nho. */

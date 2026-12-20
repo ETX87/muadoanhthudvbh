@@ -1,5 +1,28 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-20 — (chưa deploy, vẫn v0.012) · Gửi mail nhân viên
+
+**Yêu cầu nguyên văn:** "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chủ hệ thống chọn: nội dung **Báo cáo kỳ sau chốt + Nhắc cần đặt hàng
+giữa kỳ**; email **"kéo từ app đặt hàng"**; hộp thư **Gmail API, kết nối riêng**.
+
+**Đã làm:**
+- App Linh kiện (repo `linh-kien-app`, commit `606d0df`): API danh bạ `danh-ba-kho` trả thêm email KTV (Gmail đăng nhập).
+- App này: migration `0007_mail.sql`; kéo email cùng danh bạ Linh kiện; menu Nhập liệu › **Gửi mail nhân viên** (3 tab: Báo cáo kỳ · Nhắc đặt hàng · Hàng đợi);
+  2 mẫu mail kiểu Apple (bảng số + bảng ca + phiếu thu, nút mở app đặt linh kiện); Gmail API + hàng đợi + cron mỗi phút; mặc định **chế độ thử**.
+
+**5W1H:** Ai — Quản trị kết nối hộp thư; Quản trị / Nhập liệu bấm gửi; KTV / CTV / Trạm nhận mail. Khi nào — Báo cáo kỳ: sau khi chốt kỳ; Nhắc đặt hàng: giữa kỳ
+(vd sau mỗi lần import MISA). Ở đâu — Nhập liệu › Gửi mail nhân viên. Làm gì — mỗi người 1 mail số tiền linh kiện phải mua / đã mua / cần đặt + danh sách ca.
+Tại sao — thay việc nhắn tay từng KTV, KTV biết số cần đặt trước khi chốt. Thế nào — chọn tab → xem trước (bấm dòng) → tick người (hoặc để trống = tất cả)
+→ "Gửi mail" → hẹn giờ (tuỳ chọn) → theo dõi ở tab Hàng đợi (lỗi → gửi lại). Cảnh báo: thiếu email (kéo lại danh bạ), kỳ chưa chốt (báo cáo kỳ bị chặn),
+người đã gửi (bỏ qua trừ khi tick gửi lại), chưa kết nối hộp thư / hết quyền.
+
+**Kiểm thử:** typecheck + build 2 repo. Local (email giả): xếp 2 mail nhắc, 45 thiếu email bỏ qua; xếp lại không trùng; báo cáo kỳ bị chặn khi kỳ chưa chốt;
+chế độ thử không gọi Gmail; mail thử OK; xem trước 2 mẫu trên trình duyệt, tab Hàng đợi. Đã xoá dữ liệu thử local.
+
+**Còn dở / cần chủ hệ thống:** (1) deploy app Linh kiện (v1.639) để có email; (2) thêm `https://muadoanhthudvbh.dichvu3t.workers.dev/api/gmail/callback` vào
+Authorized redirect URIs của OAuth Client Google; (3) deploy app này (v0.013, migration 0007 + cron); (4) Quản trị kết nối hộp thư gửi; (5) cho phép đổi
+`MAIL_CHE_DO` sang gửi thật.
+
 ## 2026-12-19 — v0.012 · Thông tin Odoo chỉ tải khi bấm "Đồng bộ từ Odoo"
 
 **Yêu cầu nguyên văn:** "ca nào cần check sẽ ấn nút đồng bộ dữ liệu về, còn không thì ko cần load"

@@ -17,8 +17,10 @@
     "FRONTEND_URL": "https://muadoanhthudvbh.dichvu3t.workers.dev",
     "DVBH_API_BASE": "https://dvbh.dichvu3t.workers.dev",
     "LINHKIEN_API_BASE": "https://linhkien.dichvu3t.workers.dev",
-    "ODOO_CA_API_BASE": "https://krf-baohanh.web.app/api/v1"
-  }
+    "ODOO_CA_API_BASE": "https://krf-baohanh.web.app/api/v1",
+    "MAIL_CHE_DO": "thu"   // "that" = gui mail that qua Gmail. CHI doi khi chu he thong cho phep va da ket noi hop thu.
+  },
+  "triggers": { "crons": ["* * * * *"] }
   // Secret (wrangler secret put, ban goc luu kho etx87-khoa qua `dat-khoa` TRUOC):
   //   SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DVBH_MUA_LK_API_KEY, LINHKIEN_API_KEY, ODOO_CA_API_KEY
 }
