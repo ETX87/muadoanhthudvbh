@@ -47,9 +47,9 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   bên đó) → `quanTri.ts /nhac-nho/dong-bo-linh-kien` lưu `lk_danh_ba.email` (chữ thường). Khớp `id_ktv` ↔ `ma_ktv` không phân biệt hoa thường.
 - `routes/mail.ts nguoiNhan(env, ky, loai)`: `tinhKy` + `chot_ky_ktv` (báo cáo kỳ dùng số chốt) + email; `chan` = báo cáo kỳ mà kỳ chưa chốt / nhắc mà kỳ đã chốt.
   API: `GET /gmail/trang-thai`, `GET /gmail/ket-noi` + `/gmail/callback` (chỉ Admin, redirect `${origin}/api/gmail/callback` — **phải thêm URI này vào OAuth
-  Client Google**), `GET /mail/nguoi-nhan?ky&loai`, `GET /mail/xem-mau?ky&loai&id`, `POST /mail/len-lich {ky, loai, ids?, hen_gio?, gui_lai?}`, `POST /mail/gui-thu`,
+  Client Google**), `GET /mail/nguoi-nhan?ky&loai`, `GET /mail/xem-mau?ky&loai&id`, `POST /mail/len-lich {ky, loai, pham_vi?, ids?, hen_gio?, gui_lai?}` (`PHAM_VI` tat_ca | can_dat | phat_sinh | chon; thiếu pham_vi: có ids = chon, không = tat_ca; `phat_sinh` = so_ca > 0 hoặc tien_ve > 0 hoặc cat_ma > 0; `/mail/nguoi-nhan` trả cờ `phat_sinh`), `POST /mail/gui-thu`,
   `GET /mail?ky`, `GET /mail/:id/xem`, `POST /mail/xu-ly-ngay | gui-lai | huy`. POST cần quyền Nhập liệu (middleware mặc định).
-- `index.ts` export `{ fetch, scheduled }`; `wrangler.jsonc` `triggers.crons ["* * * * *"]`, var `MAIL_CHE_DO: "thu"` (đổi "that" chỉ khi chủ hệ thống cho phép).
+- `index.ts` export `{ fetch, scheduled }`; `wrangler.jsonc` `triggers.crons ["* * * * *"]`, var `MAIL_CHE_DO` — "that" từ v0.014 (20/12/2026, chủ hệ thống: "chuyển sang gửi thật").
 - FE `pages/GuiMail.tsx` (route `/gui-mail`, menu Nhập liệu): xem mail = fetch HTML rồi `iframe srcDoc sandbox="allow-same-origin"` (iframe `src` bị khung trình
   duyệt chặn; sandbox rỗng không vẽ được). Tên DVBH "(id) Tên" bỏ phần "(id) " trong lời chào (`tenGon`).
 - Thử local 20/12 (email giả `@example.test`): kỳ 11 đang mở → nhắc 47 người, 2 có email → xếp 2 thư (45 thiếu email); xếp lại → `KHONG_CO_THU_NAO` (không trùng);
@@ -93,7 +93,7 @@ Cách khôi phục: `tao_sql_nap.py thu-202611` → chỉ lấy lệnh `ca_dvbh`
 
 - D1 `muadoanhthudvbh-db` (id trong `wrangler.jsonc`), Worker `muadoanhthudvbh`. Nạp danh mục + số dư 202612 bằng
   `wrangler d1 execute DB --remote --file seed/nap_danh_muc.sql` (file sinh từ `scripts/tao_sql_nap.py`, không commit).
-- Đang chạy: v0.013 (20/12/2026, Worker version `7235fa87`; cron mỗi phút gửi mail, MAIL_CHE_DO = thu; cần DVBH ≥ v1.814 cho nút Gửi DVBH); migration D1 thật đã chạy tới `0007_mail.sql`.
+- Đang chạy: v0.013 (20/12/2026, Worker version `7235fa87`; cron mỗi phút gửi mail; cần DVBH ≥ v1.814 cho nút Gửi DVBH); migration D1 thật đã chạy tới `0007_mail.sql`.
 - Khoá: `muadoanhthudvbh__GOOGLE_CLIENT_ID`, `__GOOGLE_CLIENT_SECRET`, `__SESSION_SECRET`, `__DVBH_MUA_LK_API_KEY` (dùng chung với `dvbh__MUA_LK_API_KEY`) trong kho etx87-khoa.
 
 ## Kiểm thử đã chạy (2026-12-14, local)

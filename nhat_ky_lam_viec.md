@@ -1,5 +1,20 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 2026-12-20 — v0.014 · Gửi mail: 4 phạm vi gửi + chuyển sang gửi thật
+
+**Yêu cầu nguyên văn:** "đã thêm redirect URI, chuyển sang gửi thật, ấn gửi có 4 lựa chọn, gửi tất cả hoặc chỉ gửi những người tiền cần mua dương, hoặc gửi những người
+có phát sinh doanh thu (hoặc tiền về) trong kỳ, hoặc chỉ gửi những người trong danh sách đang tích chọn"
+
+**Đã làm:** nút "Gửi mail…" mở tấm chọn 4 phạm vi (Gửi tất cả · Chỉ người còn cần đặt > 0 · Người có phát sinh trong kỳ = có ca doanh thu hoặc tiền về / cắt mã ·
+Chỉ người đang tick), mỗi lựa chọn hiện số người, chưa gửi, đã gửi, thiếu email; "đang tick" khoá khi chưa tick ai. Backend `pham_vi` + `CHUA_CHON_NGUOI`.
+`MAIL_CHE_DO` đổi "that" (gửi thật) theo cho phép của chủ hệ thống.
+
+**5W1H:** Ai — Quản trị / Nhập liệu gửi. Khi nào — mỗi lần gửi báo cáo kỳ / nhắc đặt hàng. Ở đâu — Nhập liệu › Gửi mail nhân viên › "Gửi mail…". Làm gì — chọn đúng
+nhóm người nhận. Tại sao — không gửi cho người không liên quan (không phát sinh, không còn thiếu). Thế nào — chọn phạm vi → xem số người → (hẹn giờ / gửi lại) → Gửi.
+
+**Kiểm thử:** typecheck + build. Local kỳ 11 (email giả): "đang tick" không tick → `CHUA_CHON_NGUOI`; tick namctv → 1 thư; "có phát sinh" → 32 người (2 thư mới,
+1 bỏ qua đã gửi, 29 thiếu email); phạm vi sai → 400. Tấm chọn trên trình duyệt hiện đủ 4 lựa chọn + số đếm. Đã xoá dữ liệu thử.
+
 ## 2026-12-20 — v0.013 · Gửi mail nhân viên
 
 **Yêu cầu nguyên văn:** "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chủ hệ thống chọn: nội dung **Báo cáo kỳ sau chốt + Nhắc cần đặt hàng

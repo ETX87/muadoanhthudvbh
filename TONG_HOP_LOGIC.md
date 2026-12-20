@@ -74,7 +74,9 @@ số tạm tính đến hôm nay; người nhận = KTV đang hoạt động có
 danh bạ — nút "Đồng bộ danh bạ Linh kiện" / thẻ "Email trong danh bạ"); thiếu / sai email → không xếp, đếm "thiếu email". Gửi qua Gmail API từ 1 hộp thư
 công ty Quản trị kết nối (OAuth quyền chỉ gửi, refresh token mã hoá trong D1). Bấm gửi → nội dung CHỐT lúc xếp vào hàng đợi `mail_hang_doi` (hẹn giờ
 được), cron mỗi phút gửi tối đa 20 thư / lần, tối đa 400 thư thật / ngày, lỗi tự thử lại 3 lần. Mặc định **không gửi trùng**: người đã có mail chờ / đã gửi
-cùng loại trong kỳ bị bỏ qua (tick "Gửi lại" để gửi lại). **Chế độ thử** (`MAIL_CHE_DO` ≠ "that", mặc định) chỉ ghi hàng đợi, không gửi tới ai.
+cùng loại trong kỳ bị bỏ qua (tick "Gửi lại" để gửi lại). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
+người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
+**Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
 Hàng đợi: xem từng mail, huỷ mail chờ, gửi lại mail lỗi. Mọi lần xếp / huỷ / gửi lại / kết nối hộp thư ghi nhật ký.
 
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,

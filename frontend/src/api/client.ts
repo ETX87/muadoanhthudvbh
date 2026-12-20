@@ -31,6 +31,7 @@ const THONG_DIEP: Record<string, string> = {
   CHUA_CO_KHOA_ODOO: "Chưa cấu hình khoá API ca Odoo.",
   ODOO_QUA_GIOI_HAN: "API ca Odoo đang quá giới hạn lượt gọi — thử lại sau ít phút.",
   ODOO_LOI: "Không đọc được ca từ API Odoo.",
+  CHUA_CHON_NGUOI: "Chưa tick chọn người nào.",
   KHONG_DUOC_GUI: "Không gửi được loại mail này",
   KHONG_CO_THU_NAO: "Không có mail nào để xếp",
   HEN_GIO_QUA_KHU: "Giờ hẹn đã qua — chọn giờ sau hiện tại.",
