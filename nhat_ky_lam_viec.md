@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 2026-12-20 — (chưa deploy, vẫn v0.012) · Gửi mail nhân viên
+## 2026-12-20 — v0.013 · Gửi mail nhân viên
 
 **Yêu cầu nguyên văn:** "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chủ hệ thống chọn: nội dung **Báo cáo kỳ sau chốt + Nhắc cần đặt hàng
 giữa kỳ**; email **"kéo từ app đặt hàng"**; hộp thư **Gmail API, kết nối riêng**.
