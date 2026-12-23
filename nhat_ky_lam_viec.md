@@ -1,5 +1,17 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 23/12/2026 — BRD Cổng KTV viết lại theo mẫu chuẩn (chờ duyệt, chưa sửa code)
+
+**Yêu cầu (nguyên văn):** "viết lại BRD theo đúng chuẩn: \"Cổng KTV trên app Mua doanh thu DVBH: tự xem số liệu tiền linh kiện & phản ánh từng ca\""
+
+**Đã làm:** viết lại bản nháp `de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.txt` (21/12) thành `de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md` theo mẫu
+"BẢN NHÁP YÊU CẦU NGHIỆP VỤ (BRD)" (Hiện trạng · Cách làm · Ảnh hưởng · Chi phí · Cách kiểm), giữ nguyên phạm vi bản nháp; thêm 4 câu xin Giám đốc chốt
+(tự cấp quyền KTV, xem kỳ đang mở, phản ánh kỳ đã chốt, đọc thư trả lời), chi phí ~4 ngày, cập nhật số liệu thật.
+
+**Kiểm thử:** chỉ truy vấn đọc D1 thật (danh bạ 1.365 KTV, 1.299 có Gmail; kỳ 202611 chốt 373 KTV; 89 mail đã gửi). Không đổi code / dữ liệu.
+
+**Còn dở:** đưa BRD lên Mây xin mã MAY + Giám đốc duyệt.
+
 ## 2026-12-20 — v0.014 · Gửi mail: 4 phạm vi gửi + chuyển sang gửi thật
 
 **Yêu cầu nguyên văn:** "đã thêm redirect URI, chuyển sang gửi thật, ấn gửi có 4 lựa chọn, gửi tất cả hoặc chỉ gửi những người tiền cần mua dương, hoặc gửi những người
