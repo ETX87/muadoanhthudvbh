@@ -1,5 +1,15 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 23/12/2026 — BRD chuyển sang MẪU CHUẨN HTML (bản 2, chờ duyệt, chưa sửa code)
+
+**Yêu cầu (nguyên văn):** "kiểm tra mẫu BRD này: rồi tiến hành thay đổi format BRD theo mẫu chuẩn và lưu lại sau này tất cả BRD theo mẫu chuẩn" + mẫu https://du-lieu-kho-ktv.web.app/thiet-ke/kiem-ke-kho.html
+
+**Đã làm:** viết lại BRD Cổng KTV (xem số liệu tiền linh kiện __TEN__ phản ánh từng ca) thành trang HTML theo mẫu chuẩn (nhãn Bản · Làn · Thay bản → bảng các bước → từng bước: ai · ở đâu · hạn · trạng thái · app ghi, thao tác bấm gì, màn hình máy tính + điện thoại → phân quyền → ảnh hưởng · chi phí · nghiệm thu → còn xin Giám đốc chốt kiểu A / B). File `thiet-ke/cong-ktv.html` (+ `.spec.py` để dựng lại bằng `~/.claude/mau-BRD/dung_brd.py`). Gỡ bản chữ cũ `de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md` (còn trong lịch sử Git). Nội dung, số liệu, câu hỏi giữ như bản 1.
+
+**Kiểm thử:** dựng HTML, mở xem từng màn hình (không vỡ khung). Không đổi code / dữ liệu.
+
+**Còn dở:** chờ Giám đốc duyệt; đưa lên Mây xin mã MAY.
+
 ## 23/12/2026 — BRD Cổng KTV viết lại theo mẫu chuẩn (chờ duyệt, chưa sửa code)
 
 **Yêu cầu (nguyên văn):** "viết lại BRD theo đúng chuẩn: \"Cổng KTV trên app Mua doanh thu DVBH: tự xem số liệu tiền linh kiện & phản ánh từng ca\""
