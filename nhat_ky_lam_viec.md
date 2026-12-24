@@ -10,7 +10,7 @@ DVBH đã sửa), hình máy tính / điện thoại cho 3 trường hợp gửi
 
 **Kiểm thử:** dựng HTML, mở xem các màn hình bước 2 (không vỡ khung). Không đổi code.
 
-**Còn dở:** chờ duyệt rồi deploy v0.015.
+**Còn dở:** không — v0.015 đã lên bản thật 24/12 (xem mục bên dưới).
 
 ## 24/12/2026 — TDH-064 · v0.015 · Gửi DS sửa DT qua API: báo lỗi rõ khi DVBH chưa có cổng (404) + ghi đủ hợp đồng API
 
@@ -37,7 +37,9 @@ Làm gì — gửi DS sửa sang DVBH; lỗi thì nói rõ lý do (DVBH chưa c�
 lost" — chạy chung 1 tiến trình mới ổn). Giả lập 200 → ca chuyển "Đã gửi DVBH", người gửi "(API)", gửi lại → `KHONG_CO_CA_DA_SUA`. Giả lập 404 → 502
 `DVBH_CHUA_CO_CONG_SUA_DT`, ca giữ "chưa gửi", trên màn hình hiện đúng câu báo mới. Đã xoá dòng thử trong D1 local. Chưa deploy.
 
-**Còn dở:** deploy v0.015 khi chủ hệ thống duyệt.
+**Đã lên bản thật** 24/12/2026 (chủ hệ thống: "Deploy v0.015 ngay"): commit `9b55f37` + `0247a8d`, Worker `a1cac939`, không migration. Kiểm: bundle có
+0.015 + 2 mã lỗi mới (`DVBH_CHUA_CO_CONG_SUA_DT`, `DVBH_TU_CHOI_KHOA`); `/api/ca-van-de/gui-dvbh-api` chưa đăng nhập → 401; DVBH `sua-dt` không khoá → 401
+(cổng có, không phải 404). Chưa bấm gửi thật trên bản thật.
 
 ## 23/12/2026 — BRD chuyển sang MẪU CHUẨN HTML (bản 2, chờ duyệt, chưa sửa code)
 
