@@ -226,7 +226,14 @@ r.post("/ca-van-de/gui-dvbh-api", async (c) => {
   try {
     kq = await guiSuaDtDvbh(c.env, ds.map((s) => ({ id: s.id_ca, dt_san_pham: s.dt_sp ?? 0, dt_linh_kien: s.dt_lk ?? 0, dt_dich_vu: s.dt_dv ?? 0,
       goc_san_pham: s.goc_sp ?? 0, goc_linh_kien: s.goc_lk ?? 0, goc_dich_vu: s.goc_dv ?? 0, ly_do: s.ghi_chu ? `Mua LK: ${s.ghi_chu}` : null, nguoi: s.nguoi })));
-  } catch (e) { return c.json({ error: "GUI_DVBH_LOI", chi_tiet: String((e as Error).message) }, 502); }
+  } catch (e) {
+    // Loi -> khong danh dau gi, ca giu "Da sua · chua gui" -> nguoi dung dung du phong Xuat DS sua (Excel) + Danh dau da gui.
+    const m = String((e as Error).message);
+    if (m === "CHUA_CO_KHOA_DVBH") return c.json({ error: m }, 503);
+    if (m === "DVBH_HTTP_404") return c.json({ error: "DVBH_CHUA_CO_CONG_SUA_DT", chi_tiet: m }, 502);
+    if (m === "DVBH_HTTP_401" || m === "DVBH_HTTP_403") return c.json({ error: "DVBH_TU_CHOI_KHOA", chi_tiet: m }, 502);
+    return c.json({ error: "GUI_DVBH_LOI", chi_tiet: m }, 502);
+  }
   const xong = [...kq.da_ghi, ...kq.khong_doi], luc = nowVN();
   if (xong.length) await db.prepare("UPDATE ca_sua_dt SET gui_dvbh_luc = ?, gui_dvbh_nguoi = ? WHERE id_ca IN (SELECT value FROM json_each(?))")
     .bind(luc, `${ai} (API)`, JSON.stringify(xong)).run();

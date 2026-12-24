@@ -40,7 +40,9 @@ const THONG_DIEP: Record<string, string> = {
   KHONG_CO_NGUOI_NHAN: "Không có người nhận.",
   KHONG_CO_CA_DA_SUA: "Không có ca nào đã sửa DT cần gửi DVBH.",
   QUA_NHIEU_CA: "Quá 2.000 ca một lần — tick bớt rồi gửi từng đợt.",
-  GUI_DVBH_LOI: "Không gửi được sang DVBH.",
+  GUI_DVBH_LOI: "Không gửi được sang DVBH — chưa ca nào được đánh dấu. Thử lại sau, hoặc dùng \"Xuất DS sửa (Excel)\" rồi \"Đánh dấu đã gửi DVBH (không qua API)\".",
+  DVBH_CHUA_CO_CONG_SUA_DT: "DVBH chưa có cổng nhận DS sửa DT (DVBH trả 404) — chưa ca nào được đánh dấu. Tạm gửi bằng \"Xuất DS sửa (Excel)\" rồi \"Đánh dấu đã gửi DVBH (không qua API)\".",
+  DVBH_TU_CHOI_KHOA: "DVBH từ chối khoá API (sai hoặc đã đổi khoá) — Quản trị kiểm khoá DVBH_MUA_LK_API_KEY. Chưa ca nào được đánh dấu; tạm dùng \"Xuất DS sửa (Excel)\".",
 };
 export const loiVN = (e: unknown) => {
   if (e instanceof ApiLoi) return (THONG_DIEP[e.ma] ?? e.ma) + (e.chiTiet ? ` (${String((e.chiTiet as any)?.chi_tiet ?? (e.chiTiet as any)?.ky ?? "")})` : "");

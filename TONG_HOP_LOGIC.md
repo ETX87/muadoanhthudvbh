@@ -56,7 +56,8 @@ DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import
 Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", giữ bản CRM gốc). Gửi kèm số DVBH lúc sửa (`goc_*`): DVBH thấy số hiện tại khác → **không ghi đè**
 (lệch gốc). Ca DVBH ghi xong hoặc đã trùng số → "Đã gửi DVBH" (người gửi ghi kèm "(API)"); lệch gốc / không tìm thấy / lỗi → giữ "Đã sửa · chưa gửi",
-báo số ca trong thông báo + nhật ký. Dự phòng: "Xuất DS sửa (Excel)" + "Đánh dấu đã gửi DVBH (không qua API)". Khi lần đồng bộ sau thấy số DVBH trùng
+báo số ca trong thông báo + nhật ký. Gọi DVBH lỗi (DVBH chưa có cổng — 404, từ chối khoá, thiếu khoá, lỗi mạng) → không đánh dấu ca nào,
+thông báo tiếng Việt nêu lý do và chỉ sang dự phòng. Dự phòng: "Xuất DS sửa (Excel)" + "Đánh dấu đã gửi DVBH (không qua API)". Khi lần đồng bộ sau thấy số DVBH trùng
 số đã sửa → "DVBH đã sửa". Luồng: Phát hiện → Xử lý → Gửi DVBH → DVBH sửa.
 
 **Tra cứu 1 ca** (19/12/2026): ô Mã ca ở bảng Ca DVBH, Ca DT có vấn đề, danh sách ca trong chi tiết KTV có mũi tên ↗ mở ca đó trên app DVBH

@@ -23,7 +23,7 @@
 | `GET /ca-van-de?ky` · `POST /ca-van-de/xu-ly` · `POST /ca-van-de/gui-dvbh` | v0.008 ca DT có vấn đề: `{ids, hanh_dong: sua|dung|bo, dt_sp, dt_lk, dt_dv, ghi_chu}` (sửa 1 ca / lần, chỉ kỳ chưa chốt `KY_DA_CHOT_KHONG_SUA_DT`); `{ids, huy?}` đánh dấu đã gửi DVBH. Bảng `ca_sua_dt` (migration 0006), `tinhKy` LEFT JOIN dùng DT sửa |
 | `GET /ca-odoo/:ma` | `lib/odoo.ts docCaOdoo()`: GET `{ODOO_CA_API_BASE}/ca/{mã}` header `X-Api-Key` = secret `ODOO_CA_API_KEY` (kho `muadoanhthudvbh__ODOO_CA_API_KEY`, đặt bằng `dat-khoa` 19/12/2026). Rút gọn còn trường vận hành (`rutGon`, bỏ `partner_id_ten`, `media_share_urls`, `survey_url`), đệm Cache API 30 phút (khoá giả `cache.muadoanhthudvbh.local/odoo-ca/<mã>`, cả kết quả null). 404 → `{ca:null}`, 429 → 502 `ODOO_QUA_GIOI_HAN`, thiếu khoá → 503. Mã ca kiểm `^[A-Z0-9._-]{3,40}$`. FE `components/ThongTinOdoo.tsx` (giờ ISO UTC → giờ VN; `useQuery enabled` chỉ bật khi bấm nút "Đồng bộ từ Odoo" hoặc ca đã có trong bộ nhớ React Query của phiên; "Đồng bộ lại" = refetch — server vẫn đệm 30 phút), `components/MoCaDvbh.tsx` (`linkCaDvbh`, `NutMoCaDvbh`, `MaCaDvbh`). Tài liệu bên cấp: tro-ly-may.web.app/huong-dan/api-ca-odoo.md |
 | `dsKtvCanMua()` (api.ts) | Tập `id_ktv` trong bảng `ktv` có `nhom` (NFC, trim) thuộc `cau_hinh.nhom_phai_mua`. `GET /ca-van-de` chỉ trả ca có vấn đề của tập này (+ ca 'sua'), kèm `so_ca_ngoai_ds`; `POST /ca-van-de/xu-ly` sua/dung → 400 `KTV_NGOAI_DS_CAN_MUA` nếu có ca ngoài tập (bo vẫn được). Local kỳ 11: 157 ca hiện, 19 ẩn. Lưu ý danh bạ có nhóm "CTV 24H" (1 KTV) ≠ "CTV 24h" → ngoài DS, giống cách tính tiền về |
-| `POST /ca-van-de/gui-dvbh-api` | `{ids}` hoặc `{ky}` (mọi ca 'sua' chưa gửi của kỳ) → `guiSuaDtDvbh()` (`lib/dvbh.ts`) POST DVBH `/api/partner/mua-lk/sua-dt` qua `DVBH_SERVICE`, gửi `dt_*` + `goc_*` + `ly_do` "Mua LK: <ghi chú>" + `nguoi`. `da_ghi` + `khong_doi` → `gui_dvbh_luc`, `gui_dvbh_nguoi` "<email> (API)"; còn lại giữ chưa gửi. Lỗi gọi → 502 `GUI_DVBH_LOI`. Thử local 19/12: 2 wrangler dev (DVBH `--name dvbh`, khoá thử bằng `--var`) — 1 ca ghi, 1 ca lệch gốc giữ chưa gửi |
+| `POST /ca-van-de/gui-dvbh-api` | `{ids}` hoặc `{ky}` (mọi ca 'sua' chưa gửi của kỳ) → `guiSuaDtDvbh()` (`lib/dvbh.ts`) POST DVBH `/api/partner/mua-lk/sua-dt` qua `DVBH_SERVICE`, gửi `dt_*` + `goc_*` + `ly_do` "Mua LK: <ghi chú>" + `nguoi`. `da_ghi` + `khong_doi` → `gui_dvbh_luc`, `gui_dvbh_nguoi` "<email> (API)"; còn lại giữ chưa gửi. Lỗi gọi → xem "Hợp đồng API phía DVBH" mục 2 (404 → `DVBH_CHUA_CO_CONG_SUA_DT`). Thử local 19/12: 2 wrangler dev (DVBH `--name dvbh`, khoá thử bằng `--var`) — 1 ca ghi, 1 ca lệch gốc giữ chưa gửi |
 | `POST /import/khoan` | `{loai: tru_luong|cat_ma|dieu_chinh, ky, rows, thay_the}` |
 | `GET/POST /danh-muc/:bang`, `POST /danh-muc/:bang/xoa` | ktv, ma-ke-toan, cong-ty-nop-thay, vung-khong-can-mua |
 | `GET/PUT /cau-hinh` | tỷ lệ, tỉnh không mua, nhóm phải mua |
@@ -55,7 +55,9 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
 - Thử local 20/12 (email giả `@example.test`): kỳ 11 đang mở → nhắc 47 người, 2 có email → xếp 2 thư (45 thiếu email); xếp lại → `KHONG_CO_THU_NAO` (không trùng);
   báo cáo kỳ → `KHONG_DUOC_GUI` (kỳ chưa chốt); chế độ thử đánh dấu đã gửi `che_do = thu`; xem trước 2 mẫu đúng số (huynt.mb cần đặt 7.808.820).
 
-## Hợp đồng API phía DVBH (CHƯA làm bên repo `cloudflare smarttrade base`)
+## Hợp đồng API phía DVBH (repo `cloudflare smarttrade base`)
+
+### 1. Kéo ca — `GET /api/partner/mua-lk/ca`
 
 ```
 GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (X-API-Key = DVBH_MUA_LK_API_KEY)
@@ -68,6 +70,31 @@ GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   (
 - `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (thêm 2026-12-14, migration 0002): chỉ hiển thị / lọc, không dùng để tính tiền.
 - Lọc theo `thoi_gian_hoan_thanh` (giờ VN), bỏ ca huỷ / lưu trữ; `ktv` dạng "(id) Tên" hoặc id.
 Khi chưa có API: nút "Đồng bộ DVBH" báo `CHUA_CO_KHOA_DVBH` → dùng mục dự phòng tải file Excel ca DVBH.
+
+### 2. Gửi DS sửa DT — `POST /api/partner/mua-lk/sua-dt` (DVBH đã làm từ v1.814, 19/12/2026)
+
+App này gọi qua Service Binding `DVBH_SERVICE` (`lib/dvbh.ts guiSuaDtDvbh`, route `POST /api/ca-van-de/gui-dvbh-api`). Chủ hệ thống chốt 19/12: DVBH **ghi thẳng**
+(không qua DS chờ duyệt).
+```
+POST {DVBH_API_BASE}/api/partner/mua-lk/sua-dt
+Header: X-API-Key = DVBH_MUA_LK_API_KEY (so sánh constant-time), Content-Type: application/json
+Body:  { rows: [{ id,                                   // mã ca DVBH
+                  dt_san_pham, dt_linh_kien, dt_dich_vu,  // số ĐÚNG app đã sửa (>= 0)
+                  goc_san_pham, goc_linh_kien, goc_dich_vu, // số DVBH lúc app sửa — để DVBH phát hiện bên DVBH vừa sửa khác
+                  ly_do,                                // "Mua LK: <ghi chú>" hoặc null
+                  nguoi }] }                            // email người sửa bên app này; tối đa 2.000 dòng / lần
+200 →  { da_ghi: [id],            // đã ghi dt_* mới (nhật ký nguồn "App Mua LK", giữ bản CRM gốc)
+         khong_doi: [id],         // số DVBH đã trùng số sửa sẵn — không ghi gì
+         khong_tim_thay: [id],    // không có ca / ca huỷ
+         lech_goc: [{ id, hien_tai: [sp, lk, dv] }], // số DVBH hiện tại ≠ goc_* → KHÔNG ghi đè
+         loi: [{ id, loi }] }     // dòng sai (số âm, không phải số…)
+401 MISSING_API_KEY (thiếu khoá) / sai khoá
+```
+- Gửi lại cùng dòng là an toàn (lần 2 rơi vào `khong_doi`).
+- App này: `da_ghi` + `khong_doi` → `ca_sua_dt.gui_dvbh_luc` / `gui_dvbh_nguoi = "<email> (API)"`; còn lại giữ "Đã sửa · chưa gửi".
+- Lỗi gọi (app này, v0.015): thiếu khoá → 503 `CHUA_CO_KHOA_DVBH`; DVBH 404 (chưa có cổng / gọi nhầm bản) → 502 `DVBH_CHUA_CO_CONG_SUA_DT`;
+  401/403 → 502 `DVBH_TU_CHOI_KHOA`; khác → 502 `GUI_DVBH_LOI`. Mọi lỗi: không đánh dấu ca nào, thông báo chỉ sang dự phòng
+  "Xuất DS sửa (Excel)" + "Đánh dấu đã gửi DVBH (không qua API)".
 
 ## Đối soát kỳ 11 với file chốt Excel (2026-12-19)
 
