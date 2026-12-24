@@ -1,5 +1,19 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 3 (chờ Giám đốc duyệt, chưa có mã MAY)
+
+**Yêu cầu (nguyên văn):** "Làm bản 3" (sau khi rà bản 2).
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 2 giữ ở `thiet-ke/cong-ktv-v2.html`):
+- Hiện trạng theo D1 thật 24/12: 88 mail Nhắc cần đặt hàng + 1 thư thử (chưa gửi Báo cáo kỳ); 1.160 KTV đang làm có Gmail, 255 thuộc nhóm phải mua
+  (không trong DS Bỏ qua); 10 KTV có ca kỳ 12 chưa có Gmail; kỳ 11 chốt 373 KTV, 47 còn cần đặt.
+- Mock đúng khung app: menu Số liệu · Nhập liệu · Danh mục + mục mới Phản hồi KTV; cổng KTV trên máy tính 1 mục thanh trái + 4 mục menu phụ; mã ca dạng SC…, phiếu thu NTTK….
+- Đủ màn hình máy tính + điện thoại cho cả 5 bước (thêm: đăng nhập / chờ duyệt, Của tôi máy tính, popup Báo sai máy tính, Phản hồi KTV điện thoại, Phản ánh của tôi).
+- Bước 4: "Sửa DT ca này" mở thẳng tấm sửa DT của đúng ca (không phụ thuộc danh sách "có vấn đề"). Mục mới **Xử lý theo loại phản ánh** (7 loại × kỳ mở / kỳ chốt / bên DVBH, kế toán).
+- Phân quyền thêm cột Quyền đặc biệt; thời gian ~4,5 ngày; câu chốt mới 6 (Ca không phải của tôi: A sửa trong app / B báo DVBH) và 7 (ai được vào: A 1.160 người / B 255 người thuộc nhóm phải mua).
+
+**Kiểm:** dựng lại bằng `dung_brd.py`, mở trình duyệt xem các khung màn hình (sửa khung đăng nhập máy tính bị bóp cột).
+
 ## 24/12/2026 — TDH-059 · Gắn mã vào BRD "Cổng KTV" (bản 2) + rà soát
 
 **Yêu cầu (nguyên văn):** "kiểm tra brd của nhiệm vụ này \"TDH-059 Cổng KTV trên app Mua doanh thu DVBH: tự xem số liệu tiền linh kiện & phản ánh từng ca\"".
