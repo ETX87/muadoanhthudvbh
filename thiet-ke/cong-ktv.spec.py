@@ -1,4 +1,5 @@
 # Spec BRD "Cổng KTV" (TDH-059) — dựng: python ~/.claude/mau-BRD/dung_brd.py thiet-ke/cong-ktv.spec.py thiet-ke/cong-ktv.html
+# Bản 7 (24/12/2026): chốt hạn trả lời phản ánh = 2 ngày làm việc — đã chốt đủ, chờ mã MAY để triển khai. Bản 6: thiet-ke/cong-ktv-v6.html.
 # Bản 6 (24/12/2026): chốt "Ca không phải của tôi" = B (báo DVBH đổi KTV phụ trách). Còn 1 câu: hạn trả lời. Bản 5: thiet-ke/cong-ktv-v5.html.
 # Bản 5 (24/12/2026): chốt thêm — mọi KTV đều vào (không có ca ⇒ "Bạn không có ca nào"), đăng nhập dùng chung OAuth Google của app Linh kiện.
 #   Còn 2 câu: ca không phải của tôi, hạn trả lời. Bản 4: thiet-ke/cong-ktv-v4.html.
@@ -104,7 +105,7 @@ MB_TL = ('<div class="mb"><div class="top"><span>‹ Phản ánh</span><span></s
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 5, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 5", "trang_thai": "Đã chốt 7 ý · còn chốt 1 câu · chưa có mã MAY",
+    "ban": 5, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 6", "trang_thai": "Đã chốt đủ 8 ý · chờ mã MAY để triển khai",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền trong màn hình là minh hoạ kỳ 12/2026; số ở Hiện trạng là số thật lấy từ D1 ngày 24/12/2026.",
     "hien_trang": [
@@ -169,7 +170,7 @@ BRD = {
                       {"tieu_de": "Màn hình bước 3 — điện thoại", "html": MB_PA,
                        "chu_thich": "Tấm trượt Báo sai ca này: chọn loại, số đúng, ghi chú, ảnh."}]},
         {"so": 4, "ten": "Văn phòng tiếp nhận & xử lý", "mo_ta": "1 màn tập trung, xử lý theo loại phản ánh",
-         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "đề xuất 2 ngày làm việc (chờ chốt câu 1)",
+         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "2 ngày làm việc (đã chốt)",
          "o_dau": "Menu <b>Phản hồi KTV</b> › bảng › popup chi tiết", "khi_nao": "Có số đỏ trên menu",
          "trang_thai": "P2 Đang xử lý", "app_ghi": "Người tiếp nhận, lúc · thao tác sửa (trước / sau)",
          "thao_tac": ["Bảng lọc chọn nhiều theo trạng thái, kỳ, KTV, loại; quá hạn tô đỏ; tick nhiều dòng ⇒ <kbd>Tiếp nhận đã tick</kbd>.",
@@ -245,10 +246,8 @@ BRD = {
         "<b>Ai được vào:</b> mọi KTV đang làm có Gmail theo ETX (1.160 người), không lọc nhóm phải mua; tài khoản không có ca ⇒ màn trống + “Bạn không có ca nào”.",
         "<b>Thông tin đăng nhập</b> dùng chung OAuth Google của app Linh kiện.",
         "<b>Ca không phải của tôi</b> (kỳ đang mở): <b>báo DVBH đổi KTV phụ trách</b> ⇒ đồng bộ lại, ca tự chuyển sang đúng KTV; chỉ ca thuộc kỳ đã chốt mới dùng khoản điều chỉnh.",
+        "<b>Hạn văn phòng trả lời phản ánh:</b> 2 ngày làm việc kể từ lúc KTV gửi; quá hạn tô đỏ trên menu Phản hồi KTV.",
     ]},
-    "xin_chot": [
-        "<b>Hạn văn phòng trả lời phản ánh</b>: em đề xuất 2 ngày làm việc, quá hạn tô đỏ trên menu Phản hồi KTV. Anh/chị chốt mốc nào?",
-    ],
-    "ban_cu": ['<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
+    "ban_cu": ['<a href="cong-ktv-v6.html">bản 6</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
                'bản 1 (dạng chữ, 23/12/2026 — file de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md, xem lịch sử Git commit bcbae55)'],
 }

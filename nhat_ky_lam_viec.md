@@ -1,5 +1,12 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 7: chốt đủ, chờ mã MAY
+
+**Yêu cầu (nguyên văn):** "2 ngày làm việc" (hạn văn phòng trả lời phản ánh).
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 6 giữ ở `thiet-ke/cong-ktv-v6.html`): Đã chốt ý 8 — hạn trả lời 2 ngày làm việc kể từ lúc KTV gửi, quá hạn
+tô đỏ menu Phản hồi KTV. Bỏ mục "Còn cần chốt" (hết câu). Nhãn "Đã chốt đủ 8 ý · chờ mã MAY để triển khai". Chưa sửa code — chờ "MAY-xxxxx · TDH-059".
+
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 6: chốt "Ca không phải của tôi" = B
 
 **Yêu cầu (nguyên văn):** "B · Báo DVBH đổi KTV".
