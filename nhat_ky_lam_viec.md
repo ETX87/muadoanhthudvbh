@@ -1,9 +1,22 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 24/12/2026 — v0.015 · Gửi DS sửa DT qua API: báo lỗi rõ khi DVBH chưa có cổng (404) + ghi đủ hợp đồng API
+## 24/12/2026 — TDH-064 · BRD "Gửi DS sửa doanh thu sang DVBH qua API" (bản 1, chờ duyệt lên bản thật)
+
+**Yêu cầu (nguyên văn):** "tạo yêu cầu dạng BRD để tôi gửi MAY" → chủ hệ thống tạo việc trên Mây: "TDH-064 Gửi DS sửa doanh thu sang DVBH qua API".
+
+**Đã làm:** BRD mẫu chuẩn HTML `thiet-ke/gui-sua-dt-api.html` (+ `.spec.py`): làn nhanh, 4 bước (sửa DT ca · bấm Gửi DVBH · dự phòng gửi file · app tự nhận
+DVBH đã sửa), hình máy tính / điện thoại cho 3 trường hợp gửi (được · DVBH 404 · khoá bị từ chối), bảng 6 câu báo, tóm tắt hợp đồng API, 2 câu xin chốt
+(A/B cách báo lỗi — đề xuất B; cho lên bản thật v0.015). Ghi mã TDH-064 vào mục v0.015 bên dưới (commit `9b55f37` làm trước khi có mã).
+
+**Kiểm thử:** dựng HTML, mở xem các màn hình bước 2 (không vỡ khung). Không đổi code.
+
+**Còn dở:** chờ duyệt rồi deploy v0.015.
+
+## 24/12/2026 — TDH-064 · v0.015 · Gửi DS sửa DT qua API: báo lỗi rõ khi DVBH chưa có cổng (404) + ghi đủ hợp đồng API
 
 **Yêu cầu (phiên khác giao):** "thay gửi file Excel + Đánh dấu đã gửi bằng gửi thẳng qua API … Khi DVBH chưa có endpoint (404) thì báo lỗi tiếng Việt rõ ràng
-và giữ nguyên cách gửi bằng file … Ghi hợp đồng vào CLAUDE-full.md, mục Hợp đồng API phía DVBH". Chưa có mã MAY.
+và giữ nguyên cách gửi bằng file … Ghi hợp đồng vào CLAUDE-full.md, mục Hợp đồng API phía DVBH". Mã việc trên Mây: **TDH-064** "Gửi DS sửa doanh thu
+sang DVBH qua API" (có sau khi đã commit `9b55f37` — commit đó chưa ghi mã, mục BRD bên trên nối lại).
 
 **Hiện trạng khi nhận việc:** route `POST /ca-van-de/gui-dvbh-api`, `guiSuaDtDvbh()`, nút "Gửi DVBH" ở thanh việc đáy và cổng DVBH `sua-dt` **đã có từ v0.009**
 (19/12, đã lên bản thật cả hai bên). Chỉ còn thiếu: lỗi 404 / sai khoá chỉ báo chung "Không gửi được sang DVBH", và mục "Hợp đồng API phía DVBH" vẫn ghi
@@ -24,7 +37,7 @@ Làm gì — gửi DS sửa sang DVBH; lỗi thì nói rõ lý do (DVBH chưa c�
 lost" — chạy chung 1 tiến trình mới ổn). Giả lập 200 → ca chuyển "Đã gửi DVBH", người gửi "(API)", gửi lại → `KHONG_CO_CA_DA_SUA`. Giả lập 404 → 502
 `DVBH_CHUA_CO_CONG_SUA_DT`, ca giữ "chưa gửi", trên màn hình hiện đúng câu báo mới. Đã xoá dòng thử trong D1 local. Chưa deploy.
 
-**Còn dở:** deploy v0.015 khi chủ hệ thống duyệt; xin mã MAY cho việc này.
+**Còn dở:** deploy v0.015 khi chủ hệ thống duyệt.
 
 ## 23/12/2026 — BRD chuyển sang MẪU CHUẨN HTML (bản 2, chờ duyệt, chưa sửa code)
 
