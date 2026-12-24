@@ -1,5 +1,16 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 4: chủ hệ thống chốt 4 câu, còn 3 câu
+
+**Yêu cầu (nguyên văn, trả lời các câu bản 3):** "1. … => auto duyệt theo danh sách ETX nhân sự (tham khảo app linh kiện) · 2. … => ok ·
+3. … => đồng ý · 4. … => thêm đường dẫn dẫn đến link có thông tin của ktv đó" (câu 5, 6, 7 chưa trả lời). Nguyên tắc mới cùng ngày: chủ hệ thống là người
+chốt BRD, câu không tự chốt được mới xin Giám đốc.
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 3 giữ ở `thiet-ke/cong-ktv-v3.html`): mục **Đã chốt (24/12/2026)** 4 ý; bước 1 viết lại theo cách app
+Linh kiện tự tạo KTV + duyệt từ ETX nhân sự (đang làm + chức danh KTV/CTV + Gmail; nghỉ việc tự khoá; Gmail vai trò văn phòng không thành KTV), app này đọc
+danh bạ Linh kiện, Gmail chưa có thì hỏi lại Linh kiện ngay lúc đăng nhập; mục mail: đường dẫn riêng mở Của tôi đúng kỳ, vẫn phải đăng nhập đúng Gmail.
+**Còn cần chốt** 3 câu: ai được vào (A 1.160 / B 255), ca không phải của tôi (A trong app / B DVBH), hạn trả lời. Nhãn "Đã chốt 4 câu · còn chốt 3 câu".
+
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 3 (chờ Giám đốc duyệt, chưa có mã MAY)
 
 **Yêu cầu (nguyên văn):** "Làm bản 3" (sau khi rà bản 2).

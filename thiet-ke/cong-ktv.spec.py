@@ -1,4 +1,6 @@
 # Spec BRD "Cổng KTV" (TDH-059) — dựng: python ~/.claude/mau-BRD/dung_brd.py thiet-ke/cong-ktv.spec.py thiet-ke/cong-ktv.html
+# Bản 4 (24/12/2026): chủ hệ thống chốt câu 1–4 (tự duyệt theo ETX nhân sự, xem kỳ đang mở, kỳ chốt điều chỉnh ở kỳ mở, mail có đường dẫn riêng);
+#   còn 3 câu: ai được vào, ca không phải của tôi, hạn trả lời. Bản 3: thiet-ke/cong-ktv-v3.html.
 # Bản 3 (24/12/2026): sửa số liệu theo D1 thật, mock đúng khung app (menu Số liệu · Nhập liệu · Danh mục, mã ca SC…, phiếu NTTK…),
 # đủ màn hình máy tính + điện thoại từng bước, thêm bảng xử lý theo loại phản ánh, câu chốt 6 – 7. Bản 2: thiet-ke/cong-ktv-v2.html.
 KPI = lambda cells: ('<div class="kv4" style="display:grid;grid-template-columns:repeat(4,1fr)">'
@@ -95,7 +97,7 @@ MB_TL = ('<div class="mb"><div class="top"><span>‹ Phản ánh</span><span></s
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 3, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 2", "trang_thai": "Chờ Giám đốc duyệt · chưa có mã MAY",
+    "ban": 4, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 3", "trang_thai": "Đã chốt 4 câu · còn chốt 3 câu · chưa có mã MAY",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền trong màn hình là minh hoạ kỳ 12/2026; số ở Hiện trạng là số thật lấy từ D1 ngày 24/12/2026.",
     "hien_trang": [
@@ -117,14 +119,17 @@ BRD = {
     "buoc": [
         {"so": 1, "ten": "KTV đăng nhập", "mo_ta": "Gmail khớp danh bạ ⇒ tự vào vai KTV",
          "ai": "<b>KTV / CTV / Trạm</b>", "o_dau_ngan": "nút trong mail · mở app", "han": "bất kỳ lúc nào",
-         "o_dau": "Nút <kbd>Xem chi tiết &amp; phản ánh</kbd> trong mail · hoặc mở app ⇒ <kbd>Đăng nhập bằng Google</kbd>", "khi_nao": "Sau khi nhận mail Nhắc đặt hàng / Báo cáo kỳ, hoặc bất kỳ lúc nào",
+         "o_dau": "Nút <kbd>Xem chi tiết &amp; phản ánh</kbd> trong mail · hoặc mở app ⇒ <kbd>Đăng nhập bằng Google</kbd>", "khi_nao": "Bấm đường dẫn riêng trong mail Nhắc đặt hàng / Báo cáo kỳ, hoặc bất kỳ lúc nào",
          "trang_thai": "Đã vào vai KTV", "app_ghi": "Liên kết tài khoản ↔ mã KTV · lúc đăng nhập",
          "thao_tac": ["Bấm nút trong mail (hoặc mở app) ⇒ <kbd>Đăng nhập bằng Google</kbd> bằng Gmail đang dùng ở app Linh kiện.",
-                      "Gmail khớp danh bạ + mã KTV đang làm + thuộc diện được cấp (câu 1, câu 7) ⇒ vào thẳng màn <b>Của tôi</b>, không chờ duyệt.",
+                      "<b>Tự duyệt theo danh sách ETX nhân sự</b> (đã chốt, cùng cách app Linh kiện): nhân sự đang làm, chức danh KTV / CTV, có Gmail ⇒ app Linh kiện tự tạo mã KTV + gắn Gmail; "
+                      "app này đọc danh bạ đó ⇒ Gmail khớp + mã đang làm + thuộc diện được vào (câu 1 còn chốt) ⇒ vào thẳng màn <b>Của tôi</b>, không chờ duyệt.",
+                      "Gmail chưa có trong danh bạ đã kéo ⇒ app hỏi lại app Linh kiện ngay lúc đăng nhập (người mới vào ETX không phải chờ lần đồng bộ sau). "
+                      "Gmail đang có vai trò văn phòng (Giám sát, Kho, Kế toán…) không bị biến thành KTV — giống app Linh kiện.",
                       "Gmail không khớp (vd 10 KTV có ca kỳ 12 chưa có Gmail) ⇒ màn <b>Chờ duyệt</b>; Quản trị gán tay mã KTV ở Danh mục › Tài khoản & phân quyền.",
-                      "Mã KTV nghỉ / khoá bên app Linh kiện ⇒ mất quyền ở lần đồng bộ danh bạ sau."],
+                      "Nghỉ việc trên ETX ⇒ app Linh kiện tự khoá ⇒ mất quyền ở lần đồng bộ danh bạ sau (ETX đồng bộ 0h thứ Hai + nút Đồng bộ ngay bên Linh kiện)."],
          "ghi_lai": ["Tài khoản ↔ mã KTV (tự động theo email danh bạ, hoặc Quản trị gán tay).",
-                     "Log: “KTV Hà Tĩnh 01 đăng nhập lần đầu · tự gắn mã KTV hatinh01.mb theo email danh bạ”."],
+                     "Log: “KTV Hà Tĩnh 01 đăng nhập lần đầu · tự gắn mã KTV hatinh01.mb theo danh sách ETX nhân sự (qua app Linh kiện)”."],
          "man_hinh": [{"tieu_de": "Màn hình bước 1 — máy tính", "html": MK_LOGIN, "chu_thich": "Trang đăng nhập hiện nay, thêm 1 dòng hướng dẫn dùng Gmail của app Linh kiện."},
                       {"tieu_de": "Màn hình bước 1 — điện thoại (Gmail chưa khớp)", "html": MB_CHO, "chu_thich": "Gmail lạ ⇒ chờ duyệt, nói rõ cách xử lý."}]},
         {"so": 2, "ten": "KTV xem số liệu của mình", "mo_ta": "tổng quan kỳ, từng ca, phiếu thu đã mua",
@@ -154,7 +159,7 @@ BRD = {
                       {"tieu_de": "Màn hình bước 3 — điện thoại", "html": MB_PA,
                        "chu_thich": "Tấm trượt Báo sai ca này: chọn loại, số đúng, ghi chú, ảnh."}]},
         {"so": 4, "ten": "Văn phòng tiếp nhận & xử lý", "mo_ta": "1 màn tập trung, xử lý theo loại phản ánh",
-         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "đề xuất 2 ngày làm việc (chờ chốt câu 5)",
+         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "đề xuất 2 ngày làm việc (chờ chốt câu 3)",
          "o_dau": "Menu <b>Phản hồi KTV</b> › bảng › popup chi tiết", "khi_nao": "Có số đỏ trên menu",
          "trang_thai": "P2 Đang xử lý", "app_ghi": "Người tiếp nhận, lúc · thao tác sửa (trước / sau)",
          "thao_tac": ["Bảng lọc chọn nhiều theo trạng thái, kỳ, KTV, loại; quá hạn tô đỏ; tick nhiều dòng ⇒ <kbd>Tiếp nhận đã tick</kbd>.",
@@ -187,7 +192,7 @@ BRD = {
          "html": '<div class="bang"><table><tr><th>Loại</th><th>Văn phòng kiểm</th><th>Ca thuộc kỳ đang mở</th><th>Ca thuộc kỳ đã chốt</th><th>Bên DVBH / kế toán</th></tr>'
                  '<tr><td><b>Sai doanh thu</b></td><td>DT trên DVBH, phiếu sửa chữa, ảnh KTV gửi</td><td><kbd>Sửa DT ca này</kbd> (app tính theo số mới)</td>'
                  '<td><kbd>＋ Khoản điều chỉnh</kbd> = (DT đúng − DT cũ) × 55,5%</td><td>Ca vào DS sửa ⇒ <kbd>Gửi DVBH</kbd> như hiện nay</td></tr>'
-                 '<tr><td><b>Ca không phải của tôi</b></td><td>KTV phụ trách ca trên DVBH</td><td>Báo DVBH đổi KTV phụ trách ⇒ đồng bộ lại tự chuyển ca (xem câu 6)</td>'
+                 '<tr><td><b>Ca không phải của tôi</b></td><td>KTV phụ trách ca trên DVBH</td><td>Báo DVBH đổi KTV phụ trách ⇒ đồng bộ lại tự chuyển ca (chờ chốt câu 2)</td>'
                  '<td>Khoản điều chỉnh âm cho KTV báo (+ dương cho KTV đúng nếu xác định được)</td><td>DVBH sửa KTV phụ trách (ngoài app)</td></tr>'
                  '<tr><td><b>Ca có hoá đơn</b></td><td>Đơn hoá đơn của ca</td><td>Báo DVBH đánh dấu xuất hoá đơn ⇒ đồng bộ lại tự loại (không nhập khoản, tránh trừ 2 lần)</td>'
                  '<td>Khoản điều chỉnh âm = tiền phải mua của ca</td><td>DVBH đánh dấu hoá đơn</td></tr>'
@@ -198,14 +203,15 @@ BRD = {
                  '<tr><td><b>Sai trừ lương</b></td><td>Khoản trừ lương đã nhập</td><td>Sửa / xoá khoản trừ lương (Khoản tay)</td><td>Khoản điều chỉnh ở kỳ đang mở</td><td>—</td></tr>'
                  '<tr><td><b>Khác</b></td><td>Đọc nội dung</td><td colspan="2">Trả lời hoặc Từ chối (bắt buộc lý do)</td><td>—</td></tr></table></div>'
                  '<p class="phu">Mọi thao tác sửa ghi kèm số phản ánh vào nhật ký. Ca đã chốt không mở lại kỳ (luật chốt kỳ hiện nay).</p>'},
-        {"tieu_de": "Mail đang gửi — thêm nút vào app",
-         "html": '<div class="the chot">Mail <b>Nhắc cần đặt hàng</b> (đang gửi) và <b>Báo cáo kỳ</b> (khi bắt đầu gửi) giữ nguyên nội dung, thêm 1 nút '
-                 '<span class="btn p">Xem chi tiết &amp; phản ánh</span> mở app đúng kỳ. Giai đoạn 1 <b>không đọc</b> thư KTV trả lời trực tiếp vào mail '
-                 '(cần thêm quyền đọc hộp thư) — xem câu 4.</div>'},
+        {"tieu_de": "Mail đang gửi — thêm đường dẫn riêng của KTV",
+         "html": '<div class="the chot">Đã chốt 24/12: mail <b>Nhắc cần đặt hàng</b> (đang gửi) và <b>Báo cáo kỳ</b> (khi bắt đầu gửi) giữ nguyên nội dung, thêm '
+                 '<span class="btn p">Xem chi tiết &amp; phản ánh</span> = <b>đường dẫn riêng của KTV đó</b>, mở thẳng màn <b>Của tôi</b> đúng kỳ của mail. '
+                 'Đường dẫn chỉ chỉ đường: mở ra vẫn phải đăng nhập đúng Gmail của KTV đó (người khác cầm đường dẫn không xem được). '
+                 'Trong mail ghi rõ “Có sai sót? Bấm nút để xem và phản ánh trên app” thay cho trả lời thư — app không đọc thư KTV trả lời vào mail.</div>'},
     ],
     "phan_quyen": {"tieu_de": "Phân quyền (cài ở Danh mục › Tài khoản & phân quyền)", "cot": ["Vai", "Làm gì", "Quyền đặc biệt", "Cài thế nào"],
                    "dong": [["<b>KTV</b> (mới)", "Xem số liệu của mình · gửi / xem phản ánh của mình", "Chỉ dữ liệu gắn mã KTV của mình — chặn ở máy chủ",
-                             "Tự động theo email danh bạ app Linh kiện (câu 1, 7); không khớp thì Quản trị gán tay"],
+                             "Tự duyệt theo danh sách ETX nhân sự qua danh bạ app Linh kiện (đã chốt); diện được vào: câu 1; không khớp thì Quản trị gán tay"],
                             ["<b>Nhập liệu</b>", "Như hiện nay + xem, tiếp nhận, xử lý, trả lời phản ánh", "—", "Không đổi"],
                             ["<b>Quản trị</b>", "Như Nhập liệu", "Từ chối phản ánh · gán tay mã KTV cho tài khoản", "Không đổi"],
                             ["<b>Chỉ xem</b>", "Như hiện nay + xem danh sách phản ánh", "—", "Không đổi"]]},
@@ -221,27 +227,25 @@ BRD = {
                       "Sửa DT ca này mở đúng ca kể cả ca không nằm trong danh sách “có vấn đề” · kỳ đã chốt giữ nguyên, khoản điều chỉnh ở kỳ đang mở · "
                       "nút trong mail mở đúng kỳ · điện thoại 375px không tràn ngang."),
     ],
+    "da_chot": {"ngay": "24/12/2026", "y": [
+        "<b>Cấp quyền KTV:</b> tự duyệt theo <b>danh sách ETX nhân sự</b> (tham khảo app Linh kiện) — không duyệt tay từng người; Gmail lạ mới chờ Quản trị gán.",
+        "<b>KTV xem cả kỳ đang mở</b>, ghi rõ “tạm tính đến hôm nay”; kỳ đã chốt là số chính thức.",
+        "<b>Phản ánh đúng ở kỳ đã chốt:</b> điều chỉnh ở kỳ đang mở bằng khoản điều chỉnh, không mở lại kỳ đã chốt.",
+        "<b>Thư KTV trả lời vào mail:</b> không đọc; thay bằng <b>đường dẫn riêng</b> trong mail dẫn tới trang thông tin của chính KTV đó (đăng nhập đúng Gmail).",
+    ]},
     "xin_chot": [
-        "<b>Cấp quyền KTV</b> thế nào?" + ab("A · Quản trị duyệt từng người", "Mỗi KTV đăng nhập ⇒ 1 tài khoản “Chờ duyệt”, Quản trị bấm duyệt + chọn mã KTV từng người.",
-                                             "Chậm, dễ gán nhầm mã; KTV phải chờ mới xem được.",
-                                             "B · Tự cấp theo email danh bạ", "Gmail khớp danh bạ Linh kiện + mã đang làm ⇒ vào thẳng; email lạ mới chờ duyệt.",
-                                             "Không phải duyệt tay; nghỉ việc bên Linh kiện thì tự mất quyền.")
-        + "Em đề xuất <b>B</b>. Chị chọn A hay B?",
-        "<b>KTV xem kỳ đang mở</b> (số tạm tính) hay chỉ kỳ đã chốt? Em đề xuất xem cả kỳ đang mở, ghi rõ “tạm tính” — để KTV mua bù sớm, khớp mail Nhắc đặt hàng.",
-        "<b>Phản ánh đúng ở kỳ đã chốt</b>: điều chỉnh ở kỳ đang mở bằng khoản điều chỉnh, không mở lại kỳ đã chốt — giữ đúng luật chốt kỳ hiện nay. Chị đồng ý?",
-        "<b>Đọc thư KTV trả lời thẳng vào mail</b>? Em đề xuất giai đoạn 1 chưa làm (cần thêm quyền đọc hộp thư); làm giai đoạn 2 nếu còn nhiều KTV trả lời mail.",
-        "<b>Hạn văn phòng trả lời phản ánh</b>: em đề xuất 2 ngày làm việc, quá hạn tô đỏ trên menu Phản hồi KTV. Chị chốt mốc nào?",
-        "<b>Ca không phải của tôi</b> (kỳ đang mở) xử lý ở đâu?" + ab("A · Sửa ngay trong app", "Văn phòng nhập khoản điều chỉnh âm cho KTV báo, dương cho KTV đúng.",
-                                                                    "Nhanh, nhưng số app lệch DVBH; lần đồng bộ sau dễ tính trùng.",
-                                                                    "B · Báo DVBH đổi KTV phụ trách", "DVBH sửa KTV của ca ⇒ đồng bộ lại, ca tự chuyển sang đúng KTV; chỉ kỳ đã chốt mới dùng khoản điều chỉnh.",
-                                                                    "App và DVBH cùng một số, không trừ 2 lần.")
-        + "Em đề xuất <b>B</b>. Chị chọn A hay B?",
         "<b>Ai được vào Cổng KTV</b>?" + ab("A · Mọi KTV đang làm có Gmail (1.160 người)", "Kể cả nhóm không phải mua (Dịch vụ HN/HCM, B2B, DRS…) và ID trong danh sách Bỏ qua — vào thấy số 0.",
                                             "Nhiều tài khoản không có số liệu, dễ gây hỏi lại.",
                                             "B · Chỉ KTV thuộc nhóm phải mua (255 người)", "Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h, không nằm trong danh sách Bỏ qua; người khác thấy “Tài khoản không thuộc diện mua linh kiện”.",
                                             "Đúng người cần xem; đổi nhóm bên danh mục thì quyền tự đổi theo.")
-        + "Em đề xuất <b>B</b>. Chị chọn A hay B?",
+        + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
+        "<b>Ca không phải của tôi</b> (kỳ đang mở) xử lý ở đâu?" + ab("A · Sửa ngay trong app", "Văn phòng nhập khoản điều chỉnh âm cho KTV báo, dương cho KTV đúng.",
+                                                                    "Nhanh, nhưng số app lệch DVBH; lần đồng bộ sau dễ tính trùng.",
+                                                                    "B · Báo DVBH đổi KTV phụ trách", "DVBH sửa KTV của ca ⇒ đồng bộ lại, ca tự chuyển sang đúng KTV; chỉ kỳ đã chốt mới dùng khoản điều chỉnh.",
+                                                                    "App và DVBH cùng một số, không trừ 2 lần.")
+        + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
+        "<b>Hạn văn phòng trả lời phản ánh</b>: em đề xuất 2 ngày làm việc, quá hạn tô đỏ trên menu Phản hồi KTV. Anh/chị chốt mốc nào?",
     ],
-    "ban_cu": ['<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
+    "ban_cu": ['<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
                'bản 1 (dạng chữ, 23/12/2026 — file de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md, xem lịch sử Git commit bcbae55)'],
 }
