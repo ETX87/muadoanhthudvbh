@@ -1,4 +1,6 @@
 # Spec BRD "Cổng KTV" (TDH-059) — dựng: python ~/.claude/mau-BRD/dung_brd.py thiet-ke/cong-ktv.spec.py thiet-ke/cong-ktv.html
+# Bản 5 (24/12/2026): chốt thêm — mọi KTV đều vào (không có ca ⇒ "Bạn không có ca nào"), đăng nhập dùng chung OAuth Google của app Linh kiện.
+#   Còn 2 câu: ca không phải của tôi, hạn trả lời. Bản 4: thiet-ke/cong-ktv-v4.html.
 # Bản 4 (24/12/2026): chủ hệ thống chốt câu 1–4 (tự duyệt theo ETX nhân sự, xem kỳ đang mở, kỳ chốt điều chỉnh ở kỳ mở, mail có đường dẫn riêng);
 #   còn 3 câu: ai được vào, ca không phải của tôi, hạn trả lời. Bản 3: thiet-ke/cong-ktv-v3.html.
 # Bản 3 (24/12/2026): sửa số liệu theo D1 thật, mock đúng khung app (menu Số liệu · Nhập liệu · Danh mục, mã ca SC…, phiếu NTTK…),
@@ -21,7 +23,7 @@ FT_KTV = lambda on: '<div class="ft">' + "".join(f'<span{ON if x == on else ""}>
 # Bước 1
 MK_LOGIN = ('<div class="mk" style="grid-template-columns:1fr"><div class="main" style="display:flex;align-items:center;justify-content:center;min-height:220px">'
             '<div class="pop" style="max-width:340px;width:100%"><div class="ph"><b>Mua doanh thu DVBH</b></div><div class="pb">'
-            '<p class="lu">Tiền mua linh kiện theo doanh thu DVBH</p><div class="in">Đăng nhập bằng Google (Gmail đang dùng ở app Linh kiện)</div>'
+            '<p class="lu">Tiền mua linh kiện theo doanh thu DVBH</p><div class="in">Đăng nhập bằng Google — dùng chung đăng nhập app Linh kiện (cùng Gmail, cùng màn đồng ý)</div>'
             '<p class="lu">Gmail khớp danh bạ + mã KTV đang làm ⇒ vào thẳng <b>Của tôi</b>.</p></div>'
             '<div class="pf"><span></span><span class="btn p">Đăng nhập bằng Google</span></div></div></div></div>')
 MB_CHO = ('<div class="mb"><div class="top"><span>Mua doanh thu DVBH</span><span></span></div><div style="padding:12px">'
@@ -42,6 +44,10 @@ MB_KTV = ('<div class="mb"><div class="top"><span>Kỳ 12/2026 · tạm tính</s
           '<div class="dg"><span><b>Ca SC2612120981</b> · Nghệ An<br><small>Có hoá đơn</small></span><span class="st chua">Không phải mua</span></div>'
           '<div class="dg"><span><b>Phiếu thu NTTK135673/26BN</b><br><small>15/12 · tính là đã mua</small></span><span class="st da">2.000.000</span></div></div>'
           + FT_KTV("Của tôi") + '</div>')
+
+MB_TRONG = ('<div class="mb"><div class="top"><span>Kỳ 12/2026 · tạm tính</span><span class="chip">Kỳ ▾</span></div>'
+            '<div style="padding:28px 12px;text-align:center"><b>Bạn không có ca nào</b><br><small>trong kỳ 12/2026 · đổi kỳ ở góc trên, hoặc gửi phản ánh chung ở mục Phản ánh</small></div>'
+            + FT_KTV("Của tôi") + '</div>')
 
 # Bước 3
 MK_PA = ('<div class="fs"><div class="pop"><div class="ph"><b>Báo sai ca SC2612100457</b><span class="tom"><span>Hà Tĩnh · Kỳ Anh</span><span>hoàn thành 10/12</span></span><span>×</span></div>'
@@ -97,7 +103,7 @@ MB_TL = ('<div class="mb"><div class="top"><span>‹ Phản ánh</span><span></s
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 4, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 3", "trang_thai": "Đã chốt 4 câu · còn chốt 3 câu · chưa có mã MAY",
+    "ban": 5, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 4", "trang_thai": "Đã chốt 6 ý · còn chốt 2 câu · chưa có mã MAY",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền trong màn hình là minh hoạ kỳ 12/2026; số ở Hiện trạng là số thật lấy từ D1 ngày 24/12/2026.",
     "hien_trang": [
@@ -121,16 +127,16 @@ BRD = {
          "ai": "<b>KTV / CTV / Trạm</b>", "o_dau_ngan": "nút trong mail · mở app", "han": "bất kỳ lúc nào",
          "o_dau": "Nút <kbd>Xem chi tiết &amp; phản ánh</kbd> trong mail · hoặc mở app ⇒ <kbd>Đăng nhập bằng Google</kbd>", "khi_nao": "Bấm đường dẫn riêng trong mail Nhắc đặt hàng / Báo cáo kỳ, hoặc bất kỳ lúc nào",
          "trang_thai": "Đã vào vai KTV", "app_ghi": "Liên kết tài khoản ↔ mã KTV · lúc đăng nhập",
-         "thao_tac": ["Bấm nút trong mail (hoặc mở app) ⇒ <kbd>Đăng nhập bằng Google</kbd> bằng Gmail đang dùng ở app Linh kiện.",
+         "thao_tac": ["Bấm nút trong mail (hoặc mở app) ⇒ <kbd>Đăng nhập bằng Google</kbd> bằng Gmail đang dùng ở app Linh kiện — <b>dùng chung OAuth Google của app Linh kiện</b> (đã chốt).",
                       "<b>Tự duyệt theo danh sách ETX nhân sự</b> (đã chốt, cùng cách app Linh kiện): nhân sự đang làm, chức danh KTV / CTV, có Gmail ⇒ app Linh kiện tự tạo mã KTV + gắn Gmail; "
-                      "app này đọc danh bạ đó ⇒ Gmail khớp + mã đang làm + thuộc diện được vào (câu 1 còn chốt) ⇒ vào thẳng màn <b>Của tôi</b>, không chờ duyệt.",
+                      "app này đọc danh bạ đó ⇒ Gmail khớp + mã đang làm ⇒ vào thẳng màn <b>Của tôi</b>, không chờ duyệt — <b>mọi KTV đều được vào</b> (đã chốt), không lọc theo nhóm phải mua.",
                       "Gmail chưa có trong danh bạ đã kéo ⇒ app hỏi lại app Linh kiện ngay lúc đăng nhập (người mới vào ETX không phải chờ lần đồng bộ sau). "
                       "Gmail đang có vai trò văn phòng (Giám sát, Kho, Kế toán…) không bị biến thành KTV — giống app Linh kiện.",
                       "Gmail không khớp (vd 10 KTV có ca kỳ 12 chưa có Gmail) ⇒ màn <b>Chờ duyệt</b>; Quản trị gán tay mã KTV ở Danh mục › Tài khoản & phân quyền.",
                       "Nghỉ việc trên ETX ⇒ app Linh kiện tự khoá ⇒ mất quyền ở lần đồng bộ danh bạ sau (ETX đồng bộ 0h thứ Hai + nút Đồng bộ ngay bên Linh kiện)."],
          "ghi_lai": ["Tài khoản ↔ mã KTV (tự động theo email danh bạ, hoặc Quản trị gán tay).",
                      "Log: “KTV Hà Tĩnh 01 đăng nhập lần đầu · tự gắn mã KTV hatinh01.mb theo danh sách ETX nhân sự (qua app Linh kiện)”."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 1 — máy tính", "html": MK_LOGIN, "chu_thich": "Trang đăng nhập hiện nay, thêm 1 dòng hướng dẫn dùng Gmail của app Linh kiện."},
+         "man_hinh": [{"tieu_de": "Màn hình bước 1 — máy tính", "html": MK_LOGIN, "chu_thich": "Trang đăng nhập dùng chung OAuth Google của app Linh kiện: KTV thấy đúng màn đồng ý quen thuộc, Google nhớ sẵn tài khoản nên bấm 1 lần là vào."},
                       {"tieu_de": "Màn hình bước 1 — điện thoại (Gmail chưa khớp)", "html": MB_CHO, "chu_thich": "Gmail lạ ⇒ chờ duyệt, nói rõ cách xử lý."}]},
         {"so": 2, "ten": "KTV xem số liệu của mình", "mo_ta": "tổng quan kỳ, từng ca, phiếu thu đã mua",
          "ai": "<b>KTV</b>", "o_dau_ngan": "Của tôi · Ca · Phiếu thu", "han": "trong kỳ / sau chốt kỳ",
@@ -140,12 +146,15 @@ BRD = {
                       "<b>Ca:</b> mã ca, ngày hoàn thành, tỉnh / huyện, DT linh kiện, tiền phải mua, lý do không phải mua (B2B, có hoá đơn, vùng không cần mua…); "
                       "máy tính là bảng lọc / sắp xếp kiểu Excel, điện thoại là thẻ.",
                       "<b>Phiếu thu:</b> ngày, số chứng từ, số tiền được tính là đã mua.",
-                      "Bấm 1 ca ⇒ chi tiết ca + nút <kbd>Báo sai ca này</kbd> (bước 3)."],
+                      "Bấm 1 ca ⇒ chi tiết ca + nút <kbd>Báo sai ca này</kbd> (bước 3).",
+                      "Tài khoản <b>không có ca nào</b> trong kỳ đang chọn (vd nhóm không phải mua) ⇒ màn trống + thông báo <b>“Bạn không có ca nào”</b>; vẫn đổi được kỳ, vẫn gửi được phản ánh chung."],
          "ghi_lai": ["Không thêm dữ liệu. Số kỳ đã chốt lấy đúng số đã chốt (khớp mail Báo cáo kỳ)."],
          "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": MK_KTV,
                        "chu_thich": "Khung 3 cột: thanh trái 1 mục Cổng KTV, menu phụ 4 mục; 4 thẻ số + bảng ca kiểu Excel; kỳ đang mở ghi “tạm tính”."},
                       {"tieu_de": "Màn hình bước 2 — điện thoại", "html": MB_KTV,
-                       "chu_thich": "4 thẻ số trên cùng, ca / phiếu thu dạng thẻ, thanh đáy 4 mục."}]},
+                       "chu_thich": "4 thẻ số trên cùng, ca / phiếu thu dạng thẻ, thanh đáy 4 mục."},
+                      {"tieu_de": "Màn hình bước 2 — điện thoại (không có ca)", "html": MB_TRONG,
+                       "chu_thich": "Tài khoản không có ca trong kỳ: màn trống, thông báo “Bạn không có ca nào”."}]},
         {"so": 3, "ten": "KTV gửi phản ánh", "mo_ta": "báo sai trên đúng ca hoặc phản ánh chung",
          "ai": "<b>KTV</b>", "o_dau_ngan": "chi tiết ca · Phản ánh", "han": "kỳ đang mở hoặc kỳ đã chốt",
          "o_dau": "Chi tiết ca › <kbd>Báo sai ca này</kbd> · <b>Phản ánh</b> › <kbd>＋ Phản ánh chung</kbd>", "khi_nao": "Thấy ca / số tiền sai",
@@ -159,7 +168,7 @@ BRD = {
                       {"tieu_de": "Màn hình bước 3 — điện thoại", "html": MB_PA,
                        "chu_thich": "Tấm trượt Báo sai ca này: chọn loại, số đúng, ghi chú, ảnh."}]},
         {"so": 4, "ten": "Văn phòng tiếp nhận & xử lý", "mo_ta": "1 màn tập trung, xử lý theo loại phản ánh",
-         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "đề xuất 2 ngày làm việc (chờ chốt câu 3)",
+         "ai": "<b>Nhập liệu · Quản trị</b>", "o_dau_ngan": "menu Phản hồi KTV", "han": "đề xuất 2 ngày làm việc (chờ chốt câu 2)",
          "o_dau": "Menu <b>Phản hồi KTV</b> › bảng › popup chi tiết", "khi_nao": "Có số đỏ trên menu",
          "trang_thai": "P2 Đang xử lý", "app_ghi": "Người tiếp nhận, lúc · thao tác sửa (trước / sau)",
          "thao_tac": ["Bảng lọc chọn nhiều theo trạng thái, kỳ, KTV, loại; quá hạn tô đỏ; tick nhiều dòng ⇒ <kbd>Tiếp nhận đã tick</kbd>.",
@@ -192,7 +201,7 @@ BRD = {
          "html": '<div class="bang"><table><tr><th>Loại</th><th>Văn phòng kiểm</th><th>Ca thuộc kỳ đang mở</th><th>Ca thuộc kỳ đã chốt</th><th>Bên DVBH / kế toán</th></tr>'
                  '<tr><td><b>Sai doanh thu</b></td><td>DT trên DVBH, phiếu sửa chữa, ảnh KTV gửi</td><td><kbd>Sửa DT ca này</kbd> (app tính theo số mới)</td>'
                  '<td><kbd>＋ Khoản điều chỉnh</kbd> = (DT đúng − DT cũ) × 55,5%</td><td>Ca vào DS sửa ⇒ <kbd>Gửi DVBH</kbd> như hiện nay</td></tr>'
-                 '<tr><td><b>Ca không phải của tôi</b></td><td>KTV phụ trách ca trên DVBH</td><td>Báo DVBH đổi KTV phụ trách ⇒ đồng bộ lại tự chuyển ca (chờ chốt câu 2)</td>'
+                 '<tr><td><b>Ca không phải của tôi</b></td><td>KTV phụ trách ca trên DVBH</td><td>Báo DVBH đổi KTV phụ trách ⇒ đồng bộ lại tự chuyển ca (chờ chốt câu 1)</td>'
                  '<td>Khoản điều chỉnh âm cho KTV báo (+ dương cho KTV đúng nếu xác định được)</td><td>DVBH sửa KTV phụ trách (ngoài app)</td></tr>'
                  '<tr><td><b>Ca có hoá đơn</b></td><td>Đơn hoá đơn của ca</td><td>Báo DVBH đánh dấu xuất hoá đơn ⇒ đồng bộ lại tự loại (không nhập khoản, tránh trừ 2 lần)</td>'
                  '<td>Khoản điều chỉnh âm = tiền phải mua của ca</td><td>DVBH đánh dấu hoá đơn</td></tr>'
@@ -211,20 +220,20 @@ BRD = {
     ],
     "phan_quyen": {"tieu_de": "Phân quyền (cài ở Danh mục › Tài khoản & phân quyền)", "cot": ["Vai", "Làm gì", "Quyền đặc biệt", "Cài thế nào"],
                    "dong": [["<b>KTV</b> (mới)", "Xem số liệu của mình · gửi / xem phản ánh của mình", "Chỉ dữ liệu gắn mã KTV của mình — chặn ở máy chủ",
-                             "Tự duyệt theo danh sách ETX nhân sự qua danh bạ app Linh kiện (đã chốt); diện được vào: câu 1; không khớp thì Quản trị gán tay"],
+                             "Tự duyệt theo danh sách ETX nhân sự qua danh bạ app Linh kiện (đã chốt); mọi KTV đang làm có Gmail (đã chốt); không khớp thì Quản trị gán tay"],
                             ["<b>Nhập liệu</b>", "Như hiện nay + xem, tiếp nhận, xử lý, trả lời phản ánh", "—", "Không đổi"],
                             ["<b>Quản trị</b>", "Như Nhập liệu", "Từ chối phản ánh · gán tay mã KTV cho tài khoản", "Không đổi"],
                             ["<b>Chỉ xem</b>", "Như hiện nay + xem danh sách phản ánh", "—", "Không đổi"]]},
     "anh_huong": [
         ("Không thay đổi", "Cách tính phải mua / đã mua / nợ chốt / cần đặt, luật chốt kỳ, quyền Quản trị / Nhập liệu / Chỉ xem, danh mục, báo cáo, nội dung mail."),
-        ("Hệ thống liên quan", "Dùng danh bạ + trạng thái KTV từ app Linh kiện (đang đồng bộ sẵn, có Gmail) để cấp / thu quyền; DVBH: dùng cổng gửi DS sửa DT đang có. "
+        ("Hệ thống liên quan", "Đăng nhập dùng chung OAuth Google của app Linh kiện: thêm đường dẫn trả về của app này vào OAuth Client đó (người quản trị Google Cloud làm 1 lần), khoá lấy từ kho khoá có sẵn, không tạo khoá mới. Dùng danh bạ + trạng thái KTV từ app Linh kiện (đang đồng bộ sẵn, có Gmail) để cấp / thu quyền; DVBH: dùng cổng gửi DS sửa DT đang có. "
                                "Không đổi gì bên Linh kiện, DVBH, MISA. Thêm dữ liệu: phản ánh, nhật ký phản ánh, liên kết tài khoản ↔ mã KTV."),
         ("Bảo mật", "KTV chỉ xem dữ liệu gắn mã KTV của mình — chặn ở máy chủ, không chỉ ẩn giao diện. Không hiện tên / SĐT khách. Email danh bạ sai / trùng ⇒ không tự cấp quyền."),
         ("Chi phí", "Không phát sinh dịch vụ ngoài (đăng nhập Google, gửi mail dùng hạ tầng đang có). 1 người làm + 2 KTV thử thật + 1 Nhập liệu thử xử lý."),
         ("Thời gian", "~4,5 ngày làm việc sau khi duyệt: 1 vai KTV + chặn quyền · 1,5 màn KTV · 1,5 màn Phản hồi KTV (xử lý theo loại, tấm sửa DT mở thẳng ca) · 0,5 thử người thật, triển khai, tài liệu."),
         ("Cách kiểm", "Số KTV thấy = màn Tổng hợp KTV của văn phòng (kỳ chốt = số đã chốt) · 2 tài khoản KTV thử chéo không xem được của nhau, gõ thẳng đường dẫn màn văn phòng bị chặn · "
                       "email lạ ⇒ Chờ duyệt, KTV bị khoá bên Linh kiện ⇒ mất quyền · gửi ⇒ văn phòng thấy ngay ⇒ trả lời ⇒ KTV thấy, nhật ký đủ · "
-                      "Sửa DT ca này mở đúng ca kể cả ca không nằm trong danh sách “có vấn đề” · kỳ đã chốt giữ nguyên, khoản điều chỉnh ở kỳ đang mở · "
+                      "Sửa DT ca này mở đúng ca kể cả ca không nằm trong danh sách “có vấn đề” · KTV không có ca ⇒ “Bạn không có ca nào” · đăng nhập qua OAuth app Linh kiện không hỏi đồng ý lại · kỳ đã chốt giữ nguyên, khoản điều chỉnh ở kỳ đang mở · "
                       "nút trong mail mở đúng kỳ · điện thoại 375px không tràn ngang."),
     ],
     "da_chot": {"ngay": "24/12/2026", "y": [
@@ -232,13 +241,10 @@ BRD = {
         "<b>KTV xem cả kỳ đang mở</b>, ghi rõ “tạm tính đến hôm nay”; kỳ đã chốt là số chính thức.",
         "<b>Phản ánh đúng ở kỳ đã chốt:</b> điều chỉnh ở kỳ đang mở bằng khoản điều chỉnh, không mở lại kỳ đã chốt.",
         "<b>Thư KTV trả lời vào mail:</b> không đọc; thay bằng <b>đường dẫn riêng</b> trong mail dẫn tới trang thông tin của chính KTV đó (đăng nhập đúng Gmail).",
+        "<b>Ai được vào:</b> mọi KTV đang làm có Gmail theo ETX (1.160 người), không lọc nhóm phải mua; tài khoản không có ca ⇒ màn trống + “Bạn không có ca nào”.",
+        "<b>Thông tin đăng nhập</b> dùng chung OAuth Google của app Linh kiện.",
     ]},
     "xin_chot": [
-        "<b>Ai được vào Cổng KTV</b>?" + ab("A · Mọi KTV đang làm có Gmail (1.160 người)", "Kể cả nhóm không phải mua (Dịch vụ HN/HCM, B2B, DRS…) và ID trong danh sách Bỏ qua — vào thấy số 0.",
-                                            "Nhiều tài khoản không có số liệu, dễ gây hỏi lại.",
-                                            "B · Chỉ KTV thuộc nhóm phải mua (255 người)", "Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h, không nằm trong danh sách Bỏ qua; người khác thấy “Tài khoản không thuộc diện mua linh kiện”.",
-                                            "Đúng người cần xem; đổi nhóm bên danh mục thì quyền tự đổi theo.")
-        + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
         "<b>Ca không phải của tôi</b> (kỳ đang mở) xử lý ở đâu?" + ab("A · Sửa ngay trong app", "Văn phòng nhập khoản điều chỉnh âm cho KTV báo, dương cho KTV đúng.",
                                                                     "Nhanh, nhưng số app lệch DVBH; lần đồng bộ sau dễ tính trùng.",
                                                                     "B · Báo DVBH đổi KTV phụ trách", "DVBH sửa KTV của ca ⇒ đồng bộ lại, ca tự chuyển sang đúng KTV; chỉ kỳ đã chốt mới dùng khoản điều chỉnh.",
@@ -246,6 +252,6 @@ BRD = {
         + "Em đề xuất <b>B</b>. Anh/chị chọn A hay B?",
         "<b>Hạn văn phòng trả lời phản ánh</b>: em đề xuất 2 ngày làm việc, quá hạn tô đỏ trên menu Phản hồi KTV. Anh/chị chốt mốc nào?",
     ],
-    "ban_cu": ['<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
+    "ban_cu": ['<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
                'bản 1 (dạng chữ, 23/12/2026 — file de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md, xem lịch sử Git commit bcbae55)'],
 }

@@ -1,5 +1,15 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 5: chốt ai được vào + đăng nhập dùng chung OAuth app Linh kiện
+
+**Yêu cầu (nguyên văn):** "đều cho phép vào nhưng không có trong ca tương ứng với tài khoản thì chỉ thây trống không và thông báo \"Bạn không có ca nào\"
+=> thông tin đăng nhập sẽ sử dụng chung với Oauth của app linh kiện".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 4 giữ ở `thiet-ke/cong-ktv-v4.html`): Đã chốt thêm 2 ý — mọi KTV đang làm có Gmail theo ETX (1.160) đều vào,
+không có ca ⇒ màn trống "Bạn không có ca nào" (thêm mock điện thoại); đăng nhập dùng chung OAuth Client Google của app Linh kiện (app Linh kiện không có
+đăng nhập một lần cho app khác ⇒ hiểu là cùng OAuth Client: cùng màn đồng ý, cần thêm đường dẫn trả về của app này vào OAuth Client đó, không tạo khoá mới).
+Còn cần chốt 2 câu: ca không phải của tôi (A / B), hạn trả lời phản ánh.
+
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 4: chủ hệ thống chốt 4 câu, còn 3 câu
 
 **Yêu cầu (nguyên văn, trả lời các câu bản 3):** "1. … => auto duyệt theo danh sách ETX nhân sự (tham khảo app linh kiện) · 2. … => ok ·
