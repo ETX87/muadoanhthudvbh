@@ -42,7 +42,7 @@ POP_XL = ('<div class="fs"><div class="pop"><div class="ph"><b>Phản ánh · Ca
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 2, "ngay": "23/12/2026", "lan": "đầy đủ", "thay": "Thay bản 1 (chữ)", "trang_thai": "Chờ Giám đốc duyệt · chưa có mã MAY",
+    "ban": 2, "ngay": "23/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 1 (chữ)", "trang_thai": "Chờ Giám đốc duyệt · chưa có mã MAY",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền là minh hoạ kỳ 12/2026; số tổng ở Hiện trạng là số thật ngày 23/12/2026.",
     "hien_trang": [

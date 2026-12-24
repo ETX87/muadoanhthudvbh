@@ -1,5 +1,13 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · Gắn mã vào BRD "Cổng KTV" (bản 2) + rà soát
+
+**Yêu cầu (nguyên văn):** "kiểm tra brd của nhiệm vụ này \"TDH-059 Cổng KTV trên app Mua doanh thu DVBH: tự xem số liệu tiền linh kiện & phản ánh từng ca\"".
+
+**Đã làm:** gắn mã `TDH-059` vào nhãn BRD `thiet-ke/cong-ktv.html` (spec `ma_may`), bản 2 giữ nguyên nội dung. Rà soát theo mẫu BRD chuẩn + số liệu D1 thật
+24/12: 1.365 KTV danh bạ, 1.299 có Gmail (không trùng), **1.160 đang làm + có Gmail**; mail thật đã gửi = 88 "Nhắc cần đặt hàng" + 1 thư thử, **chưa gửi Báo cáo kỳ**
+(BRD ghi "89 mail Báo cáo kỳ + Nhắc"); 202 KTV có ca kỳ 12, 10 KTV chưa có Gmail. Điểm cần sửa nếu làm bản 3: báo lại chủ hệ thống (chưa sửa nội dung).
+
 ## 24/12/2026 — TDH-064 · BRD "Gửi DS sửa doanh thu sang DVBH qua API" (bản 1, chờ duyệt lên bản thật)
 
 **Yêu cầu (nguyên văn):** "tạo yêu cầu dạng BRD để tôi gửi MAY" → chủ hệ thống tạo việc trên Mây: "TDH-064 Gửi DS sửa doanh thu sang DVBH qua API".
