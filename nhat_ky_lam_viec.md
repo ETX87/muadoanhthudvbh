@@ -1,5 +1,12 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 6: chốt "Ca không phải của tôi" = B
+
+**Yêu cầu (nguyên văn):** "B · Báo DVBH đổi KTV".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 5 giữ ở `thiet-ke/cong-ktv-v5.html`): Đã chốt thêm — ca không phải của tôi ở kỳ đang mở: báo DVBH đổi
+KTV phụ trách, đồng bộ lại ca tự chuyển (không nhập khoản trong app); kỳ đã chốt mới dùng khoản điều chỉnh. Còn cần chốt 1 câu: hạn văn phòng trả lời phản ánh.
+
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 5: chốt ai được vào + đăng nhập dùng chung OAuth app Linh kiện
 
 **Yêu cầu (nguyên văn):** "đều cho phép vào nhưng không có trong ca tương ứng với tài khoản thì chỉ thây trống không và thông báo \"Bạn không có ca nào\"
