@@ -20,7 +20,9 @@ theo file "fix dt" (đợt 25/12/2026) — app Mua doanh thu DVBH" (Chờ Giám 
 - `khoan_khac` 2 khoản điều chỉnh kỳ 202612 (id 41, 42), tổng 2.034.075 = 3.665.000 × 55,5% (không ca nào thuộc vùng không cần mua / B2B / có HĐ).
 - Không có code mới ⇒ không deploy. Không có ca đã sửa nào khác đang chờ gửi ⇒ lần "Gửi DVBH" tới chỉ gửi đúng 5 ca này.
 
-**Còn lại:** Quản trị / Nhập liệu bấm "Gửi DVBH (5 ca đã sửa)" ở Số liệu › Ca DT có vấn đề, kỳ 12 (cần phiên đăng nhập) → kiểm 5 ca chuyển "Đã gửi DVBH".
+**Gửi DVBH:** chủ hệ thống bấm 14:51:56 → DVBH ghi đủ 5 / 5 ca (không lệch gốc, không lỗi); 5 dòng `ca_sua_dt` có `gui_dvbh_luc`. Số trong `ca_dvbh`
+vẫn là bản đồng bộ 14:29 (trước khi gửi) — lần "Đồng bộ DVBH" sau sẽ nhận số mới, ca chuyển "DVBH đã sửa"; tiền phải mua đã tính theo số sửa ngay từ 14:45.
+(Lúc 14:53–14:54 chủ hệ thống tự sửa thêm 7 ca kỳ 12 trên màn Ca DT có vấn đề và gửi DVBH 14:54:27, DVBH ghi 7 / 7 — ngoài phạm vi file fix dt.)
 
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 7: chốt đủ, chờ mã MAY
 
