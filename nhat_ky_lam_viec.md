@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 25/12/2026 — TDH-066 · Kế hoạch sửa DT theo file "fix dt" (chờ duyệt, CHƯA sửa dữ liệu)
+## 25/12/2026 — TDH-066 (không cần mã Mây: fix dữ liệu theo form, không đổi luồng, quy trình) · Sửa DT theo file "fix dt"
 
 **Yêu cầu (nguyên văn):** "sửa doanh thu theo data này" (file `fix dt.xlsx` — form sửa DT, 18 dòng) → chủ hệ thống tạo việc trên Mây: "TDH-066 Sửa doanh thu ca
 theo file "fix dt" (đợt 25/12/2026) — app Mua doanh thu DVBH" (Chờ Giám đốc duyệt), rồi "ok commit và deploy luôn".
@@ -13,8 +13,14 @@ theo file "fix dt" (đợt 25/12/2026) — app Mua doanh thu DVBH" (Chờ Giám 
 - Không xử lý ở app này: 7 dòng DT trên app đã đúng (không tính thưởng / lương, "như báo cáo" — thưởng / lương thuộc app tính lương), 1 ca kỳ 10
   (SC261006289, app không có kỳ 10), SC2611070176 chỉ thêm DT dịch vụ.
 
-**Chưa làm:** sửa dữ liệu thật + gửi DVBH + khoản điều chỉnh. Việc là **sửa dữ liệu tiền**, TDH-066 đang "Chờ Giám đốc duyệt" → theo nguyên tắc công ty
-cần mã MAY sau khi duyệt mới ghi dữ liệu thật. Không có code mới ⇒ không có bản deploy cho việc này.
+**Chủ hệ thống chốt (nguyên văn):** "không cần, đây là fix dữ liệu chứ không sửa luồng hay thay đổi quy trình, thao tác" → làm không cần mã Mây.
+
+**Đã ghi D1 thật** (25/12/2026 14:45 giờ VN, người ghi "fix dt (TDH-066)", có nhật ký app 2 dòng):
+- `ca_sua_dt` 5 dòng 'sua' (số DVBH gốc lưu ở goc_*), trạng thái "Đã sửa · chưa gửi DVBH".
+- `khoan_khac` 2 khoản điều chỉnh kỳ 202612 (id 41, 42), tổng 2.034.075 = 3.665.000 × 55,5% (không ca nào thuộc vùng không cần mua / B2B / có HĐ).
+- Không có code mới ⇒ không deploy. Không có ca đã sửa nào khác đang chờ gửi ⇒ lần "Gửi DVBH" tới chỉ gửi đúng 5 ca này.
+
+**Còn lại:** Quản trị / Nhập liệu bấm "Gửi DVBH (5 ca đã sửa)" ở Số liệu › Ca DT có vấn đề, kỳ 12 (cần phiên đăng nhập) → kiểm 5 ca chuyển "Đã gửi DVBH".
 
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 7: chốt đủ, chờ mã MAY
 
