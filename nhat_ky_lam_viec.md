@@ -1,5 +1,21 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 25/12/2026 — TDH-066 · Kế hoạch sửa DT theo file "fix dt" (chờ duyệt, CHƯA sửa dữ liệu)
+
+**Yêu cầu (nguyên văn):** "sửa doanh thu theo data này" (file `fix dt.xlsx` — form sửa DT, 18 dòng) → chủ hệ thống tạo việc trên Mây: "TDH-066 Sửa doanh thu ca
+theo file "fix dt" (đợt 25/12/2026) — app Mua doanh thu DVBH" (Chờ Giám đốc duyệt), rồi "ok commit và deploy luôn".
+
+**Đã làm:** đối chiếu 18 dòng với D1 thật (chỉ đọc) và chốt cách làm với chủ hệ thống (kỳ 11 đã chốt → khoản điều chỉnh kỳ 12; kỳ 12 sửa xong gửi DVBH):
+- Kỳ 12 (đang mở) — sửa DT 5 ca bằng "Sửa DT" (`ca_sua_dt`) rồi "Gửi DVBH": SC2612220096 (LK 0 → 1.510.000), SC2611270674 (LK 0 → 735.000),
+  SC2612170415 (LK 750.000 → 1.150.000), SC2612230371 (LK 56.000 → 0), SC2612210333 (LK 0 → 10.000, DV 0 → 150.000).
+- Kỳ 11 (đã chốt) — 4 ca SC2611170368, SC2611150097, SC2611150079, SC2611120434 (DT LK thêm 3.665.000): giữ số chốt, nhập khoản điều chỉnh kỳ 12
+  = 55,5% × DT LK thêm cho 2 KTV (tổng khoảng 2.034.075).
+- Không xử lý ở app này: 7 dòng DT trên app đã đúng (không tính thưởng / lương, "như báo cáo" — thưởng / lương thuộc app tính lương), 1 ca kỳ 10
+  (SC261006289, app không có kỳ 10), SC2611070176 chỉ thêm DT dịch vụ.
+
+**Chưa làm:** sửa dữ liệu thật + gửi DVBH + khoản điều chỉnh. Việc là **sửa dữ liệu tiền**, TDH-066 đang "Chờ Giám đốc duyệt" → theo nguyên tắc công ty
+cần mã MAY sau khi duyệt mới ghi dữ liệu thật. Không có code mới ⇒ không có bản deploy cho việc này.
+
 ## 24/12/2026 — TDH-059 · BRD "Cổng KTV" bản 7: chốt đủ, chờ mã MAY
 
 **Yêu cầu (nguyên văn):** "2 ngày làm việc" (hạn văn phòng trả lời phản ánh).
