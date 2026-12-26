@@ -1,5 +1,13 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 26/12/2026 — TDH-064 (không cần mã Mây: chỉ tài liệu, không đổi luồng, quy trình) · BRD "Gửi DS sửa DT sang DVBH qua API" bản 2
+
+**Yêu cầu (nguyên văn):** "dự án đã xong chưa?" (TDH-064 trên Mây: Đang làm) → "Cập nhật BRD".
+
+**Đã làm** (`thiet-ke/gui-sua-dt-api.html` + `.spec.py`; bản 1 giữ ở `thiet-ke/gui-sua-dt-api-v1.html`): nhãn "Đã lên bản thật v0.015 (24/12/2026) · đã gửi thật
+25/12: 5/5 + 7/7 ca"; hiện trạng + ảnh hưởng ghi theo thực tế; 2 câu "Còn cần chốt" chuyển sang **Đã chốt** (B · báo rõ lý do + dự phòng gửi file; duyệt
+"Deploy v0.015 ngay"). Kết luận: TDH-064 đã xong (code v0.015 đang chạy, đã dùng thật 25/12) — chủ hệ thống chuyển trạng thái trên Mây.
+
 ## 25/12/2026 — TDH-066 (không cần mã Mây: fix dữ liệu theo form, không đổi luồng, quy trình) · Sửa DT theo file "fix dt"
 
 **Yêu cầu (nguyên văn):** "sửa doanh thu theo data này" (file `fix dt.xlsx` — form sửa DT, 18 dòng) → chủ hệ thống tạo việc trên Mây: "TDH-066 Sửa doanh thu ca
