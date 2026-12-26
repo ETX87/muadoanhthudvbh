@@ -1,5 +1,14 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 10: chốt đủ 4 câu — chờ mã MAY + khoá EO
+
+**Yêu cầu (nguyên văn):** "Đồng ý cả 4".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 9 giữ ở `thiet-ke/cong-ktv-v9.html`): chuyển 4 câu sang **Đã chốt (26/12)** — hạn phản ánh: kỳ đang mở + 5 ngày
+làm việc sau mail Báo cáo kỳ; GS khu vực thẩm định, Quản trị app duyệt, mọi sửa DT (kể cả văn phòng tự sửa) qua đợt duyệt EO; đợt > 20.000.000đ thêm 1 việc
+Giám đốc; tự gom 16:00 thứ Sáu + ngày 25. Bỏ mục "Còn cần chốt", thay mọi chữ "chờ chốt" trong các bước / phân quyền bằng giá trị đã chốt.
+Nhãn "Đã chốt đủ (gồm 2 ý Giám đốc trả về) · chờ mã MAY + khoá EO". Chưa sửa code.
+
 ## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 9: EO gom theo đợt, không gửi lẻ từng phiếu
 
 **Yêu cầu (nguyên văn):** "EO sẽ chỉ tổng hợp 1 lượt và xin 1 lần cho nhiều đơn chứ không gửi lẻ te".
