@@ -1,5 +1,20 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 8: Giám đốc trả về — điều kiện phản ánh + luồng duyệt sửa DT qua App Nhiệm vụ EO
+
+**Yêu cầu (nguyên văn Giám đốc trả về trên Mây):** "Làm rõ: - Khi nào KTV báo khiếu nại Doanh thu đc. VD: ca đó chưa đc xử lý tiền nong mua hàng hoặc quá bao
+nhiêu ngày. - Làm rõ luồng duyệt sửa doanh thu và đều phải chảy qua EO hết để + Gom luồng thẩm định phê duyệt cho mn đỡ phải vào nhiều app, bị quên việc
++ Lưu trữ toàn bộ việc thay đổi mạch lạc, song song với log của app chủ".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 7 giữ ở `thiet-ke/cong-ktv-v7.html` — nhãn trong file đó ghi nhầm "Bản 5" do spec cũ để `ban: 5`, nội dung là bản 7):
+- Thêm mục **"Khi nào KTV được phản ánh doanh thu"**: kỳ đang mở được; kỳ vừa chốt được trong hạn (chờ chốt); kỳ cũ / quá hạn không (nút Báo sai mờ); ca không có tiền mua chỉ nhận báo sai lý do.
+- Luồng mới 6 bước: thêm bước 4 **Thẩm định** và bước 5 **Duyệt sửa DT trên App Nhiệm vụ EO** — sửa DT / khoản điều chỉnh chỉ có hiệu lực + ghi DVBH sau duyệt;
+  mọi việc chờ đẩy lên EO qua Cổng nhiệm vụ có sẵn (mã việc cố định PA-…-TD / -DUYET / SDT-…-DUYET / -GD); trạng thái P1 → P5.
+- Thêm mục **lưu vết song song 3 nơi**: nhật ký app · log sửa DT của DVBH (app chủ, ghi mã PA + mã việc EO) · lịch sử việc EO. Cần BOD cấp khoá Cổng nhiệm vụ cho app này.
+- **Còn cần chốt 3 câu**: (1) hạn phản ánh — đề xuất B: kỳ đang mở + 5 ngày làm việc sau mail Báo cáo kỳ; (2) thẩm định = GS khu vực, duyệt = Quản trị app,
+  mọi sửa DT kể cả văn phòng tự sửa đều qua duyệt EO; (3) ngưỡng thêm việc Giám đốc duyệt — đề xuất > 5.000.000đ / phiếu.
+- Thời gian ước ~6 ngày làm việc (thêm 1,5 ngày luồng duyệt + nối EO). Chưa sửa code — chờ chốt 3 câu + mã MAY.
+
 ## 26/12/2026 — TDH-064 (không cần mã Mây: chỉ tài liệu, không đổi luồng, quy trình) · BRD "Gửi DS sửa DT sang DVBH qua API" bản 2
 
 **Yêu cầu (nguyên văn):** "dự án đã xong chưa?" (TDH-064 trên Mây: Đang làm) → "Cập nhật BRD".
