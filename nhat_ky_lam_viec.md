@@ -1,5 +1,15 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 9: EO gom theo đợt, không gửi lẻ từng phiếu
+
+**Yêu cầu (nguyên văn):** "EO sẽ chỉ tổng hợp 1 lượt và xin 1 lần cho nhiều đơn chứ không gửi lẻ te".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 8 giữ ở `thiet-ke/cong-ktv-v8.html`): Đã chốt — không bao giờ tạo việc EO cho từng phiếu.
+Thẩm định: 1 dòng EO / người thẩm định "Thẩm định N phản ánh" (N tự cập nhật). Bước 5 đổi thành **Gom đợt & duyệt 1 lần**: Nhập liệu bấm "Gom đợt trình duyệt"
+⇒ 1 tờ trình ĐD-<kỳ>-<số> gồm mọi phiếu chờ (phản ánh KTV đã thẩm định + văn phòng tự sửa) ⇒ đúng 1 việc EO cho người duyệt; tờ trình mặc định tick tất cả,
+bỏ tick dòng chưa đồng ý ⇒ duyệt N phiếu ⇒ ghi DVBH cả đợt, dòng bỏ tick trả về. Giám đốc (nếu vượt ngưỡng) cũng 1 việc / đợt. Mock EO + tờ trình đợt mới.
+Còn cần chốt 4 câu: hạn phản ánh (đề xuất B), người thẩm định / duyệt, ngưỡng Giám đốc theo đợt (đề xuất > 20.000.000đ), lịch gom đợt (đề xuất B: 16:00 thứ Sáu + ngày 25).
+
 ## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 8: Giám đốc trả về — điều kiện phản ánh + luồng duyệt sửa DT qua App Nhiệm vụ EO
 
 **Yêu cầu (nguyên văn Giám đốc trả về trên Mây):** "Làm rõ: - Khi nào KTV báo khiếu nại Doanh thu đc. VD: ca đó chưa đc xử lý tiền nong mua hàng hoặc quá bao

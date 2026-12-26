@@ -1,4 +1,6 @@
 # Spec BRD "Cổng KTV" (TDH-059) — dựng: python ~/.claude/mau-BRD/dung_brd.py thiet-ke/cong-ktv.spec.py thiet-ke/cong-ktv.html
+# Bản 9 (26/12/2026): chủ hệ thống chốt "EO sẽ chỉ tổng hợp 1 lượt và xin 1 lần cho nhiều đơn chứ không gửi lẻ tẻ" — thẩm định gom 1 việc / người,
+#   duyệt theo ĐỢT (1 tờ trình nhiều phiếu = 1 việc EO). Bản 8: thiet-ke/cong-ktv-v8.html.
 # Bản 8 (26/12/2026): Giám đốc trả về — làm rõ (1) khi nào KTV được phản ánh DT, (2) luồng duyệt sửa DT đều chảy qua App Nhiệm vụ eOffice (EO),
 #   lưu vết song song log app chủ. Thêm bước 5 "Duyệt sửa DT trên EO", 2 mục thêm, 3 câu còn cần chốt. Bản 7: thiet-ke/cong-ktv-v7.html.
 # Bản 7 (24/12/2026): chốt hạn trả lời phản ánh = 2 ngày làm việc — đã chốt đủ, chờ mã MAY để triển khai. Bản 6: thiet-ke/cong-ktv-v6.html.
@@ -107,24 +109,24 @@ MB_TL = ('<div class="mb"><div class="top"><span>‹ Phản ánh</span><span></s
 
 # Bước 5 — App Nhiệm vụ eOffice (EO), tab Liên kết, khối "Mua doanh thu DVBH"
 MK_EO = ('<div class="mk" style="grid-template-columns:1fr"><div class="main">'
-         '<div class="hdr"><h2>App Nhiệm vụ · Liên kết · Mua doanh thu DVBH <span class="st toi">3</span></h2><div><span class="chip">eOffice</span></div></div>'
+         '<div class="hdr"><h2>App Nhiệm vụ · Liên kết · Mua doanh thu DVBH <span class="st toi">1</span></h2><div><span class="chip">eOffice</span></div></div>'
          '<table class="lon"><tr><th>Việc</th><th>Loại</th><th>Hạn</th><th></th></tr>'
-         '<tr><td><b>PA-12 · SC2612100457</b> · Sai DT · KTV Hà Tĩnh 01 · DT LK 2.400.000 ⇒ 1.200.000</td><td>Thẩm định</td><td>29/12</td><td><span class="btn p">Mở</span></td></tr>'
-         '<tr><td><b>PA-09 · SC2612080211</b> · Sai DT · CTV Nghệ An 03 · phải mua −666.000</td><td>Duyệt sửa DT</td><td><span class="st qua">28/12</span></td><td><span class="btn p">Mở</span></td></tr>'
-         '<tr><td><b>SDT-31 · SC2612220096</b> · văn phòng sửa từ Ca DT có vấn đề · DT LK 0 ⇒ 1.510.000</td><td>Duyệt sửa DT</td><td>29/12</td><td><span class="btn p">Mở</span></td></tr></table>'
-         '<div class="bar"><span>Bấm Mở ⇒ app Mua doanh thu DVBH mở đúng phiếu, bấm Duyệt / Trả về / Từ chối ở đó ⇒ dòng tự biến mất khỏi EO</span><span></span></div></div></div>')
-MK_DUYET = ('<div class="fs"><div class="pop"><div class="ph"><b>Duyệt sửa DT · PA-12 · Ca SC2612100457</b><span class="tom"><span>KTV Hà Tĩnh 01</span><span>kỳ 12/2026 (đang mở)</span></span><span>×</span></div>'
-            '<div class="pb"><div class="tl" style="display:flex;gap:6px;margin-bottom:8px"><span class="st da">✓ KTV gửi 22/12</span><span class="st da">✓ Thẩm định 23/12</span>'
-            '<span class="st toi">● Duyệt</span><span class="st chua">Ghi DVBH</span><span class="st chua">Trả lời KTV</span></div>'
-            + KPI([("DT LK DVBH", "2.400.000"), ("Đề nghị (đã thẩm định)", "1.200.000"), ("Phải mua đang tính", "1.332.000"), ("Sau duyệt", "666.000")])
-            + '<div class="log">Thẩm định (GS MB2, 23/12 09:12): “Đúng, phiếu sửa chữa thay 1 bo mạch” · ảnh KTV gửi · việc EO PA-12-TD đã xong</div>'
-            '<p class="lu">▾ Xem chi tiết (nhật ký app · việc EO · log DVBH)</p></div>'
-            '<div class="pf"><span><span class="btn">Đóng</span> <span class="btn">Trả về thẩm định</span> <span class="btn">Từ chối…</span></span>'
-            '<span class="btn p">Duyệt ⇒ ghi DVBH</span></div></div></div>')
+         '<tr><td><b>Đợt duyệt sửa DT ĐD-2612-03</b> · 14 phiếu (9 phản ánh KTV + 5 văn phòng sửa) · tiền phải mua đổi −2.104.500 / +3.881.000</td><td>Duyệt đợt</td><td>30/12</td><td><span class="btn p">Mở</span></td></tr></table>'
+         '<div class="bar"><span>Mỗi đợt chỉ 1 dòng · bấm Mở ⇒ app mở đúng tờ trình đợt, duyệt cả đợt (bỏ tick dòng nào không duyệt) ⇒ dòng tự biến mất</span><span></span></div></div></div>')
+MK_DUYET = ('<div class="fs"><div class="pop"><div class="ph"><b>Tờ trình đợt ĐD-2612-03 · duyệt sửa doanh thu</b><span class="tom"><span>14 phiếu</span><span>lập 29/12 16:00</span></span><span>×</span></div>'
+            '<div class="pb"><div class="tl" style="display:flex;gap:6px;margin-bottom:8px"><span class="st da">✓ Gom đợt 29/12</span><span class="st toi">● Duyệt đợt</span><span class="st chua">Ghi DVBH</span><span class="st chua">Trả lời KTV</span></div>'
+            + KPI([("Số phiếu", "14"), ("Phải mua giảm", "−2.104.500"), ("Phải mua tăng", "+3.881.000"), ("Đã bỏ tick", "1")])
+            + '<table class="lon"><tr><th>☑</th><th>Phiếu</th><th>Ca · KTV</th><th class="r">DT LK cũ ⇒ mới</th><th class="r">Phải mua đổi</th><th>Thẩm định</th></tr>'
+            '<tr><td>☑</td><td>PA-12</td><td>SC2612100457 · KTV Hà Tĩnh 01</td><td class="r">2.400.000 ⇒ 1.200.000</td><td class="r">−666.000</td><td>GS MB2 · đúng</td></tr>'
+            '<tr><td>☑</td><td>SDT-31</td><td>SC2612220096 · CTV Cà Mau</td><td class="r">0 ⇒ 1.510.000</td><td class="r">+838.050</td><td>Văn phòng sửa</td></tr>'
+            '<tr><td>☐</td><td>PA-15</td><td>SC2612140088 · KTV Nghệ An 03</td><td class="r">1.800.000 ⇒ 900.000</td><td class="r">−499.500</td><td>GS MB2 · đúng</td></tr></table>'
+            '<p class="lu">▾ Xem chi tiết (nhật ký app · việc EO · log DVBH từng phiếu)</p></div>'
+            '<div class="pf"><span><span class="btn">Đóng</span> <span class="btn">Trả về dòng đã bỏ tick</span></span>'
+            '<span class="btn p">Duyệt 13 phiếu đã tick ⇒ ghi DVBH</span></div></div></div>')
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 8, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 7", "trang_thai": "Giám đốc trả về 26/12 · đã bổ sung 2 ý · chờ chốt 3 câu",
+    "ban": 9, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 8", "trang_thai": "Giám đốc trả về 26/12 · đã bổ sung 2 ý · EO gom theo đợt · chờ chốt 4 câu",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền trong màn hình là minh hoạ kỳ 12/2026; số ở Hiện trạng là số thật lấy từ D1 ngày 24/12/2026.",
     "hien_trang": [
@@ -146,8 +148,9 @@ BRD = {
                    "<b>Số liệu đọc lại đúng cách tính đang chạy</b> (phải mua · đã mua · nợ chốt · cần đặt); kỳ đang mở ghi rõ <b>“tạm tính đến hôm nay”</b>, kỳ đã chốt là số chính thức. "
                    "Kỳ đã chốt không sửa — phản ánh đúng thì điều chỉnh ở kỳ đang mở.<br>"
                    "Phản ánh có trạng thái <b>P1 Mới ⇒ P2 Đang thẩm định ⇒ P3 Chờ duyệt ⇒ P4 Đã xử lý</b> (hoặc <b>P5 Từ chối</b>, bắt buộc lý do); mọi bước ghi nhật ký (người, lúc, trước / sau).<br>"
-                   "<b>Mọi việc chờ người xử lý (thẩm định, duyệt sửa DT) được đẩy lên App Nhiệm vụ EO</b> (tab Liên kết, khối Mua doanh thu DVBH) qua Cổng nhiệm vụ có sẵn; bấm dòng ở EO mở đúng phiếu trong app, "
-                   "xử lý xong dòng tự biến mất. <b>Sửa DT chỉ có hiệu lực sau khi duyệt</b> — app chỉ tính số mới và ghi sang DVBH ở bước duyệt. "
+                   "<b>Việc chờ người xử lý đẩy lên App Nhiệm vụ EO theo lượt gom, không gửi lẻ từng phiếu</b> (đã chốt): thẩm định = 1 dòng / người thẩm định (“Thẩm định N phản ánh”); "
+                   "duyệt = <b>1 tờ trình đợt nhiều phiếu = 1 việc EO</b>; bấm dòng ở EO mở đúng danh sách / tờ trình trong app, xong tự biến mất. "
+                   "<b>Sửa DT chỉ có hiệu lực sau khi đợt được duyệt</b> — app chỉ tính số mới và ghi sang DVBH ở bước duyệt. "
                    "Bảng nhiều dòng phân trang 50 / 100 / 200, điện thoại cuộn tự tải thêm.",
     "buoc": [
         {"so": 1, "ten": "KTV đăng nhập", "mo_ta": "Gmail khớp danh bạ ⇒ tự vào vai KTV",
@@ -199,43 +202,45 @@ BRD = {
          "ai": "<b>Người thẩm định</b> (chờ chốt: GS khu vực của KTV / Nhập liệu)", "o_dau_ngan": "EO ⇒ menu Phản hồi KTV", "han": "2 ngày làm việc (đã chốt)",
          "o_dau": "<b>App Nhiệm vụ EO</b> (việc “Thẩm định”) ⇒ bấm mở ⇒ menu <b>Phản hồi KTV</b> › popup chi tiết", "khi_nao": "KTV vừa gửi phản ánh",
          "trang_thai": "P2 Đang thẩm định ⇒ P3 Chờ duyệt", "app_ghi": "Kết luận thẩm định, số đề nghị, người, lúc · việc EO them / xong",
-         "thao_tac": ["KTV gửi ⇒ app đẩy ngay 1 việc <b>“Thẩm định PA-… · ca …”</b> lên App Nhiệm vụ EO của người thẩm định (có hạn, quá hạn chấm đỏ, điện thoại nhận thông báo).",
+         "thao_tac": ["Không đẩy từng phản ánh: mỗi người thẩm định có <b>đúng 1 dòng</b> trên App Nhiệm vụ EO “<b>Thẩm định N phản ánh · Mua doanh thu DVBH</b>” (số N tự tăng / giảm, hạn = phản ánh cũ nhất, quá hạn chấm đỏ); "
+                      "bấm dòng ⇒ mở danh sách phản ánh chờ thẩm định của người đó.",
                       "Bảng lọc chọn nhiều theo trạng thái, kỳ, KTV, loại; quá hạn tô đỏ; tick nhiều dòng ⇒ <kbd>Tiếp nhận đã tick</kbd>.",
                       "Mở 1 phản ánh ⇒ luồng ngang Gửi ⇒ Tiếp nhận ⇒ Xử lý ⇒ Trả lời + <kbd>▾ Xem chi tiết</kbd>; thấy số trong app cạnh số KTV báo và số phải mua nếu sửa.",
                       "Xử lý theo bảng “Xử lý theo loại phản ánh” bên dưới. Sai doanh thu ⇒ <kbd>Đề nghị sửa DT</kbd> <b>mở thẳng tấm sửa DT của đúng ca</b> (dùng chung tấm sửa của màn "
                       "Ca DT có vấn đề, kể cả ca không nằm trong danh sách “có vấn đề”) — <b>chỉ lưu đề nghị, chưa đổi số</b> ⇒ P3 Chờ duyệt (bước 5).",
                       "Ca thuộc kỳ đã chốt ⇒ đề nghị <kbd>＋ Khoản điều chỉnh</kbd> ở kỳ đang mở (điền sẵn KTV, số chênh × 55,5%, ghi chú “PA-… ca …”) — cũng chờ duyệt ở bước 5.",
-                      "Thẩm định xong ⇒ việc EO “Thẩm định” tự xong, app đẩy việc <b>“Duyệt sửa DT”</b> cho người duyệt. Không đúng ⇒ <kbd>Từ chối…</kbd> (lý do) ⇒ bỏ qua bước 5."],
+                      "Thẩm định xong ⇒ phiếu vào hàng <b>Chờ gom đợt</b> (chưa gửi gì lên EO). Hết phản ánh chờ ⇒ dòng EO của người thẩm định tự biến mất. Không đúng ⇒ <kbd>Từ chối…</kbd> (lý do) ⇒ bỏ qua bước 5."],
          "ghi_lai": ["Log app: “GS MB2 thẩm định PA-12: đúng · đề nghị DT LK ca SC2612100457 2.400.000 ⇒ 1.200.000”.",
-                     "EO: việc PA-12-TD them (lúc KTV gửi) ⇒ xong (lúc thẩm định xong); việc PA-12-DUYET them."],
+                     "EO: dòng “Thẩm định N phản ánh” của GS MB2 cập nhật số N (không tạo dòng mới cho từng phiếu)."],
          "man_hinh": [{"tieu_de": "Màn hình bước 4 — máy tính", "html": VP,
                        "chu_thich": "Văn phòng: bảng kiểu Excel lọc chọn nhiều, số mới trên menu, quá hạn tô đỏ; thanh đáy là thao tác hàng loạt."},
                       {"tieu_de": "Popup chi tiết phản ánh — máy tính", "html": POP_XL,
                        "chu_thich": "Luồng ngang 4 mốc, số trong app cạnh số KTV báo; thao tác chính ở chân popup."},
                       {"tieu_de": "Màn hình bước 4 — điện thoại", "html": MB_VP,
                        "chu_thich": "Văn phòng trên điện thoại: danh sách thẻ, bấm thẻ mở tấm trượt chi tiết (cùng thao tác như máy tính)."}]},
-        {"so": 5, "ten": "Duyệt sửa DT trên App Nhiệm vụ EO", "mo_ta": "mọi sửa DT đều qua 1 bước duyệt, gom ở EO",
-         "ai": "<b>Người duyệt sửa DT</b> (chờ chốt: Quản trị app / TBP DVBH)", "o_dau_ngan": "EO ⇒ popup Duyệt sửa DT", "han": "2 ngày làm việc",
-         "o_dau": "<b>App Nhiệm vụ EO</b> › tab Liên kết › khối <b>Mua doanh thu DVBH</b> ⇒ bấm việc ⇒ popup <b>Duyệt sửa DT</b> trong app", "khi_nao": "Có đề nghị sửa DT chờ duyệt (từ phản ánh KTV hoặc văn phòng tự sửa)",
-         "trang_thai": "P4 Đã duyệt (hoặc trả về / từ chối)", "app_ghi": "Người duyệt, lúc, số trước ⇒ sau · kết quả ghi DVBH · việc EO xong",
-         "thao_tac": ["Mở việc ở EO ⇒ app mở đúng popup: luồng ngang KTV gửi ⇒ Thẩm định ⇒ <b>Duyệt</b> ⇒ Ghi DVBH ⇒ Trả lời KTV; số DVBH, số đề nghị, tiền phải mua trước / sau; kết luận thẩm định + ảnh.",
-                      "<kbd>Duyệt ⇒ ghi DVBH</kbd>: app <b>mới bắt đầu tính theo số mới</b> và gửi ngay sang DVBH qua cổng Gửi DS sửa DT đang chạy (DVBH tự ghi log sửa DT nguồn “App Mua LK”, giữ số CRM gốc). "
-                      "Khoản điều chỉnh (kỳ đã chốt) được tạo ở bước này.",
-                      "<kbd>Trả về thẩm định</kbd> (ghi lý do) ⇒ việc quay lại EO người thẩm định. <kbd>Từ chối…</kbd> (bắt buộc lý do) ⇒ P5, KTV thấy lý do.",
-                      "Văn phòng tự sửa ở màn <b>Ca DT có vấn đề</b> cũng đi đúng bước này (đề nghị ⇒ duyệt) — chờ chốt câu 2. Gửi DVBH lỗi ⇒ app báo rõ lý do (v0.015), phiếu giữ “Đã duyệt · chưa ghi DVBH”, gửi lại được.",
-                      "Đề nghị tiền lớn hơn ngưỡng (chờ chốt câu 3) ⇒ thêm 1 việc cho Giám đốc trên EO (đánh dấu việc của Giám đốc)."],
-         "ghi_lai": ["Log app: “Quản trị B duyệt PA-12 · DT LK ca SC2612100457 2.400.000 ⇒ 1.200.000 · phải mua 1.332.000 ⇒ 666.000 · DVBH đã ghi”.",
-                     "DVBH (app chủ): log sửa DT của ca, nguồn App Mua LK, người = người duyệt, lý do có mã PA-12 + mã việc EO.",
-                     "EO: việc PA-12-DUYET xong; lịch sử việc giữ ở EO."],
-         "man_hinh": [{"tieu_de": "App Nhiệm vụ EO — việc chờ của người duyệt", "html": MK_EO,
-                       "chu_thich": "Mọi việc thẩm định / duyệt của app hiện chung 1 chỗ với việc các app khác; bấm Mở vào thẳng phiếu, xử lý xong tự biến mất."},
-                      {"tieu_de": "Màn hình bước 5 — popup Duyệt sửa DT (máy tính)", "html": MK_DUYET,
-                       "chu_thich": "Luồng ngang 5 mốc; số trước / sau; nút chính Duyệt ⇒ ghi DVBH ở chân popup, chi tiết nhật ký 3 nơi ở phần xổ."}]},
+        {"so": 5, "ten": "Gom đợt & duyệt 1 lần trên App Nhiệm vụ EO", "mo_ta": "nhiều phiếu = 1 tờ trình = 1 việc EO",
+         "ai": "<b>Nhập liệu</b> gom đợt · <b>Người duyệt sửa DT</b> (chờ chốt: Quản trị app / TBP DVBH)", "o_dau_ngan": "Phản hồi KTV › Gom đợt ⇒ EO ⇒ tờ trình", "han": "2 ngày làm việc từ lúc trình",
+         "o_dau": "Nhập liệu: <b>Phản hồi KTV</b> › <kbd>Gom đợt trình duyệt</kbd> · Người duyệt: <b>App Nhiệm vụ EO</b> › tab Liên kết › khối <b>Mua doanh thu DVBH</b> ⇒ tờ trình đợt", "khi_nao": "Có phiếu Chờ gom đợt (lịch gom: chờ chốt câu 4)",
+         "trang_thai": "P4 Đã duyệt (hoặc trả về / từ chối)", "app_ghi": "Mã đợt, danh sách phiếu, người gom / duyệt, lúc · kết quả ghi DVBH từng phiếu · việc EO xong",
+         "thao_tac": ["Nhập liệu bấm <kbd>Gom đợt trình duyệt</kbd> ⇒ app gom <b>mọi phiếu Chờ gom đợt</b> (phản ánh KTV đã thẩm định + văn phòng tự sửa ở Ca DT có vấn đề) thành <b>1 tờ trình đợt ĐD-…</b> ⇒ "
+                      "đẩy <b>đúng 1 việc</b> “Đợt duyệt sửa DT ĐD-… · N phiếu · tiền phải mua đổi …” lên EO người duyệt. Phiếu thẩm định sau giờ gom chờ đợt sau.",
+                      "Người duyệt mở việc ở EO ⇒ app mở tờ trình: luồng ngang Gom đợt ⇒ <b>Duyệt đợt</b> ⇒ Ghi DVBH ⇒ Trả lời KTV; bảng các phiếu (DT cũ ⇒ mới, tiền phải mua đổi, kết luận thẩm định), tổng tăng / giảm.",
+                      "Mặc định tick tất cả; bỏ tick dòng chưa đồng ý ⇒ <kbd>Duyệt N phiếu đã tick ⇒ ghi DVBH</kbd>: app <b>mới bắt đầu tính theo số mới</b> và gửi cả đợt sang DVBH qua cổng Gửi DS sửa DT đang chạy "
+                      "(DVBH tự ghi log từng ca, nguồn “App Mua LK”, giữ số CRM gốc); khoản điều chỉnh (kỳ đã chốt) tạo ở bước này. Dòng bỏ tick ⇒ <kbd>Trả về</kbd> (lý do) ⇒ về hàng chờ thẩm định / đợt sau.",
+                      "Từ chối cả đợt / từng dòng (bắt buộc lý do) ⇒ P5, KTV thấy lý do. Gửi DVBH lỗi ⇒ app báo rõ lý do (v0.015), phiếu giữ “Đã duyệt · chưa ghi DVBH”, gửi lại được.",
+                      "Đợt có tổng tiền phải mua đổi vượt ngưỡng (chờ chốt câu 3) ⇒ sau khi người duyệt bấm, thêm <b>1 việc</b> cho Giám đốc trên EO cho cả đợt (không phải từng phiếu)."],
+         "ghi_lai": ["Log app: “Nhập liệu A gom đợt ĐD-2612-03 · 14 phiếu” · “Quản trị B duyệt ĐD-2612-03 · 13 / 14 phiếu · trả về PA-15 (thiếu ảnh) · DVBH đã ghi 13 / 13”.",
+                     "DVBH (app chủ): log sửa DT từng ca, nguồn App Mua LK, người = người duyệt, lý do có mã phiếu + mã đợt ĐD-… (= mã việc EO).",
+                     "EO: việc ĐD-2612-03 xong; lịch sử việc giữ ở EO."],
+         "man_hinh": [{"tieu_de": "App Nhiệm vụ EO — 1 dòng cho cả đợt", "html": MK_EO,
+                       "chu_thich": "Người duyệt chỉ nhận 1 việc / đợt (không gửi lẻ từng phiếu); bấm Mở vào thẳng tờ trình đợt, duyệt xong tự biến mất."},
+                      {"tieu_de": "Màn hình bước 5 — tờ trình đợt (máy tính)", "html": MK_DUYET,
+                       "chu_thich": "Luồng ngang 4 mốc; bảng các phiếu mặc định tick, bỏ tick dòng chưa đồng ý; nút chính Duyệt N phiếu ⇒ ghi DVBH ở chân popup; nhật ký 3 nơi ở phần xổ."}]},
         {"so": 6, "ten": "Trả lời KTV", "mo_ta": "đóng phản ánh, KTV thấy kết quả",
          "ai": "<b>Người duyệt</b> (tự động sau duyệt) · <b>Nhập liệu</b> soạn câu trả lời", "o_dau_ngan": "popup chi tiết phản ánh", "han": "cùng lúc duyệt / từ chối",
          "o_dau": "Popup chi tiết › <kbd>Trả lời KTV &amp; đóng</kbd> / <kbd>Từ chối…</kbd>", "khi_nao": "Xử lý xong hoặc thấy phản ánh không đúng",
          "trang_thai": "P4 Đã xử lý / P5 Từ chối", "app_ghi": "Câu trả lời, người, lúc · lý do từ chối",
-         "thao_tac": ["Duyệt xong ⇒ câu trả lời soạn sẵn từ kết quả (số trước ⇒ sau, tiền phải mua đổi bao nhiêu), sửa được ⇒ <kbd>Trả lời KTV &amp; đóng</kbd> ⇒ P4.",
+         "thao_tac": ["Đợt duyệt xong ⇒ mỗi phiếu có câu trả lời soạn sẵn từ kết quả (số trước ⇒ sau, tiền phải mua đổi bao nhiêu), sửa được ⇒ <kbd>Trả lời KTV &amp; đóng</kbd> ⇒ P4.",
                       "Bị từ chối ở bước 4 / 5 ⇒ KTV thấy đúng lý do ⇒ P5.",
                       "KTV mở mục Phản ánh thấy trạng thái + câu trả lời; số tiền đổi hiện ngay ở Của tôi (kỳ đang mở)."],
          "ghi_lai": ["Log: “Trả lời KTV · đã sửa DT, phải mua giảm 666.000 · đóng”."],
@@ -269,9 +274,10 @@ BRD = {
                  '<p class="phu">Hạn tính theo ngày làm việc (trừ Chủ nhật, ngày lễ). Mỗi KTV gửi tối đa 1 phản ánh đang mở cho 1 ca (gửi lại = bổ sung vào phản ánh cũ).</p>'},
         {"tieu_de": "Luồng duyệt sửa doanh thu qua App Nhiệm vụ EO + lưu vết song song",
          "html": '<div class="bang"><table><tr><th>Bước</th><th>Việc hiện ở EO cho ai</th><th>Mã việc EO (cố định)</th><th>Hạn</th><th>Xong khi</th></tr>'
-                 '<tr><td>Thẩm định</td><td>Người thẩm định (chờ chốt câu 2)</td><td>PA-&lt;số&gt;-TD</td><td>2 ngày làm việc</td><td>Kết luận đúng / sai</td></tr>'
-                 '<tr><td>Duyệt sửa DT</td><td>Người duyệt (chờ chốt câu 2)</td><td>PA-&lt;số&gt;-DUYET · SDT-&lt;số&gt;-DUYET (văn phòng tự sửa)</td><td>2 ngày làm việc</td><td>Duyệt / trả về / từ chối</td></tr>'
-                 '<tr><td>Duyệt của Giám đốc (nếu vượt ngưỡng)</td><td>Giám đốc</td><td>…-GD</td><td>2 ngày làm việc</td><td>Giám đốc duyệt / từ chối</td></tr></table></div>'
+                 '<tr><td>Thẩm định</td><td>Người thẩm định (chờ chốt câu 2) — <b>1 dòng / người</b> “Thẩm định N phản ánh”</td><td>TD-&lt;email người thẩm định&gt;</td><td>Phản ánh cũ nhất + 2 ngày làm việc</td><td>Hết phản ánh chờ thẩm định</td></tr>'
+                 '<tr><td>Duyệt sửa DT</td><td>Người duyệt (chờ chốt câu 2) — <b>1 dòng / đợt</b>, gom mọi phiếu (phản ánh KTV + văn phòng tự sửa)</td><td>ĐD-&lt;kỳ&gt;-&lt;số đợt&gt;</td><td>2 ngày làm việc từ lúc trình</td><td>Đợt được duyệt / trả về / từ chối</td></tr>'
+                 '<tr><td>Duyệt của Giám đốc (đợt vượt ngưỡng)</td><td>Giám đốc — 1 dòng / đợt</td><td>ĐD-…-GD</td><td>2 ngày làm việc</td><td>Giám đốc duyệt / từ chối cả đợt</td></tr></table></div>'
+                 '<div class="the chot">Đã chốt 26/12: <b>EO chỉ tổng hợp 1 lượt và xin 1 lần cho nhiều đơn, không gửi lẻ tẻ</b> — không bao giờ tạo việc EO cho từng phiếu.</div>'
                  '<div class="bang"><table><tr><th>Nơi lưu vết</th><th>Ghi gì</th></tr>'
                  '<tr><td><b>App Mua doanh thu DVBH</b></td><td>Nhật ký phản ánh từng bước (người, lúc, số trước / sau, lý do) + nhật ký sửa của app</td></tr>'
                  '<tr><td><b>DVBH (app chủ của doanh thu)</b></td><td>Log sửa DT của ca: số CRM gốc, số mới, người duyệt, lý do có mã PA- / SDT- + mã việc EO — khôi phục theo CRM được</td></tr>'
@@ -288,13 +294,13 @@ BRD = {
                    "dong": [["<b>KTV</b> (mới)", "Xem số liệu của mình · gửi / xem phản ánh của mình", "Chỉ dữ liệu gắn mã KTV của mình — chặn ở máy chủ",
                              "Tự duyệt theo danh sách ETX nhân sự qua danh bạ app Linh kiện (đã chốt); mọi KTV đang làm có Gmail (đã chốt); không khớp thì Quản trị gán tay"],
                             ["<b>Người thẩm định</b> (mới, chờ chốt câu 2)", "Thẩm định phản ánh, đề nghị số đúng", "Không tự đổi số", "Danh sách theo khu vực ở Danh mục; nhận việc ở EO"],
-                            ["<b>Người duyệt sửa DT</b> (mới, chờ chốt câu 2)", "Duyệt / trả về / từ chối mọi đề nghị sửa DT, khoản điều chỉnh", "Duyệt ⇒ app tính số mới + ghi DVBH", "Gán ở Danh mục › Tài khoản; nhận việc ở EO"],
-                            ["<b>Nhập liệu</b>", "Như hiện nay + tiếp nhận, soạn trả lời phản ánh; <b>sửa DT ở Ca DT có vấn đề thành đề nghị chờ duyệt</b> (chờ chốt câu 2)", "—", "Không đổi"],
+                            ["<b>Người duyệt sửa DT</b> (mới, chờ chốt câu 2)", "Duyệt / trả về / từ chối tờ trình đợt (từng dòng hoặc cả đợt)", "Duyệt ⇒ app tính số mới + ghi DVBH", "Gán ở Danh mục › Tài khoản; nhận việc ở EO"],
+                            ["<b>Nhập liệu</b>", "Như hiện nay + tiếp nhận, soạn trả lời phản ánh, <b>gom đợt trình duyệt</b>; <b>sửa DT ở Ca DT có vấn đề thành đề nghị chờ duyệt</b> (chờ chốt câu 2)", "—", "Không đổi"],
                             ["<b>Quản trị</b>", "Như Nhập liệu", "Từ chối phản ánh · gán tay mã KTV cho tài khoản", "Không đổi"],
                             ["<b>Chỉ xem</b>", "Như hiện nay + xem danh sách phản ánh", "—", "Không đổi"]]},
     "anh_huong": [
         ("Không thay đổi", "Cách tính phải mua / đã mua / nợ chốt / cần đặt, luật chốt kỳ, danh mục, báo cáo, nội dung mail."),
-        ("Thay đổi luồng", "<b>Sửa doanh thu có thêm bước duyệt</b> (trước đây sửa là tính ngay): số mới chỉ có hiệu lực và chỉ ghi sang DVBH sau khi người duyệt bấm Duyệt trên phiếu mở từ App Nhiệm vụ EO."),
+        ("Thay đổi luồng", "<b>Sửa doanh thu có thêm bước duyệt theo đợt</b> (trước đây sửa là tính ngay): số mới chỉ có hiệu lực và chỉ ghi sang DVBH sau khi đợt được duyệt trên tờ trình mở từ App Nhiệm vụ EO (1 việc / đợt)."),
         ("Hệ thống liên quan", "Đăng nhập dùng chung OAuth Google của app Linh kiện: thêm đường dẫn trả về của app này vào OAuth Client đó (người quản trị Google Cloud làm 1 lần), khoá lấy từ kho khoá có sẵn, không tạo khoá mới. Dùng danh bạ + trạng thái KTV từ app Linh kiện (đang đồng bộ sẵn, có Gmail) để cấp / thu quyền; DVBH: dùng cổng gửi DS sửa DT đang có. "
                                "<b>App Nhiệm vụ EO: dùng Cổng nhiệm vụ có sẵn — cần BOD cấp khoá cho app này.</b> "
                                "Không đổi gì bên Linh kiện, DVBH, MISA. Thêm dữ liệu: phản ánh, nhật ký phản ánh, liên kết tài khoản ↔ mã KTV."),
@@ -306,7 +312,7 @@ BRD = {
                       "email lạ ⇒ Chờ duyệt, KTV bị khoá bên Linh kiện ⇒ mất quyền · gửi ⇒ văn phòng thấy ngay ⇒ trả lời ⇒ KTV thấy, nhật ký đủ · "
                       "Sửa DT ca này mở đúng ca kể cả ca không nằm trong danh sách “có vấn đề” · KTV không có ca ⇒ “Bạn không có ca nào” · đăng nhập qua OAuth app Linh kiện không hỏi đồng ý lại · kỳ đã chốt giữ nguyên, khoản điều chỉnh ở kỳ đang mở · "
                       "nút trong mail mở đúng kỳ · điện thoại 375px không tràn ngang · "
-                      "gửi phản ánh ⇒ người thẩm định thấy việc ở EO, điện thoại nhận thông báo ⇒ thẩm định xong việc biến mất, người duyệt có việc ⇒ duyệt ⇒ DVBH có log sửa ghi mã PA + mã việc EO · "
+                      "3 phản ánh cùng GS ⇒ EO chỉ 1 dòng “Thẩm định 3 phản ánh” · gom đợt 10 phiếu ⇒ người duyệt chỉ có 1 việc EO · bỏ tick 1 dòng ⇒ duyệt 9, dòng kia trả về · DVBH có log sửa ghi mã phiếu + mã đợt · "
                       "chưa duyệt thì tiền phải mua chưa đổi · ca quá hạn phản ánh ⇒ nút Báo sai mờ."),
     ],
     "da_chot": {"ngay": "24/12/2026", "y": [
@@ -329,9 +335,14 @@ BRD = {
         "<b>2. Ai thẩm định, ai duyệt; văn phòng tự sửa có qua duyệt không?</b> Em đề xuất: <b>thẩm định = GS khu vực của KTV</b> (người nắm ca, giống DVBH đang để GS sửa DT); "
         "<b>duyệt = Quản trị app Mua doanh thu DVBH</b>; và <b>mọi sửa DT, kể cả văn phòng tự sửa ở màn Ca DT có vấn đề, đều qua bước duyệt EO</b> (đúng ý Giám đốc “đều phải chảy qua EO hết”). "
         "Chị đồng ý, hay đổi người thẩm định / duyệt?",
-        "<b>3. Có cần Giám đốc duyệt thêm khi số lớn không?</b> Em đề xuất: tiền phải mua thay đổi <b>trên 5.000.000đ / 1 phiếu</b> thì thêm 1 việc cho Giám đốc trên EO; dưới mức đó Quản trị duyệt là xong. "
+        "<b>3. Có cần Giám đốc duyệt thêm khi số lớn không?</b> Em đề xuất: đợt có tổng tiền phải mua thay đổi (cộng trị tuyệt đối) <b>trên 20.000.000đ</b> thì thêm 1 việc cho Giám đốc trên EO cho cả đợt; dưới mức đó Quản trị duyệt là xong. "
         "Chị chọn mức nào, hay không cần?",
+        "<b>4. Bao lâu gom 1 đợt trình duyệt?</b>" +
+        '<div class="bang"><table><tr><th>A · Văn phòng tự bấm</th><th>B · Tự gom lịch cố định + bấm thêm khi cần</th></tr>'
+        '<tr><td>Nhập liệu bấm Gom đợt khi thấy đủ.</td><td>App tự gom <b>16:00 thứ Sáu hằng tuần</b> và <b>ngày 25</b> (trước chốt kỳ); Nhập liệu vẫn bấm thêm được khi gấp.</td></tr>'
+        '<tr><td>Linh hoạt nhưng dễ quên, phiếu nằm chờ lâu.</td><td>Đều đặn, người duyệt quen lịch, không quên; mỗi tuần chỉ ~1 việc EO.</td></tr></table></div>'
+        "Em đề xuất <b>B</b>. Chị chọn A hay B (hoặc lịch khác)?",
     ],
-    "ban_cu": ['<a href="cong-ktv-v7.html">bản 7</a> (HTML, 24/12/2026 — trước khi Giám đốc trả về)', '<a href="cong-ktv-v6.html">bản 6</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
+    "ban_cu": ['<a href="cong-ktv-v8.html">bản 8</a> (HTML, 26/12/2026 — việc EO từng phiếu)', '<a href="cong-ktv-v7.html">bản 7</a> (HTML, 24/12/2026 — trước khi Giám đốc trả về)', '<a href="cong-ktv-v6.html">bản 6</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
                'bản 1 (dạng chữ, 23/12/2026 — file de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md, xem lịch sử Git commit bcbae55)'],
 }
