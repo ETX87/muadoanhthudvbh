@@ -10,7 +10,9 @@ mail ghi tên file + số dòng, không có dữ liệu ghi "không phát sinh".
 
 **Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11, chế độ thử: 202 mail · 312 file, 0 file lệch số với app; dựng thư Gmail rồi đọc ngược lại file khớp từng byte; mở bằng Excel thật; mất file → báo lỗi, không gửi.
 
-**Còn dở:** chưa commit / deploy; khi deploy phải chạy migration 0008 trên D1 thật trước; chưa gửi thử qua Gmail thật.
+**Deploy:** 28/12/2026, commit `467ca07`, migration 0008 chạy trên D1 thật trước, Worker version `10cc1332-6d3d-4208-8406-8bc1de676e7f`. Không gửi mail nào khi deploy.
+
+**Còn dở:** chưa gửi thử mail có file kèm qua Gmail thật (chủ hệ thống gửi thử 1 người trước).
 
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.021 (không cần mã Mây: chỉ sửa chữ trong mail, không đổi luồng, quy trình, cách tính) · Mail bỏ chữ "mua dư", tách 2 dòng
 
