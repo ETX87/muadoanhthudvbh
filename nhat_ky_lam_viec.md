@@ -11,6 +11,8 @@ thêm cột "Gửi lần cuối" (lọc ngày); ô lọc Email gõ được "thi
 
 **Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử: người chỉ nhận 21/12 nằm trong "Chưa gửi 28/12"; lọc → tick hết → gửi bù đúng những người đó, không gửi lại người đã nhận 28/12.
 
+**Deploy:** 28/12/2026, commit `060aab6`, Worker version `97e4a0d2-5bff-4d97-b7f7-595ab73ef931`. Không gửi mail nào khi deploy.
+
 ## 28/12/2026 — TDH-064 (ghi chung, sửa tiếp màn Gửi mail) · v0.018 (không cần mã Mây: sửa danh sách hiển thị, không đổi luồng, quy trình) · Danh sách Nhắc đặt hàng đủ mọi KTV
 
 **Yêu cầu (nguyên văn):** "sao tháng 12 ko thấy kTV "namth.mb2"" · "trong danh sách cần gửi mail" → "sai rồi, tổng ds phải có đủ hết, còn việc có gửi hay không đã có nút lựa chọn khi ấn gửi mail rồi".
