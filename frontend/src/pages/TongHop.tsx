@@ -34,7 +34,7 @@ export default function TongHop() {
   const soCao = (nn.data?.viec ?? []).filter((v) => v.muc_do === "cao").length;
   const q = useQuery({ queryKey: ["tong-hop", ky, den], queryFn: () => api.get<TongHopRes>(`/tong-hop?${thamSo(ky!, den)}`), enabled: !!ky });
   const d = q.data;
-  useThanhTren({ tieuDe: "Tổng hợp theo KTV", phu: d ? `DT ${ngayNgan(d.khoang_dt[0])}→${ngayNgan(d.khoang_dt[1])} · Tiền về ${ngayNgan(d.khoang_tv[0])}→${ngayNgan(d.khoang_tv[1])}` : undefined }, [d?.khoang_dt?.[1], d?.khoang_tv?.[1]]);
+  useThanhTren({ tieuDe: "Tổng hợp theo KTV", phu: d ? `Ca CRM ${ngayNgan(d.khoang_dt[0])}→${ngayNgan(d.khoang_dt[1])} · Tiền về ${ngayNgan(d.khoang_tv[0])}→${ngayNgan(d.khoang_tv[1])}` : undefined }, [d?.khoang_dt?.[1], d?.khoang_tv?.[1]]);
   const tong = useMemo(() => {
     const t = { du: 0, can: 0, mua: 0, luong: 0, no: 0, dat: 0, soDat: 0 };
     for (const x of d?.ktv ?? []) { t.du += x.du_kt; t.can += x.tong_can_mua; t.mua += x.da_mua; t.luong += x.tru_luong; if (x.dang_hoat_dong) t.no += x.no_chot; t.dat += x.can_dat; if (x.can_dat > 0) t.soDat++; }
@@ -67,8 +67,8 @@ export default function TongHop() {
       {!ky ? <div className="empty">Chưa có kỳ nào — vào Nhập liệu để đồng bộ DVBH / import file kế toán.</div> : <>
         <div className="g5" style={{ marginBottom: 12 }}>
           <Kpi l="Còn thiếu kỳ trước" v={tien(tong.du)} s={NGUON_DU[d?.nguon_du_kt ?? "khong_co"]} />
-          <Kpi l="Tổng cần mua" v={tien(tong.can)} s={`${d?.so_ca ?? 0} ca · ${d?.dem_ca?.["Cần mua"] ?? 0} ca cần mua`} />
-          <Kpi l="Đã mua" v={tien(tong.mua)} s={`${tv.mua?.n ?? 0} phiếu hợp lệ`} cls="ok" />
+          <Kpi l="Tổng cần mua" v={tien(tong.can)} s={<>{d?.so_ca ?? 0} ca · {d?.dem_ca?.["Cần mua"] ?? 0} ca cần mua<br />Ca CRM {ngayNgan(d?.khoang_dt[0])} → {ngayNgan(d?.khoang_dt[1])}</>} />
+          <Kpi l="Đã mua" v={tien(tong.mua)} s={<>{tv.mua?.n ?? 0} phiếu hợp lệ<br />Tiền về {ngayNgan(d?.khoang_tv[0])} → {ngayNgan(d?.khoang_tv[1])}</>} cls="ok" />
           <Kpi l="Trừ lương" v={tien(tong.luong)} />
           <Kpi l="Nợ chốt kỳ" v={tien(tong.no)} s="KTV đang hoạt động · âm = mua dư" cls={tong.no > 0 ? "red" : "ok"} />
           <Kpi l="Cần đặt hàng" v={tien(tong.dat)} s={`${tong.soDat} KTV còn thiếu`} cls="red" />

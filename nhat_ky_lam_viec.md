@@ -1,5 +1,36 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — (chờ mã TDH / 3TNV) · v0.016 (không cần mã Mây: chủ hệ thống xác nhận 28/12) · Sửa mail nhắc đặt hàng tự bỏ qua người đã nhận
+
+**Yêu cầu (nguyên văn):** "ngày 26/12 tôi đã gửi ds cần mua 1 loạt sao mail này lại không thấy trong danh sách gửi? thuntmctv" → "fix lỗi. không cần mã mây. => sao lại có vụ tự bỏ qua không gửi?"
+
+**Nguyên nhân (D1 thật, chỉ đọc):** đợt 21/12 gửi 88 mail; đợt 26/12 16:48 chọn "Gửi tất cả" chỉ gửi 2, bỏ qua 85 người đã nhận hôm 21/12 (có thuntmctv), 2 người thiếu email.
+Quy tắc chống gửi trùng tính theo cả kỳ cho mọi loại mail; mail nhắc cần gửi nhiều lần / kỳ nên không hợp. Màn hình chỉ báo số bỏ qua bằng chữ nhỏ.
+
+**Đã làm:** mail nhắc mặc định gửi cả người đã nhận; báo cáo kỳ giữ 1 lần / kỳ; người đang có mail chờ luôn bỏ qua (tránh 2 thư cùng lúc). Khung xác nhận ghi "Sẽ gửi n / tổng"
+và chữ đỏ số người không gửi + lý do. Cột Mail hiện số lần đã gửi. Cách tính tiền không đổi.
+
+**Kiểm thử:** typecheck + build sạch; chạy trên D1 tạm dữ liệu giả, chế độ thử (không gửi mail thật): mặc định gửi cả người đã nhận, bỏ người đang chờ + thiếu email;
+`gui_lai=false` vẫn bỏ người đã nhận; báo cáo kỳ chưa chốt vẫn bị chặn.
+
+**Còn dở:** chưa commit / deploy (chờ mã TDH / 3TNV); 85 người chưa nhận số mới, gửi lại sau khi deploy.
+
+## 26/12/2026 — (chờ mã TDH / 3TNV) · v0.016 (không cần mã Mây: chỉ sửa chữ, không đổi luồng, quy trình) · Ghi rõ khoảng ngày của kỳ trong mail + Tổng hợp
+
+**Yêu cầu (nguyên văn):** "kỳ mua là chốt từ 26 tháng N-1 đến hết 25 tháng N (mới ca CRM) còn tiền về tính từ 1 đến ngày cuối tháng. cần viết rõ để không hiểu
+lầm và xác định đúng khoảng dữ liệu cần xử lý cho mỗi kỳ" (kèm ảnh mail thungoc.mn ghi "đến 26/12/2026").
+
+**Kiểm dữ liệu D1 thật 26/12:** đúng khoảng — kỳ 12 có 22.719 ca, 26/11 → 25/12, 0 ca ngoài khoảng; 2.893 phiếu thu, 01/12 → 25/12, 0 phiếu ngoài tháng. Chỉ chữ trong mail sai
+(lấy "hôm nay" làm mốc cho cả ca và tiền về). Cách tính không đổi.
+
+**Đã làm:**
+- 2 mẫu mail thêm khối "Kỳ N tính như sau": ca CRM 26 → hết 25, tiền về 1 → hết cuối tháng.
+- Mail nhắc: "Phải mua theo n ca CRM (từ – đến)", "Đã mua (tiền về từ – đến)" theo ngày dữ liệu mới nhất; điều chỉnh tách dòng riêng (trước gộp vào "Phải mua theo ca");
+  hạn mua "trước khi chốt kỳ (ngày 25)" → "trước hết ngày cuối tháng"; báo khoản chuyển sau ngày file kế toán chưa có trong mail.
+- Tổng hợp KTV: thẻ Tổng cần mua / Đã mua ghi khoảng ngày; rê chuột ô chọn kỳ thấy đủ 2 khoảng.
+
+**Kiểm thử:** typecheck + build sạch; mở mail nhắc kỳ 12 + báo cáo kỳ 11 của thungoc.mn và màn Tổng hợp trên bản sao dữ liệu thật ngày 19/12, số cộng khớp.
+
 ## 26/12/2026 — TDH-059 · BRD "Cổng KTV" bản 10: chốt đủ 4 câu — chờ mã MAY + khoá EO
 
 **Yêu cầu (nguyên văn):** "Đồng ý cả 4".

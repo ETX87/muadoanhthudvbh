@@ -32,6 +32,11 @@ export function useKy() {
   return { ky, den, dat, ds, row, daChot: row?.trang_thai === "da_chot", homNay: q.data?.hom_nay, tai: q.isLoading };
 }
 
+/** Khoang ngay cua ky (ban sao backend khoangDoanhThu / khoangTienVe): ca CRM 26/(N-1) -> 25/N, tien ve 1/N -> cuoi thang N */
+export const khoangKy = (ky: string) => {
+  const t = kyCong(ky, -1), y = ky.slice(0, 4), m = ky.slice(4);
+  return { ca: `26/${t.slice(4)}/${t.slice(0, 4)} → 25/${m}/${y}`, tien: `01/${m}/${y} → ${new Date(Date.UTC(+y, +m, 0)).getUTCDate()}/${m}/${y}` };
+};
 export const thamSo = (ky: string, den: string) => `ky=${ky}${den ? `&den=${den}` : ""}`;
 
 /** O chon ky + "chot den ngay" (che do xem - chon 1) dat tren thanh tren */
@@ -41,7 +46,7 @@ export function ChonKy() {
   const co = ds.some((x) => x.ky === ky) ? ds : [{ ky, trang_thai: "mo" } as KyRow, ...ds];
   return (
     <span className="kychon gd-p">
-      <select value={ky} onChange={(e) => dat(e.target.value, "")} title="Kỳ tính (doanh thu 26 → 25, tiền về 1 → cuối tháng)">
+      <select value={ky} onChange={(e) => dat(e.target.value, "")} title={`${kyNhan(ky)}: ca CRM hoàn thành ${khoangKy(ky).ca} · tiền về ${khoangKy(ky).tien}`}>
         {co.map((x) => <option key={x.ky} value={x.ky}>{kyNhan(x.ky)}{x.trang_thai === "da_chot" ? " · đã chốt" : ""}</option>)}
       </select>
       <input type="date" value={den} onChange={(e) => dat(ky, e.target.value)} title="Chốt số đến hết ngày (bỏ trống = đến hiện tại / cả kỳ)" />

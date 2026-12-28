@@ -71,14 +71,17 @@ sản phẩm, hiện tượng, mô tả, KTV / nơi xử lý, khu vực, tiếp 
 **Gửi mail nhân viên** (20/12/2026, menu Nhập liệu › Gửi mail nhân viên, `routes/mail.ts`): 2 loại —
 **Báo cáo kỳ** (chỉ kỳ ĐÃ chốt; số chính thức lấy bảng `chot_ky_ktv`: còn thiếu kỳ trước, DT LK, phải mua theo ca, điều chỉnh, tổng phải mua, đã mua, trừ lương,
 nợ chốt, cần đặt + bảng ca có tiền phải mua và phiếu thu đã mua; người nhận = KTV đang hoạt động có số liệu trong kỳ) và **Nhắc cần đặt hàng** (chỉ kỳ ĐANG mở;
-số tạm tính đến hôm nay; người nhận = KTV đang hoạt động có Cần đặt > 0). Email = Gmail đăng nhập của mã KTV bên app Linh kiện (`lk_danh_ba.email`, kéo cùng
+số tạm tính đến ngày có dữ liệu mới nhất; người nhận = KTV đang hoạt động có Cần đặt > 0). Email = Gmail đăng nhập của mã KTV bên app Linh kiện (`lk_danh_ba.email`, kéo cùng
 danh bạ — nút "Đồng bộ danh bạ Linh kiện" / thẻ "Email trong danh bạ"); thiếu / sai email → không xếp, đếm "thiếu email". Gửi qua Gmail API từ 1 hộp thư
 công ty Quản trị kết nối (OAuth quyền chỉ gửi, refresh token mã hoá trong D1). Bấm gửi → nội dung CHỐT lúc xếp vào hàng đợi `mail_hang_doi` (hẹn giờ
-được), cron mỗi phút gửi tối đa 20 thư / lần, tối đa 400 thư thật / ngày, lỗi tự thử lại 3 lần. Mặc định **không gửi trùng**: người đã có mail chờ / đã gửi
-cùng loại trong kỳ bị bỏ qua (tick "Gửi lại" để gửi lại). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
+được), cron mỗi phút gửi tối đa 20 thư / lần, tối đa 400 thư thật / ngày, lỗi tự thử lại 3 lần. **Gửi lặp trong kỳ** (28/12/2026): mail **nhắc đặt hàng**
+gửi được nhiều lần / kỳ, mặc định gửi cả người đã nhận trước đó; **báo cáo kỳ** mặc định 1 lần / kỳ (tick "Gửi lại" để gửi lại). Người đang có mail chờ luôn bị bỏ qua
+(huỷ mail chờ trước nếu muốn gửi số mới). Khung xác nhận ghi rõ sẽ gửi bao nhiêu / tổng, và số người KHÔNG gửi kèm lý do (đã nhận, đang chờ, thiếu email). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
 người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
 Hàng đợi: xem từng mail, huỷ mail chờ, gửi lại mail lỗi. Mọi lần xếp / huỷ / gửi lại / kết nối hộp thư ghi nhật ký.
+Mỗi mail ghi rõ **khoảng ngày của kỳ** (v0.016): ca CRM hoàn thành từ 26 tháng trước đến hết 25 tháng này; tiền mua = tiền về từ ngày 1 đến hết ngày cuối tháng.
+Mail nhắc ghi thêm số đang tính **đến ngày có dữ liệu mới nhất** của từng nguồn (ca CRM / phiếu thu trong kỳ), không lấy "hôm nay"; điều chỉnh tách dòng riêng.
 
 **Khác Excel cũ (đã biết)**: 7 KTV có trong sheet "ĐÃ NGHỈ" nhưng Excel T11 vẫn để "ON" (tiennv.mb, hiepmch.mb, longdh.mn, nghiepnq.mn,
 truongphatservice.mb, daivietdtdl.mb, phudatdv.mb — đều đang mua dư). App coi là đã nghỉ → Cần đặt hàng không đổi; tổng "Nợ chốt (đang hoạt động)"
