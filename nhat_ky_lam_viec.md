@@ -8,6 +8,8 @@
 
 **Kiểm thử:** typecheck + build sạch; xem mail trên D1 tạm dữ liệu giả: người không cần mua, người còn thiếu, báo cáo kỳ đã chốt.
 
+**Deploy:** 28/12/2026, commit `fc121dc`, Worker version `3eed40c5-faa7-44c0-aa31-20a85992d778`. Không gửi mail nào khi deploy.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.020 (không cần mã Mây: định dạng file xuất, không đổi luồng, quy trình, cách tính) · File Excel cần mua 3 sheet + menu nhánh Gửi mail
 
 **Yêu cầu (nguyên văn):** "file excel danh sách cần mua, tạo cho tôi giao diện excel đẹp khi tải về, kèm 2 sheet, chi tiết ca CRM phát sinh dt + tiền về chi tiết" · "sao tôi vào mục báo cáo kỳ tải excel về vẫn chưa có"
