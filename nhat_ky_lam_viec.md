@@ -12,6 +12,8 @@ Mã đợt gửi thêm đuôi ngẫu nhiên (2 đợt cùng giây không bị g�
 
 **Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử: người mua dư có trong danh sách, "cần đặt > 0" không gửi cho họ, "gửi tất cả" có gửi; người đã nghỉ không hiện.
 
+**Deploy:** 28/12/2026, commit `e7a0ee1`, Worker version `8a21eaa2-fbf9-418f-8cd3-e5b4aa961990`. Không gửi mail nào khi deploy.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.017 (không cần mã Mây: thêm màn xem báo cáo, không đổi luồng, quy trình) · Báo cáo từng đợt gửi mail
 
 **Yêu cầu (nguyên văn):** "danh sách gửi của từng đợt không có mục báo cáo để tôi theo dõi, để xem mail nào đã gửi thành công, mail nào bị lỗi, gửi bao nhiêu...?"
