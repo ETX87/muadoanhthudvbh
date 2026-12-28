@@ -12,7 +12,7 @@ bảng từng người (kết quả, lý do lỗi, giờ gửi, email, số ti�
 **Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử, có mail lỗi / chờ / không gửi; giao diện 1920 · 1440 · 1100 · 375 không tràn ngang. Câu đếm chạy trên D1 thật (chỉ đọc):
 21/12 88/88 · 26/12 2/2 · 28/12 10:13 87/87 thành công, 0 lỗi.
 
-**Deploy:** xem commit ghi kết quả ngay sau.
+**Deploy:** 28/12/2026, commit `a561bce`, Worker version `646e47e3-869a-4d62-8073-49387a4e1182`.
 
 ## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.016 (không cần mã Mây: chủ hệ thống xác nhận 28/12) · Sửa mail nhắc đặt hàng tự bỏ qua người đã nhận
 
