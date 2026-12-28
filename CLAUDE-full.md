@@ -130,3 +130,9 @@ Cách khôi phục: `tao_sql_nap.py thu-202611` → chỉ lấy lệnh `ca_dvbh`
 - Lỗi tìm ra khi đối chiếu: so vùng không cần mua phải KHÔNG phân biệt hoa thường ("Lai châu All"); 1 số chứng từ MISA có nhiều dòng → khoá (so_ct, dong).
 - Import MISA lần 2 cùng file: không cộng trùng. Chốt kỳ → kỳ sau lấy số dư; sửa kỳ đã chốt không lý do → 409.
 - Điện thoại 375px: 7 màn không tràn ngang.
+
+## File Excel cần mua (v0.020, 28/12/2026)
+
+`frontend/src/lib/excelCanMua.ts` `taiExcelCanMua(ky, den, ids)`: gọi `/tong-hop`, `/ca`, `/tien-ve` rồi dựng 3 sheet bằng `exceljs` (import động, chunk riêng ~940 KB chỉ tải khi bấm).
+Menu nhánh (cấp 3): `NAV[].con[].nhanh` trong `AppShell.tsx`; màn Gửi mail dùng đường dẫn `/gui-mail/<nhac-dat-hang|bao-cao-ky|bao-cao-gui|hang-doi>`, `/gui-mail` tự chuyển theo kỳ.
+`BangDemo` có prop `xuatRieng(rs)` thay nút ↓ Excel mặc định. Không dùng hàm TEXT trong công thức (chuỗi định dạng phụ thuộc vùng của Excel); dòng cộng dùng SUBTOTAL để đổi theo bộ lọc.

@@ -9,6 +9,7 @@ import { ThanhViec } from "../components/ThanhViec";
 import { MaCaDvbh } from "../components/MoCaDvbh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { useNhacNho } from "./NhacNho";
+import { taiExcelCanMua } from "../lib/excelCanMua";
 import { ngayDu, ngayNgan, thamSo, tien, useKy, kyNhan } from "../lib/ky";
 
 export interface DongKtv {
@@ -79,6 +80,7 @@ export default function TongHop() {
           {(tv.chua_ma?.n ?? 0) > 0 && <> · <a className="lnk" onClick={() => nav(`/tien-ve?${thamSo(ky, den)}`)}>⚠ {tv.chua_ma!.n} phiếu mua LK chưa có mã kế toán</a></>}
         </div>
         <BangDemo id="tong-hop-ktv" cot={cot} dong={d?.ktv ?? []} tieuDe="KTV / CTV / Trạm" khoa={(r) => r.id_ktv} soDongTrang={[20, 50, 100, 500]}
+          xuatRieng={async (rs) => { const n = await taiExcelCanMua(ky, den, rs.map((r) => r.id_ktv)); return `Đã tải Excel 3 sheet: ${n.ktv} KTV · ${n.ca} ca có doanh thu · ${n.tien_ve} dòng tiền về`; }}
           bam={(r) => { const n = new URLSearchParams(sp); n.set("ktv", r.id_ktv); setSp(n); }}
           anMacDinh={["tinh", "truong_nhom", "dieu_chinh", "tien_ve", "cat_ma"]} tenFile={`tong-hop-${ky}${den ? "-den-" + den : ""}`}
           chanCot={(rs) => ({ du_kt: tien(rs.reduce((s, x) => s + x.du_kt, 0)), tong_can_mua: tien(rs.reduce((s, x) => s + x.tong_can_mua, 0)),

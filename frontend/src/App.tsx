@@ -47,7 +47,7 @@ export default function App() {
         <Route path="/nhap" element={<NhapLieu />} />
         <Route path="/chot-ky" element={<ChotKy />} />
         <Route path="/nhat-ky" element={<NhatKy />} />
-        <Route path="/gui-mail" element={<GuiMail />} />
+        <Route path="/gui-mail/:nhanh?" element={<GuiMail />} />
         <Route path="/danh-muc" element={<DanhMuc />} />
         <Route path="/danh-muc/:bang" element={<DanhMuc />} />
         <Route path="/nhac-nho" element={<NhacNho />} />

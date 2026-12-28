@@ -79,6 +79,9 @@ gửi được nhiều lần / kỳ, mặc định gửi cả người đã nh�
 (huỷ mail chờ trước nếu muốn gửi số mới). Khung xác nhận ghi rõ sẽ gửi bao nhiêu / tổng, và số người KHÔNG gửi kèm lý do (đã nhận, đang chờ, thiếu email). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
 người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
+**File Excel cần mua** (v0.020): nút ↓ Excel ở Tổng hợp KTV, Gửi mail → Nhắc đặt hàng và Báo cáo kỳ tải 1 file 3 sheet, đúng các KTV đang lọc trên bảng: *Cần mua* (1 dòng / KTV) · *Chi tiết ca CRM*
+(ca có doanh thu khác 0, kèm Phải mua + lý do không phải mua) · *Chi tiết tiền về* (phiếu thu gắn được KTV + cắt mã / trừ lương / điều chỉnh, cột "Tính vào đã mua").
+Cộng theo KTV ở sheet 2, 3 khớp sheet 1. Phiếu chưa gắn được KTV không nằm trong file (xem màn Tiền về). Lấy số từ app, không tính lại trong Excel.
 **Lọc người chưa nhận để gửi bù** (v0.019): cột Mail lọc theo từng ngày đã gửi trong kỳ ("Đã gửi 28/12", "Chưa gửi 28/12", "Chưa gửi lần nào trong kỳ"…); người chỉ nhận đợt trước tính là chưa gửi
 ở ngày sau. Tick hết dòng đang lọc → Gửi mail… → "Chỉ người đang tick chọn".
 **Báo cáo gửi** (v0.017): mỗi lần bấm gửi = 1 đợt; bảng đợt ghi số mail · thành công · lỗi · chờ · huỷ · không gửi · tổng cần đặt · người gửi. Bấm 1 đợt xem từng người, kể cả

@@ -40,7 +40,7 @@ export const khoangKy = (ky: string) => {
 export const thamSo = (ky: string, den: string) => `ky=${ky}${den ? `&den=${den}` : ""}`;
 
 /** O chon ky + "chot den ngay" (che do xem - chon 1) dat tren thanh tren */
-export function ChonKy() {
+export function ChonKy({ anNgay }: { /** man khong dung "chot den ngay" (Gui mail: so luon tinh ca ky) */ anNgay?: boolean }) {
   const { ky, den, dat, ds, row } = useKy();
   if (!ky) return null;
   const co = ds.some((x) => x.ky === ky) ? ds : [{ ky, trang_thai: "mo" } as KyRow, ...ds];
@@ -49,7 +49,7 @@ export function ChonKy() {
       <select value={ky} onChange={(e) => dat(e.target.value, "")} title={`${kyNhan(ky)}: ca CRM hoàn thành ${khoangKy(ky).ca} · tiền về ${khoangKy(ky).tien}`}>
         {co.map((x) => <option key={x.ky} value={x.ky}>{kyNhan(x.ky)}{x.trang_thai === "da_chot" ? " · đã chốt" : ""}</option>)}
       </select>
-      <input type="date" value={den} onChange={(e) => dat(ky, e.target.value)} title="Chốt số đến hết ngày (bỏ trống = đến hiện tại / cả kỳ)" />
+      {!anNgay && <input type="date" value={den} onChange={(e) => dat(ky, e.target.value)} title="Chốt số đến hết ngày (bỏ trống = đến hiện tại / cả kỳ)" />}
       <span className={`tt ${row?.trang_thai === "da_chot" ? "chot" : "mo"}`}>{row?.trang_thai === "da_chot" ? "Đã chốt" : "Đang mở"}</span>
     </span>
   );

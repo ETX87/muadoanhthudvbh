@@ -1,5 +1,16 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.020 (không cần mã Mây: định dạng file xuất, không đổi luồng, quy trình, cách tính) · File Excel cần mua 3 sheet + menu nhánh Gửi mail
+
+**Yêu cầu (nguyên văn):** "file excel danh sách cần mua, tạo cho tôi giao diện excel đẹp khi tải về, kèm 2 sheet, chi tiết ca CRM phát sinh dt + tiền về chi tiết" · "sao tôi vào mục báo cáo kỳ tải excel về vẫn chưa có"
+· "Các tab top chuyển thành menu nhánh thay vì đẩy lên top (bị thiếu)".
+
+**Đã làm:** nút ↓ Excel ở Tổng hợp KTV + Nhắc đặt hàng + Báo cáo kỳ tải file 3 sheet có định dạng (tiêu đề, dòng cộng đổi theo lọc, cố định tiêu đề + 2 cột đầu, lọc sẵn, số thiếu đỏ / dư xanh, in ngang A4):
+Cần mua · Chi tiết ca CRM · Chi tiết tiền về. File chỉ gồm KTV đang lọc trên bảng. Thêm thư viện `exceljs`.
+4 tab của màn Gửi mail chuyển thành menu nhánh dưới "Gửi mail nhân viên" (trước đây hàng tab đẩy khuất nút ↓ Excel trên thanh trên); mỗi mục có đường dẫn riêng, tải lại trang vẫn ở đúng mục.
+
+**Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11 ở máy: 373 KTV · 5.406 ca · 1.921 dòng tiền về, 0 KTV lệch giữa 3 sheet, tổng khớp API; lọc 47 KTV cần đặt cũng 0 lệch; mở bằng Excel thật. Menu nhánh: 1440 · 1100 · 375 không tràn, nút ↓ Excel hiện đủ ở cả 4 mục.
+
 ## 28/12/2026 — TDH-064 (ghi chung, sửa tiếp màn Gửi mail) · v0.019 (không cần mã Mây: sửa bộ lọc, không đổi luồng, quy trình) · Lọc đã gửi / chưa gửi theo từng ngày gửi
 
 **Yêu cầu (nguyên văn):** "làm sao tôi lọc được danh sách đã gửi 28/12 và danh sách chưa gửi để gửi bù" → "không đúng, tôi lọc chưa gửi nó tính cả các ca gửi này 21/12 (ví dụ namth đã gửi 21/12 nhưng 28 chưa gửi)".

@@ -10,7 +10,7 @@ import { coQuyen, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quyen";
 import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
-interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; dem?: "nhac" | "duyet" }
+interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; dem?: "nhac" | "duyet" | "mail_loi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
 interface MucGoc { to: string; label: string; icon: keyof typeof I; con: MucCon[] }
 export const NAV: MucGoc[] = [
   { to: "/", label: "Số liệu", icon: "trend", con: [
@@ -24,7 +24,13 @@ export const NAV: MucGoc[] = [
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
     { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap" },
     { to: "/chot-ky", label: "Chốt kỳ", icon: "check" },
-    { to: "/gui-mail", label: "Gửi mail nhân viên", icon: "send" },
+    // 28/12/2026 (chu he thong "cac tab top chuyen thanh menu nhanh thay vi day len top"): 4 tab cua man Gui mail = 4 nhanh
+    { to: "/gui-mail", label: "Gửi mail nhân viên", icon: "send", nhanh: [
+      { to: "/gui-mail/nhac-dat-hang", label: "Nhắc đặt hàng", icon: "bell" },
+      { to: "/gui-mail/bao-cao-ky", label: "Báo cáo kỳ", icon: "file" },
+      { to: "/gui-mail/bao-cao-gui", label: "Báo cáo gửi", icon: "check" },
+      { to: "/gui-mail/hang-doi", label: "Hàng đợi", icon: "clock", dem: "mail_loi" },
+    ] },
     { to: "/nhat-ky", label: "Nhật ký", icon: "clock" },
   ] },
   { to: "/danh-muc", label: "Danh mục", icon: "gear", con: [
@@ -37,6 +43,8 @@ export const NAV: MucGoc[] = [
   ] },
 ];
 
+/** muc + cac nhanh cua no, theo thu tu hien */
+const trai = (con: MucCon[]) => con.flatMap((c) => [c, ...(c.nhanh ?? [])]);
 const chuDau = (n: string) => n.split(/[ .@]/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 
 export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
@@ -58,13 +66,16 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const ctx = useMemo(() => ({ datTren: setTren, q, datQ: setQ, datDock, toast }), [q, datDock, toast]);
 
   const conOn = (to: string) => loc.pathname === to;
-  const goc = NAV.find((n) => n.con.some((c) => conOn(c.to))) ?? NAV[0];
-  const mucDang = goc.con.find((c) => conOn(c.to));
+  const goc = NAV.find((n) => trai(n.con).some((c) => conOn(c.to))) ?? NAV[0];
+  const mucDang = trai(goc.con).find((c) => conOn(c.to));
   const tieuDe = tren?.tieuDe ?? mucDang?.label ?? "Mua doanh thu DVBH";
   const ten = me.ten ?? me.email;
   const nn = useNhacNho();
   const soNhac = (nn.data?.viec ?? []).filter((v) => v.muc_do !== "thap").length;
-  const demMuc = (c: MucCon) => (c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
+  // so mail loi: doc lai du lieu man Gui mail da tai (enabled: false = khong goi them API)
+  const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: { trang_thai: string }[] }>(`/mail?ky=${ky}`), enabled: false });
+  const mailLoi = (hd.data?.rows ?? []).filter((x) => x.trang_thai === "loi").length;
+  const demMuc = (c: MucCon) => (c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
   const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen);
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
@@ -99,8 +110,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
 
           <aside className="side gd-p" aria-label={`Menu ${goc.label}`}>
             <div className="shd"><b>{goc.label}</b><button className="icb c2t" onClick={() => setC2An((v) => { localStorage.setItem("c2-an", v ? "0" : "1"); return !v; })} title="Thu gọn cột">«</button></div>
-            {goc.con.filter(hien).map((c) => { const CI = I[c.icon]; const n = demMuc(c); return (
-              <Link key={c.to} to={c.to + qs} className={`it${conOn(c.to) ? " on" : ""}`}><CI /><span className="l">{c.label}</span>{n > 0 && <span className="n red">{n}</span>}</Link>); })}
+            {goc.con.filter(hien).flatMap((m) => [{ c: m, nhanh: false }, ...(m.nhanh ?? []).filter(hien).map((c) => ({ c, nhanh: true }))]).map(({ c, nhanh }) => { const CI = I[c.icon]; const n = demMuc(c); return (
+              <Link key={c.to} to={c.to + qs} className={`it${nhanh ? " nhanh" : c.nhanh ? " cha" : ""}${conOn(c.to) ? " on" : ""}`}><CI /><span className="l">{c.label}</span>{n > 0 && <span className="n red">{n}</span>}</Link>); })}
           </aside>
 
           <main className={`main${soDock > 0 ? "" : " nodock"}`}>
@@ -108,7 +119,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               {c2An && <button className="icb c2t" onClick={() => { localStorage.setItem("c2-an", "0"); setC2An(false); }} title="Mở cột menu">»</button>}
               {tren?.back && <button className="icb" onClick={tren.back} aria-label="Quay lại">‹</button>}
               <div className="ttl" title={tieuDe}>{tieuDe}{tren?.phu && <small>{tren.phu}</small>}</div>
-              <ChonKy />
+              <ChonKy anNgay={loc.pathname.startsWith("/gui-mail")} />
               {tren?.truoc}
               {tren?.tabs && (
                 <div className="tabs">{tren.tabs.map((t) => (
@@ -146,7 +157,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
         {tam === "luoi" && <>
           <div className="scrim open" onClick={() => setTam(null)} />
           <div className="sheet open" role="dialog" aria-label="Chuyển mục"><div className="grab" /><h5>Chuyển mục</h5>
-            <div className="mgrid">{NAV.flatMap((n) => n.con).filter(hien).map((c) => { const CI = I[c.icon]; return (
+            <div className="mgrid">{NAV.flatMap((n) => trai(n.con)).filter((c) => !c.nhanh && hien(c)).map((c) => { const CI = I[c.icon]; return (
               <Link key={c.to} to={c.to + qs} className={conOn(c.to) ? "on" : ""}><span className="ic"><CI /></span>{c.label}</Link>); })}</div>
           </div>
         </>}

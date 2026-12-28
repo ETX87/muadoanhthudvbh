@@ -35,7 +35,7 @@ export const ngayVN = (s?: string | null) => { if (!s) return "—"; const [y, m
 
 const docLS = <T,>(k: string, mac: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : mac; } catch { return mac; } };
 
-export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true, soDongTrang }: {
+export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true, soDongTrang, xuatRieng }: {
   id: string; cot: CotBang<R>[]; dong: R[];
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
@@ -56,6 +56,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   /** nut them tren thanh bang (truoc ↓ Excel) */
   congCu?: ReactNode;
   max?: number; trong?: string; noq?: boolean; tenFile?: string;
+  /** thay nut ↓ Excel mac dinh bang file rieng (rs = dung cac dong dang loc, theo thu tu dang sap); tra cau bao khi xong */
+  xuatRieng?: (rs: R[]) => Promise<string>;
 }) {
   const q = useTimKiem();
   // v0.189 (chu he thong 02/12 "nhan vien vao xem lk ton nhung lai ko nhin thay gi ca"): o tim thanh tren dang loc bang -> hien ro + xoa 1 cham
@@ -64,6 +66,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const mayTinh = useMayTinh();
   const slot = useChiemTb(`${id}${uid}`, lenTren && mayTinh);
   const toast = useToast();
+  const [dangXuat, setDangXuat] = useState(false);
   const [F, setF] = useState<Loc>(() => docLS<{ ten: string; F: Loc; mac?: boolean }[]>(`bang-luu:${id}`, []).find((x) => x.mac)?.F ?? {});
   const [S, setS] = useState<{ k: string | null; d: 1 | -1 }>({ k: null, d: 1 });
   // v0.184: cot moi them sau lan nguoi dung luu "Cot ▾" (khong co trong danh sach cot da biet luc luu) -> theo mac dinh (an neu nam trong anMacDinh)
@@ -140,7 +143,12 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
         const nutLoc = <>
           <button className="btn sm xls" title="Bộ lọc cá nhân lưu trên máy" onClick={() => setTam("luu")}>☆ Bộ lọc</button>
           <button className="btn sm xls" title="Chọn cột hiển thị" onClick={() => setTam("cot")}>Cột ▾</button>
-          <button className="btn sm xls" title="Xuất Excel mọi cột, đúng các dòng đang lọc" onClick={() => { xuat(); toast("Đã xuất Excel đúng các dòng đang lọc"); }}>↓ Excel</button>
+          <button className="btn sm xls" title="Xuất Excel mọi cột, đúng các dòng đang lọc" disabled={dangXuat}
+            onClick={async () => {
+              if (!xuatRieng) { xuat(); toast("Đã xuất Excel đúng các dòng đang lọc"); return; }
+              setDangXuat(true); toast("Đang tạo file Excel…");
+              try { toast(await xuatRieng(rs)); } catch (e) { console.error("xuat excel", e); toast("Không tạo được file Excel — bấm lại, vẫn lỗi thì tải lại trang"); } finally { setDangXuat(false); }
+            }}>{dangXuat ? "Đang tạo…" : "↓ Excel"}</button>
         </>;
         if (slot) return <>
           {createPortal(<div className="tb-noi">{ten}{nutLoc}</div>, slot)}

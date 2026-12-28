@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi } from "../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
+import { taiExcelCanMua } from "../lib/excelCanMua";
 import { kyNhan, tien, useKy } from "../lib/ky";
 
 /**
@@ -28,6 +29,9 @@ const SO_LAN_TOI_DA = 3;   // khop SO_LAN_TOI_DA o backend lib/gmail.ts
 const kgTong = (d: DotGui) => d.kg_da_nhan + d.kg_dang_cho + d.kg_thieu_email;
 const ttDot = (d: DotGui): [string, string] => (d.cho ? [d.da_gui || d.loi || d.hen_gio <= d.tao_luc ? "Đang gửi" : "Hẹn giờ", "b-warn"] : d.loi ? ["Có lỗi", "b-err"] : d.da_gui ? ["Gửi xong", "b-ok"] : ["Đã huỷ", ""]);
 type Tab = "bao_cao_ky" | "nhac_dat_hang" | "bao_cao_gui" | "hang_doi";
+/** duong dan /gui-mail/<nhanh> (menu nhanh ben trai) <-> man */
+const NHANH: Record<string, Tab> = { "bao-cao-ky": "bao_cao_ky", "nhac-dat-hang": "nhac_dat_hang", "bao-cao-gui": "bao_cao_gui", "hang-doi": "hang_doi" };
+const TEN_TAB: Record<Tab, string> = { bao_cao_ky: "Báo cáo kỳ", nhac_dat_hang: "Nhắc đặt hàng", bao_cao_gui: "Báo cáo gửi", hang_doi: "Hàng đợi mail" };
 /** 4 pham vi gui (chu he thong 2026-12-20) - khop PHAM_VI o backend routes/mail.ts */
 type PhamVi = "tat_ca" | "can_dat" | "phat_sinh" | "chon";
 const PV_NHAN: Record<PhamVi, [string, string]> = {
@@ -43,18 +47,29 @@ const KET_NOI: Record<string, string> = { ok: "Đã kết nối hộp thư gửi
   thieu_refresh: "Google không trả quyền dài hạn — gỡ quyền app ở tài khoản Google rồi kết nối lại.", thieu_quyen_gui: "Chưa tick quyền gửi mail ở màn Google.", loi_email: "Không đọc được địa chỉ hộp thư." };
 const gioNgan = (s?: string | null) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}` : "");
 
+/** /gui-mail (khong nhanh, vd quay ve tu Google) -> mo nhanh hop voi ky: da chot = Bao cao ky, dang mo = Nhac dat hang */
 export default function GuiMail() {
-  const { ky, daChot } = useKy();
+  const { nhanh } = useParams();
+  const { search } = useLocation();
+  const { daChot, tai } = useKy();
+  const tab = NHANH[nhanh ?? ""];
+  if (!tab) return tai ? null : <Navigate to={`/gui-mail/${daChot ? "bao-cao-ky" : "nhac-dat-hang"}${search}`} replace />;
+  return <ManGuiMail key={tab} tab={tab} />;
+}
+function ManGuiMail({ tab }: { tab: Tab }) {
+  const { ky } = useKy();
+  const nav = useNavigate();
+  const { search } = useLocation();
+  const setTab = (t: Tab) => nav(`/gui-mail/${Object.keys(NHANH).find((k) => NHANH[k] === t)}${search}`);
   const { nhap, quanTri } = useQuyen();
   const toast = useToast();
   const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(daChot ? "bao_cao_ky" : "nhac_dat_hang");
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [xem, setXem] = useState<{ src: string; tieu: string } | null>(null);
   const [xacNhan, setXacNhan] = useState(false);
   const [dang, setDang] = useState(false);
-  useEffect(() => { setTab(daChot ? "bao_cao_ky" : "nhac_dat_hang"); setChon(new Set()); }, [ky, daChot]);
+  useEffect(() => { setChon(new Set()); }, [ky]);
   useEffect(() => {   // ket qua quay ve tu Google (?ket_noi=...)
     const k = sp.get("ket_noi");
     if (k) { toast(KET_NOI[k] ?? k); const n = new URLSearchParams(sp); n.delete("ket_noi"); setSp(n, { replace: true }); }
@@ -69,9 +84,7 @@ export default function GuiMail() {
   const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: ThuMail[] }>(`/mail?ky=${ky}`), enabled: !!ky,
     refetchInterval: (q) => ((q.state.data?.rows ?? []).some((x) => x.trang_thai === "cho") ? 15000 : false) });
   const demHd = useMemo(() => { const d: Record<string, number> = {}; for (const x of hd.data?.rows ?? []) d[x.trang_thai] = (d[x.trang_thai] ?? 0) + 1; return d; }, [hd.data]);
-  useThanhTren({ tieuDe: "Gửi mail nhân viên", tabs: [
-    { k: "bao_cao_ky", l: "Báo cáo kỳ" }, { k: "nhac_dat_hang", l: "Nhắc đặt hàng" }, { k: "bao_cao_gui", l: "Báo cáo gửi" }, { k: "hang_doi", l: "Hàng đợi", c: demHd.cho || demHd.loi || null, red: !!demHd.loi },
-  ], tab, onTab: (k) => { setTab(k as Tab); setChon(new Set()); } }, [tab, demHd.cho, demHd.loi]);
+  useThanhTren({ tieuDe: TEN_TAB[tab] }, [tab]);
 
   const lamMoi = () => { qc.invalidateQueries({ queryKey: ["mail-nguoi"] }); qc.invalidateQueries({ queryKey: ["mail-hang-doi"] }); qc.invalidateQueries({ queryKey: ["mail-dot"] }); qc.invalidateQueries({ queryKey: ["gmail-tt"] }); };
   const t = tt.data;
@@ -178,6 +191,7 @@ export default function GuiMail() {
         {nn.data?.chan && <div className="ghichu" style={{ marginBottom: 10 }}><b>Không gửi được loại này:</b> {nn.data.chan}</div>}
         <BangDemo id={`mail-${loai}`} cot={cotNguoi} dong={rows} tieuDe={loai === "bao_cao_ky" ? "Người nhận báo cáo kỳ" : "Tất cả KTV trong kỳ"} khoa={(r) => r.id_ktv}
           chon={nhap ? chon : undefined} onChon={nhap ? setChon : undefined} soDongTrang={[20, 50, 100, 200]} tenFile={`nguoi-nhan-mail-${loai}-${ky}`}
+          xuatRieng={async (rs) => { const n = await taiExcelCanMua(ky!, "", rs.map((r) => r.id_ktv)); return `Đã tải Excel 3 sheet: ${n.ktv} KTV · ${n.ca} ca có doanh thu · ${n.tien_ve} dòng tiền về`; }}
           bam={(r) => setXem({ src: `/api/mail/xem-mau?ky=${ky}&loai=${loai}&id=${encodeURIComponent(r.id_ktv)}`, tieu: `Xem trước mail · ${r.id_ktv}` })}
           chanCot={(rs) => ({ can_dat: tien(rs.reduce((s, x) => s + x.can_dat, 0)) })}
           trong={nn.isLoading ? "Đang tải…" : "Không có KTV nào có số liệu trong kỳ"} />
