@@ -79,6 +79,8 @@ gửi được nhiều lần / kỳ, mặc định gửi cả người đã nh�
 (huỷ mail chờ trước nếu muốn gửi số mới). Khung xác nhận ghi rõ sẽ gửi bao nhiêu / tổng, và số người KHÔNG gửi kèm lý do (đã nhận, đang chờ, thiếu email). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
 người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
+**2 dòng kết của mail** (v0.021): "Còn thiếu cần đặt hàng" (Cần đặt, 0 nếu đã đủ) và "Tiền lũy kế sang tháng MM/YYYY" (= Nợ chốt kỳ, số âm giữ dấu trừ); không dùng chữ "mua dư".
+Báo cáo kỳ luôn có cả 2 dòng; mail nhắc cho người còn thiếu chỉ có dòng đầu.
 **File Excel cần mua** (v0.020): nút ↓ Excel ở Tổng hợp KTV, Gửi mail → Nhắc đặt hàng và Báo cáo kỳ tải 1 file 3 sheet, đúng các KTV đang lọc trên bảng: *Cần mua* (1 dòng / KTV) · *Chi tiết ca CRM*
 (ca có doanh thu khác 0, kèm Phải mua + lý do không phải mua) · *Chi tiết tiền về* (phiếu thu gắn được KTV + cắt mã / trừ lương / điều chỉnh, cột "Tính vào đã mua").
 Cộng theo KTV ở sheet 2, 3 khớp sheet 1. Phiếu chưa gắn được KTV không nằm trong file (xem màn Tiền về). Lấy số từ app, không tính lại trong Excel.

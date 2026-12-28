@@ -1,5 +1,13 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.021 (không cần mã Mây: chỉ sửa chữ trong mail, không đổi luồng, quy trình, cách tính) · Mail bỏ chữ "mua dư", tách 2 dòng
+
+**Yêu cầu (nguyên văn):** "các tài khoản không cần mua không để là "mua dư" => vẫn tách thành 2: Còn thiếu cần đặt hàng: 0 · Tiền lũy kế sang tháng: -14xxxxxx" (kèm ảnh mail vietnv.hn).
+
+**Đã làm:** cả 2 mẫu mail (nhắc đặt hàng, báo cáo kỳ) dùng chung 2 dòng kết: "Còn thiếu cần đặt hàng" và "Tiền lũy kế sang tháng <kỳ sau>" (giữ dấu âm); lời cuối mail bỏ chữ "mua dư".
+
+**Kiểm thử:** typecheck + build sạch; xem mail trên D1 tạm dữ liệu giả: người không cần mua, người còn thiếu, báo cáo kỳ đã chốt.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.020 (không cần mã Mây: định dạng file xuất, không đổi luồng, quy trình, cách tính) · File Excel cần mua 3 sheet + menu nhánh Gửi mail
 
 **Yêu cầu (nguyên văn):** "file excel danh sách cần mua, tạo cho tôi giao diện excel đẹp khi tải về, kèm 2 sheet, chi tiết ca CRM phát sinh dt + tiền về chi tiết" · "sao tôi vào mục báo cáo kỳ tải excel về vẫn chưa có"

@@ -60,6 +60,11 @@ const bangCa = (n: NguoiMail) => bangNho("Ca DVBH tính tiền linh kiện", ["M
 const bangTv = (n: NguoiMail) => bangNho("Phiếu thu đã ghi nhận mua linh kiện", ["Ngày", "Số CT", "Số tiền"],
   n.tien_ve.filter((t) => t.loai === "mua").sort((a, b) => a.ngay_ht.localeCompare(b.ngay_ht)).map((t) => [ngay(t.ngay_ht), t.so_ct, tien(t.tinh)]), 40, [2]);
 
+/** 2 dong ket cua mail (chu he thong 28/12/2026: khong ghi "mua du" -> tach "Con thieu can dat hang" va "Tien luy ke sang thang", so am giu dau tru) */
+const dongKet = (g: ThongTinGui, d: NguoiMail["dong"]): [string, string, boolean?][] => [
+  ["Còn thiếu cần đặt hàng", tien(d.can_dat), true],
+  [`Tiền lũy kế sang tháng ${thang(kyCong(g.ky, 1))}`, tien(Math.round(d.no_chot) || 0), true],   // || 0: khong hien "-0"
+];
 export function mauBaoCaoKy(g: ThongTinGui, n: NguoiMail) {
   const d = n.dong;
   const tieu_de = `Tiền linh kiện cần mua kỳ ${thang(g.ky)} — ${n.id_ktv}`;
@@ -71,12 +76,11 @@ export function mauBaoCaoKy(g: ThongTinGui, n: NguoiMail) {
     ["Tổng phải mua kỳ này", tien(d.tong_can_mua)],
     [`Đã mua (tiền về ${ngay(g.khoang_tv[0])} – ${ngay(g.khoang_tv[1])}${d.cat_ma ? " + cắt mã" : ""})`, tien(d.da_mua)],
     ...(d.tru_luong ? [["Trừ lương", tien(d.tru_luong)] as [string, string]] : []),
-    ["Còn thiếu chốt kỳ (âm = mua dư)", tien(d.no_chot)],
-    ["Cần đặt hàng thêm", tien(d.can_dat), true],
+    ...dongKet(g, d),
   ];
   const cuoi = d.can_dat > 0
     ? `Anh/chị vui lòng đặt mua thêm linh kiện trị giá <b>${tien(d.can_dat)}</b>. Số còn thiếu sẽ chuyển sang kỳ ${thang(kyCong(g.ky, 1))}.`
-    : "Kỳ này anh/chị đã mua đủ linh kiện theo doanh thu. Phần mua dư (nếu có) được trừ vào kỳ sau.";
+    : "Kỳ này anh/chị đã mua đủ linh kiện theo doanh thu. Tiền lũy kế âm được trừ vào tiền phải mua kỳ sau.";
   return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} Trung tâm gửi số liệu tiền linh kiện phải mua theo doanh thu DVBH kỳ <b>${thang(g.ky)}</b> (đã chốt).<br><br>${quyTacKy(g)}`, bang, cuoi, bangCa(n) + bangTv(n), g.link) };
 }
 
@@ -92,10 +96,10 @@ export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
     ...(d.dieu_chinh ? [["Điều chỉnh", tien(d.dieu_chinh)] as [string, string]] : []),
     [`Đã mua (${tvKhoang}${d.cat_ma ? " + cắt mã" : ""})`, tien(d.da_mua)],
     ...(d.tru_luong ? [["Trừ lương", tien(d.tru_luong)] as [string, string]] : []),
-    thieu ? ["Còn thiếu cần đặt hàng", tien(d.can_dat), true] : d.no_chot < 0 ? ["Đã mua dư", tien(-d.no_chot), true] : ["Còn thiếu cần đặt hàng", tien(0), true],
+    ...(thieu ? dongKet(g, d).slice(0, 1) : dongKet(g, d)),
   ];
   const loiNhac = thieu ? `Anh/chị vui lòng đặt mua thêm và chuyển tiền trước hết ngày <b>${ngay(g.khoang_tv[1])}</b> để được tính vào kỳ ${thang(g.ky)}.`
-    : `Đến nay anh/chị đã mua đủ linh kiện theo doanh thu, chưa cần đặt thêm.${d.no_chot < 0 ? " Phần mua dư khi chốt kỳ được trừ vào kỳ sau." : ""}`;
+    : `Đến nay anh/chị đã mua đủ linh kiện theo doanh thu, chưa cần đặt thêm.${d.no_chot < 0 ? " Tiền lũy kế âm khi chốt kỳ được trừ vào tiền phải mua kỳ sau." : ""}`;
   return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} đây là số <b>tạm tính</b> tiền linh kiện phải mua kỳ <b>${thang(g.ky)}</b>.<br><br>${quyTacKy(g)}`, bang,
     `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, bangCa(n), g.link) };
 }
