@@ -1,5 +1,17 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.022 (không cần mã Mây: thêm file kèm mail, không đổi luồng, quy trình, cách tính) · Đính kèm 2 file Excel vào mail từng KTV
+
+**Yêu cầu (nguyên văn):** "khi gửi mail có thể đính kèm 2 file excel danh sách ca CRM phát sinh doanh thu và danh sách tiền về trong tháng của KTV đó không?" → "Làm theo đề xuất · Kèm 2 file, bỏ Diễn giải,
+thử ở máy; chưa commit hay deploy" · "2 file gửi kèm cũng cần làm mẫu đẹp".
+
+**Đã làm:** mỗi mail kèm file `ca-CRM-<ID>-<kỳ>.xlsx` và `tien-ve-<ID>-<kỳ>.xlsx`, cùng mẫu với file 3 sheet; khung gửi có ô "Đính kèm chi tiết Excel" (mặc định bật); xem trước mail và Báo cáo gửi tải được file;
+mail ghi tên file + số dòng, không có dữ liệu ghi "không phát sinh". Thêm bảng `mail_dinh_kem` (migration 0008). Không đưa diễn giải chuyển khoản vào file.
+
+**Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11, chế độ thử: 202 mail · 312 file, 0 file lệch số với app; dựng thư Gmail rồi đọc ngược lại file khớp từng byte; mở bằng Excel thật; mất file → báo lỗi, không gửi.
+
+**Còn dở:** chưa commit / deploy; khi deploy phải chạy migration 0008 trên D1 thật trước; chưa gửi thử qua Gmail thật.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.021 (không cần mã Mây: chỉ sửa chữ trong mail, không đổi luồng, quy trình, cách tính) · Mail bỏ chữ "mua dư", tách 2 dòng
 
 **Yêu cầu (nguyên văn):** "các tài khoản không cần mua không để là "mua dư" => vẫn tách thành 2: Còn thiếu cần đặt hàng: 0 · Tiền lũy kế sang tháng: -14xxxxxx" (kèm ảnh mail vietnv.hn).

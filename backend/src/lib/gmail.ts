@@ -19,15 +19,25 @@ const b64url = (s: string) => b64utf8(s).replace(/\+/g, "-").replace(/\//g, "_")
 /** Tieu de / ten hien thi tieng Viet theo RFC 2047 */
 const maHoaDau = (s: string) => `=?UTF-8?B?${b64utf8(s)}?=`;
 
-/** Thu MIME HTML (UTF-8, base64 tung 76 ky tu) -> chuoi raw base64url cho Gmail API */
-export function dungThu(x: { tu: string; tenTu: string; den: string; tieuDe: string; html: string }) {
+export interface TepGui { ten_file: string; noi_dung: string }   // noi_dung = base64
+/** Thu MIME HTML (UTF-8, base64 tung 76 ky tu), co file kem -> multipart/mixed -> chuoi raw base64url cho Gmail API */
+export function dungThu(x: { tu: string; tenTu: string; den: string; tieuDe: string; html: string; tep?: TepGui[] }) {
   const than = b64utf8(x.html).replace(/.{76}/g, "$&\r\n");
   const den = x.den.replace(/[\r\n<>,;]/g, "");   // chong chen tieu de thu
   const thu = [
     `From: ${maHoaDau(x.tenTu)} <${x.tu}>`, `To: ${den}`, `Subject: ${maHoaDau(x.tieuDe)}`,
-    "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", than,
+    "MIME-Version: 1.0", ...(x.tep?.length ? coTep(than, x.tep) : ["Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", than]),
   ].join("\r\n");
   return b64url(thu);
+}
+
+function coTep(than: string, tep: TepGui[]) {
+  const ranh = `3t_${crypto.randomUUID().replace(/-/g, "")}`;
+  return [`Content-Type: multipart/mixed; boundary="${ranh}"`, "",
+    `--${ranh}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", than,
+    ...tep.flatMap((t) => { const ten = t.ten_file.replace(/[^A-Za-z0-9._-]/g, "_"); return [`--${ranh}`, `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${ten}"`,
+      "Content-Transfer-Encoding: base64", `Content-Disposition: attachment; filename="${ten}"`, "", t.noi_dung.replace(/.{76}/g, "$&\r\n")]; }),
+    `--${ranh}--`, ""];
 }
 
 async function layAccessToken(env: Env, db: D1Database): Promise<{ token: string; email: string }> {
@@ -53,7 +63,7 @@ export async function xuLyHangDoi(env: Env, gioiHan = LO_MOI_LAN) {
   const daGuiHomNay = (await db.prepare("SELECT COUNT(*) AS n FROM mail_hang_doi WHERE trang_thai = 'da_gui' AND che_do = 'that' AND gui_luc >= ?")
     .bind(`${homNay} 00:00:00`).first<{ n: number }>())?.n ?? 0;
   const conLai = that ? Math.max(0, GIOI_HAN_NGAY - daGuiHomNay) : gioiHan;
-  const ds = (await db.prepare(`SELECT id, den, ten, tieu_de, html, so_lan FROM mail_hang_doi
+  const ds = (await db.prepare(`SELECT id, dot, id_ktv, den, ten, tieu_de, html, so_lan, so_dinh_kem FROM mail_hang_doi
       WHERE trang_thai IN ('cho', 'loi') AND so_lan < ? AND hen_gio <= ? ORDER BY hen_gio, id LIMIT ?`)
     .bind(SO_LAN_TOI_DA, luc, Math.min(gioiHan, conLai)).all()).results as any[];
   if (!ds.length) return { gui: 0, loi: 0, bo_qua: conLai === 0 ? "DAT_GIOI_HAN_NGAY" : null };
@@ -69,11 +79,15 @@ export async function xuLyHangDoi(env: Env, gioiHan = LO_MOI_LAN) {
   let gui = 0, loi = 0;
   for (const x of ds) {
     try {
-      let gmailId = "THU";
+      let gmailId = "THU", tep: TepGui[] = [];
+      if (x.so_dinh_kem) {   // thieu file -> bao loi, khong gui mail noi "co dinh kem" ma khong co
+        tep = (await db.prepare("SELECT ten_file, noi_dung FROM mail_dinh_kem WHERE dot = ? AND id_ktv = ? ORDER BY loai").bind(x.dot, x.id_ktv).all<TepGui>()).results;
+        if (tep.length !== x.so_dinh_kem) throw new Error(`THIEU_FILE_DINH_KEM: có ${tep.length} / ${x.so_dinh_kem} file`);
+      }
       if (that && tk) {
         const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
           method: "POST", headers: { Authorization: `Bearer ${tk.token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ raw: dungThu({ tu: tk.email, tenTu: "Mua linh kiện DVBH 3T", den: x.den, tieuDe: x.tieu_de, html: x.html }) }),
+          body: JSON.stringify({ raw: dungThu({ tu: tk.email, tenTu: "Mua linh kiện DVBH 3T", den: x.den, tieuDe: x.tieu_de, html: x.html, tep }) }),
         });
         if (!r.ok) throw new Error(`GMAIL_${r.status}: ${(await r.text()).slice(0, 200)}`);
         gmailId = ((await r.json()) as { id: string }).id;

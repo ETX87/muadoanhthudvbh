@@ -5,7 +5,8 @@
  * Khung HTML inline style chep tu app tinh luong (lib/mauMail.ts) - doc tot tren dien thoai / Gmail; moi gia tri qua esc().
  */
 import { kyCong } from "./ky";
-import type { CaTinh, DongKtv, TienVeTinh } from "./tinh";
+import type { CaTinh, DongKtv, KhoanKhac, TienVeTinh } from "./tinh";
+import type { TepKem } from "./mailDinhKem";
 
 export const LOAI_MAIL: Record<string, string> = { bao_cao_ky: "Báo cáo kỳ (sau chốt)", nhac_dat_hang: "Nhắc cần đặt hàng (giữa kỳ)", thu: "Mail thử" };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -32,18 +33,20 @@ ${link && /^https:\/\//.test(link) ? `<p style="margin:16px 0 4px;text-align:cen
 }
 
 /** Bang nho (ca / phieu thu) - toi da `toiDa` dong, con lai ghi "+ N dong" */
-function bangNho(tieu: string, cot: string[], dong: string[][], toiDa = 60, canPhai: number[] = []) {
+function bangNho(tieu: string, cot: string[], dong: string[][], toiDa = 60, canPhai: number[] = [], coTep = false) {
   if (!dong.length) return "";
   const th = cot.map((c, i) => `<th style="padding:6px 4px;text-align:${canPhai.includes(i) ? "right" : "left"};font-weight:600;color:#6e6e73;font-size:12px;border-bottom:1px solid #e5e5ea">${esc(c)}</th>`).join("");
   const td = dong.slice(0, toiDa).map((r) => `<tr>${r.map((v, i) => `<td style="padding:5px 4px;text-align:${canPhai.includes(i) ? "right" : "left"};border-bottom:1px solid #f2f2f5;font-size:12.5px;color:#1d1d1f">${esc(v)}</td>`).join("")}</tr>`).join("");
-  const them = dong.length > toiDa ? `<p style="margin:4px 0 0;color:#86868b;font-size:12px">+ ${dong.length - toiDa} dòng nữa — xem đầy đủ trên app.</p>` : "";
+  const them = dong.length > toiDa ? `<p style="margin:4px 0 0;color:#86868b;font-size:12px">+ ${dong.length - toiDa} dòng nữa${coTep ? " — xem đầy đủ trong file Excel đính kèm" : ""}.</p>` : "";
   return `<h3 style="margin:18px 0 6px;font-size:15px;color:#1d1d1f">${esc(tieu)}</h3><table style="width:100%;border-collapse:collapse">${`<tr>${th}</tr>`}${td}</table>${them}`;
 }
 
 export interface NguoiMail {
   id_ktv: string; ten: string | null; email: string;
   dong: Pick<DongKtv, "du_kt" | "so_ca" | "dt_lk" | "can_mua_ca" | "dieu_chinh" | "tong_can_mua" | "tien_ve" | "cat_ma" | "da_mua" | "tru_luong" | "no_chot" | "can_dat">;
-  ca: CaTinh[]; tien_ve: TienVeTinh[];
+  ca: CaTinh[]; tien_ve: TienVeTinh[]; khoan: KhoanKhac[];
+  /** file Excel kem mail (ke ca loai khong phat sinh, so_dong = 0) - khong co = gui khong kem */
+  tep?: TepKem[];
 }
 export interface ThongTinGui { ky: string; khoang_dt: [string, string]; khoang_tv: [string, string]; link?: string;
   /** ngay moi nhat THAT SU co du lieu trong ky (ca CRM hoan thanh / phieu thu hach toan) - khong lay "hom nay": sau ngay 25 van con tien ve den cuoi thang */
@@ -56,9 +59,12 @@ const quyTacKy = (g: ThongTinGui) => `<b>Kỳ ${thang(g.ky)} tính như sau:</b>
 const tenGon = (n: NguoiMail) => (n.ten ?? "").replace(/^\([^)]*\)\s*/, "").trim() || n.id_ktv;
 const chao = (n: NguoiMail) => `Chào <b>${esc(tenGon(n))}</b> (${esc(n.id_ktv)}),`;
 const bangCa = (n: NguoiMail) => bangNho("Ca DVBH tính tiền linh kiện", ["Mã ca", "Hoàn thành", "DT linh kiện", "Phải mua"],
-  n.ca.filter((c) => c.can_mua > 0).sort((a, b) => a.hoan_thanh.localeCompare(b.hoan_thanh)).map((c) => [c.id, ngay(c.hoan_thanh), tien(c.dt_lk), tien(c.can_mua)]), 60, [2, 3]);
+  n.ca.filter((c) => c.can_mua > 0).sort((a, b) => a.hoan_thanh.localeCompare(b.hoan_thanh)).map((c) => [c.id, ngay(c.hoan_thanh), tien(c.dt_lk), tien(c.can_mua)]), 60, [2, 3], !!n.tep);
 const bangTv = (n: NguoiMail) => bangNho("Phiếu thu đã ghi nhận mua linh kiện", ["Ngày", "Số CT", "Số tiền"],
-  n.tien_ve.filter((t) => t.loai === "mua").sort((a, b) => a.ngay_ht.localeCompare(b.ngay_ht)).map((t) => [ngay(t.ngay_ht), t.so_ct, tien(t.tinh)]), 40, [2]);
+  n.tien_ve.filter((t) => t.loai === "mua").sort((a, b) => a.ngay_ht.localeCompare(b.ngay_ht)).map((t) => [ngay(t.ngay_ht), t.so_ct, tien(t.tinh)]), 40, [2], !!n.tep);
+/** Khoi "File dinh kem" trong mail: ten file + so dong, loai khong co du lieu ghi ro "khong phat sinh" */
+const khoiTep = (n: NguoiMail) => (!n.tep ? "" : `<div style="margin:16px 0 4px;padding:12px 14px;background:#f5f5f7;border-radius:12px;font-size:13px;line-height:1.7;color:#3a3a3c"><b style="color:#1d1d1f">File Excel đính kèm</b>${n.tep.map((t) =>
+  `<br>• ${esc(t.nhan)}: ${t.so_dong ? `<b>${t.so_dong} dòng</b> (${esc(t.ten_file)})` : "không phát sinh"}`).join("")}</div>`);
 
 /** 2 dong ket cua mail (chu he thong 28/12/2026: khong ghi "mua du" -> tach "Con thieu can dat hang" va "Tien luy ke sang thang", so am giu dau tru) */
 const dongKet = (g: ThongTinGui, d: NguoiMail["dong"]): [string, string, boolean?][] => [
@@ -81,7 +87,7 @@ export function mauBaoCaoKy(g: ThongTinGui, n: NguoiMail) {
   const cuoi = d.can_dat > 0
     ? `Anh/chị vui lòng đặt mua thêm linh kiện trị giá <b>${tien(d.can_dat)}</b>. Số còn thiếu sẽ chuyển sang kỳ ${thang(kyCong(g.ky, 1))}.`
     : "Kỳ này anh/chị đã mua đủ linh kiện theo doanh thu. Tiền lũy kế âm được trừ vào tiền phải mua kỳ sau.";
-  return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} Trung tâm gửi số liệu tiền linh kiện phải mua theo doanh thu DVBH kỳ <b>${thang(g.ky)}</b> (đã chốt).<br><br>${quyTacKy(g)}`, bang, cuoi, bangCa(n) + bangTv(n), g.link) };
+  return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} Trung tâm gửi số liệu tiền linh kiện phải mua theo doanh thu DVBH kỳ <b>${thang(g.ky)}</b> (đã chốt).<br><br>${quyTacKy(g)}`, bang, cuoi, khoiTep(n) + bangCa(n) + bangTv(n), g.link) };
 }
 
 export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
@@ -101,7 +107,7 @@ export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
   const loiNhac = thieu ? `Anh/chị vui lòng đặt mua thêm và chuyển tiền trước hết ngày <b>${ngay(g.khoang_tv[1])}</b> để được tính vào kỳ ${thang(g.ky)}.`
     : `Đến nay anh/chị đã mua đủ linh kiện theo doanh thu, chưa cần đặt thêm.${d.no_chot < 0 ? " Tiền lũy kế âm khi chốt kỳ được trừ vào tiền phải mua kỳ sau." : ""}`;
   return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} đây là số <b>tạm tính</b> tiền linh kiện phải mua kỳ <b>${thang(g.ky)}</b>.<br><br>${quyTacKy(g)}`, bang,
-    `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, bangCa(n), g.link) };
+    `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, khoiTep(n) + bangCa(n), g.link) };
 }
 
 export function mauThu(email: string) {

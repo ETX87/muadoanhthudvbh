@@ -11,6 +11,7 @@ import { kyHopLe, nowVN, khoangDoanhThu, khoangTienVe } from "../lib/ky";
 import { encryptSecret } from "../lib/secretBox";
 import { SCOPE_GMAIL, cheDoThat, xuLyHangDoi } from "../lib/gmail";
 import { LOAI_MAIL, mauBaoCaoKy, mauNhacDatHang, mauThu, type NguoiMail, type ThongTinGui } from "../lib/mauMail";
+import { b64Tep, dsTep, taoTep } from "../lib/mailDinhKem";
 import { tinhKy } from "../lib/tinh";
 
 type C = Context<{ Bindings: Env }>;
@@ -36,6 +37,8 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
   const caTheo = new Map<string, typeof kq.ca>(), tvTheo = new Map<string, typeof kq.tien_ve>();
   for (const c of kq.ca) { const k = (c.id_ktv || "").toLowerCase(); caTheo.set(k, [...(caTheo.get(k) ?? []), c]); }
   for (const t of kq.tien_ve) if (t.id_ktv) { const k = t.id_ktv.toLowerCase(); tvTheo.set(k, [...(tvTheo.get(k) ?? []), t]); }
+  const khoanTheo = new Map<string, typeof kq.khoan>();
+  for (const x of kq.khoan) { const k = x.id_ktv.toLowerCase(); khoanTheo.set(k, [...(khoanTheo.get(k) ?? []), x]); }
   const chot = new Map(chotRs.results.map((x) => [String(x.id_ktv).toLowerCase(), x]));
   const ds: NguoiMail[] = [];
   for (const d of kq.ktv) {
@@ -48,7 +51,7 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
     // ca 2 loai: MOI KTV dang hoat dong co so lieu trong ky, ke ca da mua du (chu he thong 28/12/2026 "tong ds phai co du het") - gui cho ai la do pham vi luc bam gui
     if (!(dong.du_kt || dong.so_ca || dong.tong_can_mua || dong.da_mua || dong.tru_luong)) continue;
     const e = email.get(k);
-    ds.push({ id_ktv: d.id_ktv, ten: d.ten ?? e?.ten ?? null, email: String(e?.email ?? "").trim(), dong, ca: caTheo.get(k) ?? [], tien_ve: tvTheo.get(k) ?? [] });
+    ds.push({ id_ktv: d.id_ktv, ten: d.ten ?? e?.ten ?? null, email: String(e?.email ?? "").trim(), dong, ca: caTheo.get(k) ?? [], tien_ve: tvTheo.get(k) ?? [], khoan: khoanTheo.get(k) ?? [] });
   }
   ds.sort((a, b) => b.dong.can_dat - a.dong.can_dat || a.id_ktv.localeCompare(b.id_ktv));
   const link = /^https:\/\//.test(env.LINHKIEN_API_BASE ?? "") ? env.LINHKIEN_API_BASE : undefined;
@@ -66,7 +69,10 @@ function trongPhamVi(n: NguoiMail, pv: string, chon: Set<string> | null) {
 }
 /** Mail nhac gui duoc NHIEU LAN trong ky (so moi moi lan) -> mac dinh gui ca nguoi da nhan; bao cao ky chi 1 lan -> mac dinh bo qua nguoi da nhan (chu he thong 2026-12-28) */
 const guiLaiMacDinh = (loai: string) => loai === "nhac_dat_hang";
-const mau = (loai: string, g: ThongTinGui, n: NguoiMail) => (loai === "bao_cao_ky" ? mauBaoCaoKy(g, n) : mauNhacDatHang(g, n));
+const mau = (loai: string, g: ThongTinGui, n0: NguoiMail, kem = true, n: NguoiMail = kem ? { ...n0, tep: dsTep(g, n0) } : n0) => (loai === "bao_cao_ky" ? mauBaoCaoKy(g, n) : mauNhacDatHang(g, n));
+
+const traTep = (ten: string, b: Uint8Array) => new Response(b, { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "Content-Disposition": `attachment; filename="${ten}"`, "Cache-Control": "no-store" } });
 
 export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   r.get("/gmail/trang-thai", async (c: C) => {
@@ -123,6 +129,17 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     return c.json({ chan, che_do: cheDoThat(c.env) ? "that" : "thu", rows: ds.map((n) => ({ id_ktv: n.id_ktv, ten: n.ten, email: n.email || null, email_hop_le: emailHopLe(n.email),
       so_ca: n.dong.so_ca, phat_sinh: phatSinh(n), tong_can_mua: n.dong.tong_can_mua, da_mua: n.dong.da_mua, no_chot: n.dong.no_chot, can_dat: n.dong.can_dat, mail: gm.get(n.id_ktv.toLowerCase()) ?? null })) });
   });
+  /** Xem truoc file Excel se kem cho 1 nguoi: khong co ?tep = danh sach, co = tai file (tao tai cho, khong luu) */
+  r.get("/mail/xem-dinh-kem", async (c: C) => {
+    const ky = c.req.query("ky"), loai = c.req.query("loai") ?? "", id = (c.req.query("id") ?? "").toLowerCase(), tep = c.req.query("tep");
+    if (!kyHopLe(ky) || !LOAI_GUI.includes(loai)) return c.json({ error: "THAM_SO_SAI" }, 400);
+    const { ds, g } = await nguoiNhan(c.env, ky, loai), n = ds.find((x) => x.id_ktv.toLowerCase() === id);
+    if (!n) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+    const co = dsTep(g, n).filter((x) => x.so_dong);
+    if (!tep) return c.json({ rows: co });
+    const t = co.find((x) => x.loai === tep);
+    return t ? traTep(t.ten_file, await taoTep(g, n, t.loai)) : c.json({ error: "KHONG_TIM_THAY" }, 404);
+  });
   /** Xem truoc mail cua 1 nguoi (HTML, hien trong iframe sandbox) */
   r.get("/mail/xem-mau", async (c: C) => {
     const ky = c.req.query("ky"), loai = c.req.query("loai") ?? "", id = (c.req.query("id") ?? "").toLowerCase();
@@ -135,7 +152,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   /** Len lich 1 dot: chot noi dung, xep hang doi. pham_vi (PHAM_VI; cu: co ids = "chon", khong = "tat_ca"). gui_lai=false -> bo qua nguoi da gui (thieu = guiLaiMacDinh);
    *  nguoi dang co mail CHO luon bo qua (tranh 2 thu cung luc). Tra ve so bo qua tung loai de man hinh bao ro */
   r.post("/mail/len-lich", async (c: C) => {
-    const b = await c.req.json<{ ky: string; loai: string; pham_vi?: string; ids?: string[]; hen_gio?: string | null; gui_lai?: boolean }>();
+    const b = await c.req.json<{ ky: string; loai: string; pham_vi?: string; ids?: string[]; hen_gio?: string | null; gui_lai?: boolean; dinh_kem?: boolean }>();
     const pv = b.pham_vi ?? (Array.isArray(b.ids) && b.ids.length ? "chon" : "tat_ca");
     if (!kyHopLe(b.ky) || !LOAI_GUI.includes(b.loai) || !(PHAM_VI as readonly string[]).includes(pv)) return c.json({ error: "THAM_SO_SAI" }, 400);
     if (pv === "chon" && !(Array.isArray(b.ids) && b.ids.length)) return c.json({ error: "CHUA_CHON_NGUOI" }, 400);
@@ -158,12 +175,22 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const gui = coEmail.filter((x) => !laCho(x) && !laBoQua(x));
     if (!gui.length) return c.json({ error: "KHONG_CO_THU_NAO", chi_tiet: `${thieu} người thiếu email, ${boQua} người đã gửi, ${choSan} người đang có mail chờ` }, 400);
     const dot = `${b.ky}-${b.loai}-${luc.replace(/\D/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;   // duoi ngau nhien: 2 dot cung giay khong gop chung
-    const st = gui.map((x) => { const m = mau(b.loai, g, x);
-      return db.prepare(`INSERT INTO mail_hang_doi (dot, ky, loai, id_ktv, den, ten, tieu_de, html, so_tien, hen_gio, tao_boi, tao_luc) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
-        .bind(dot, b.ky, b.loai, x.id_ktv, x.email, x.ten, m.tieu_de, m.html, m.so_tien, hen, u.email, luc); });
-    for (let i = 0; i < st.length; i += 100) await db.batch(st.slice(i, i + 100));
+    const kem = b.dinh_kem !== false;
+    let soTep = 0;
+    // file kem + mail cua 1 nguoi nam CUNG 1 batch (1 giao dich) -> cron khong the gui mail khi file chua luu xong
+    for (let i = 0; i < gui.length; i += 20) {
+      const st: D1PreparedStatement[] = [];
+      for (const x of gui.slice(i, i + 20)) {
+        const m = mau(b.loai, g, x, kem), tep = kem ? dsTep(g, x).filter((t) => t.so_dong) : [];
+        for (const t of tep) st.push(db.prepare("INSERT INTO mail_dinh_kem (dot, id_ktv, loai, ten_file, so_dong, noi_dung) VALUES (?,?,?,?,?,?)").bind(dot, x.id_ktv, t.loai, t.ten_file, t.so_dong, b64Tep(await taoTep(g, x, t.loai))));
+        st.push(db.prepare(`INSERT INTO mail_hang_doi (dot, ky, loai, id_ktv, den, ten, tieu_de, html, so_tien, hen_gio, tao_boi, tao_luc, so_dinh_kem) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .bind(dot, b.ky, b.loai, x.id_ktv, x.email, x.ten, m.tieu_de, m.html, m.so_tien, hen, u.email, luc, tep.length));
+        soTep += tep.length;
+      }
+      await db.batch(st);
+    }
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: `Lên lịch gửi mail: ${LOAI_MAIL[b.loai]}`, ky: b.ky, doi_tuong: dot,
-      sau: { pham_vi: pv, so_thu: gui.length, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu",
+      sau: { pham_vi: pv, so_thu: gui.length, so_file_kem: soTep, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu",
         // ten nguoi KHONG gui theo ly do -> man "Bao cao gui" (dot truoc v0.017 chi co so dem)
         khong_gui: { da_nhan: coEmail.filter(laBoQua).map((x) => x.id_ktv), dang_cho: coEmail.filter(laCho).map((x) => x.id_ktv), thieu_email: trongPham.filter((x) => !emailHopLe(x.email)).map((x) => x.id_ktv) } } });
     if (hen <= luc) c.executionCtx.waitUntil(xuLyHangDoi(c.env).catch((e) => console.error("xu ly hang doi", e)));
@@ -196,11 +223,19 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   });
   r.get("/mail", async (c: C) => {
     const ky = c.req.query("ky"), dot = c.req.query("dot");
-    if (dot) return c.json({ rows: (await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc
+    if (dot) return c.json({ rows: (await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc, so_dinh_kem
       FROM mail_hang_doi WHERE dot = ? ORDER BY id`).bind(dot).all()).results, loai: LOAI_MAIL });
-    const rs = await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc
+    const rs = await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc, so_dinh_kem
       FROM mail_hang_doi ${ky && kyHopLe(ky) ? "WHERE ky = ? OR ky = '000000'" : ""} ORDER BY id DESC LIMIT 3000`).bind(...(ky && kyHopLe(ky) ? [ky] : [])).all();
     return c.json({ rows: rs.results, loai: LOAI_MAIL });
+  });
+  /** File da kem trong 1 mail: khong co ?tep = danh sach, co = tai dung file da gui */
+  r.get("/mail/:id/dinh-kem", async (c: C) => {
+    const tep = c.req.query("tep"), id = Number(c.req.param("id"));
+    const tu = "FROM mail_dinh_kem d JOIN mail_hang_doi m ON m.dot = d.dot AND m.id_ktv = d.id_ktv WHERE m.id = ? AND m.so_dinh_kem > 0";
+    if (!tep) return c.json({ rows: (await c.env.DB.prepare(`SELECT d.loai, d.ten_file, d.so_dong ${tu} ORDER BY d.loai`).bind(id).all()).results });
+    const x = await c.env.DB.prepare(`SELECT d.ten_file, d.noi_dung ${tu} AND d.loai = ?`).bind(id, tep).first<{ ten_file: string; noi_dung: string }>();
+    return x ? traTep(x.ten_file, Uint8Array.from(atob(x.noi_dung), (k) => k.charCodeAt(0))) : c.json({ error: "KHONG_TIM_THAY" }, 404);
   });
   r.get("/mail/:id/xem", async (c: C) => {
     const x = await c.env.DB.prepare("SELECT html FROM mail_hang_doi WHERE id = ?").bind(Number(c.req.param("id"))).first<{ html: string }>();

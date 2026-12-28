@@ -136,3 +136,9 @@ Cách khôi phục: `tao_sql_nap.py thu-202611` → chỉ lấy lệnh `ca_dvbh`
 `frontend/src/lib/excelCanMua.ts` `taiExcelCanMua(ky, den, ids)`: gọi `/tong-hop`, `/ca`, `/tien-ve` rồi dựng 3 sheet bằng `exceljs` (import động, chunk riêng ~940 KB chỉ tải khi bấm).
 Menu nhánh (cấp 3): `NAV[].con[].nhanh` trong `AppShell.tsx`; màn Gửi mail dùng đường dẫn `/gui-mail/<nhac-dat-hang|bao-cao-ky|bao-cao-gui|hang-doi>`, `/gui-mail` tự chuyển theo kỳ.
 `BangDemo` có prop `xuatRieng(rs)` thay nút ↓ Excel mặc định. Không dùng hàm TEXT trong công thức (chuỗi định dạng phụ thuộc vùng của Excel); dòng cộng dùng SUBTOTAL để đổi theo bộ lọc.
+
+## File Excel đính kèm mail (v0.022, 28/12/2026)
+
+- `backend/src/lib/xlsxNho.ts` `taoXlsx`: tạo .xlsx không dùng thư viện (XML + ZIP deflate-raw), ~200 mail / 312 file mất ~1,5 giây ở máy. `mailDinhKem.ts`: `dsTep` (danh sách file + số dòng), `taoTep`.
+- Migration `0008_mail_dinh_kem.sql`: bảng `mail_dinh_kem` (khoá dot + id_ktv + loai, nội dung base64) + cột `mail_hang_doi.so_dinh_kem`. **Phải chạy migration remote TRƯỚC khi deploy v0.022.** File + mail của 1 người ghi chung 1 batch.
+- API: `POST /mail/len-lich` thêm `dinh_kem?` (mặc định true); `GET /mail/xem-dinh-kem?ky&loai&id[&tep=ca|tien]` (xem trước); `GET /mail/:id/dinh-kem[?tep=]` (file đã gửi). `dungThu` có file → multipart/mixed. Lỗi `THIEU_FILE_DINH_KEM` khi số file lưu khác `so_dinh_kem`.
