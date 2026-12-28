@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 28/12/2026 — (chờ mã TDH / 3TNV) · v0.016 (không cần mã Mây: chủ hệ thống xác nhận 28/12) · Sửa mail nhắc đặt hàng tự bỏ qua người đã nhận
+## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.016 (không cần mã Mây: chủ hệ thống xác nhận 28/12) · Sửa mail nhắc đặt hàng tự bỏ qua người đã nhận
 
 **Yêu cầu (nguyên văn):** "ngày 26/12 tôi đã gửi ds cần mua 1 loạt sao mail này lại không thấy trong danh sách gửi? thuntmctv" → "fix lỗi. không cần mã mây. => sao lại có vụ tự bỏ qua không gửi?"
 
@@ -13,9 +13,11 @@ và chữ đỏ số người không gửi + lý do. Cột Mail hiện số lầ
 **Kiểm thử:** typecheck + build sạch; chạy trên D1 tạm dữ liệu giả, chế độ thử (không gửi mail thật): mặc định gửi cả người đã nhận, bỏ người đang chờ + thiếu email;
 `gui_lai=false` vẫn bỏ người đã nhận; báo cáo kỳ chưa chốt vẫn bị chặn.
 
-**Còn dở:** chưa commit / deploy (chờ mã TDH / 3TNV); 85 người chưa nhận số mới, gửi lại sau khi deploy.
+**Còn dở:** 85 người chưa nhận số mới — chủ hệ thống gửi lại từ màn Gửi mail.
 
-## 26/12/2026 — (chờ mã TDH / 3TNV) · v0.016 (không cần mã Mây: chỉ sửa chữ, không đổi luồng, quy trình) · Ghi rõ khoảng ngày của kỳ trong mail + Tổng hợp
+**Deploy:** 28/12/2026, commit `3818fa1`, Worker version `56732931-8218-4750-8650-594e82957ad4`.
+
+## 26/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.016 (không cần mã Mây: chỉ sửa chữ, không đổi luồng, quy trình) · Ghi rõ khoảng ngày của kỳ trong mail + Tổng hợp
 
 **Yêu cầu (nguyên văn):** "kỳ mua là chốt từ 26 tháng N-1 đến hết 25 tháng N (mới ca CRM) còn tiền về tính từ 1 đến ngày cuối tháng. cần viết rõ để không hiểu
 lầm và xác định đúng khoảng dữ liệu cần xử lý cho mỗi kỳ" (kèm ảnh mail thungoc.mn ghi "đến 26/12/2026").
