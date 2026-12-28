@@ -162,7 +162,9 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
         .bind(dot, b.ky, b.loai, x.id_ktv, x.email, x.ten, m.tieu_de, m.html, m.so_tien, hen, u.email, luc); });
     for (let i = 0; i < st.length; i += 100) await db.batch(st.slice(i, i + 100));
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: `Lên lịch gửi mail: ${LOAI_MAIL[b.loai]}`, ky: b.ky, doi_tuong: dot,
-      sau: { pham_vi: pv, so_thu: gui.length, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu" } });
+      sau: { pham_vi: pv, so_thu: gui.length, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu",
+        // ten nguoi KHONG gui theo ly do -> man "Bao cao gui" (dot truoc v0.017 chi co so dem)
+        khong_gui: { da_nhan: coEmail.filter(laBoQua).map((x) => x.id_ktv), dang_cho: coEmail.filter(laCho).map((x) => x.id_ktv), thieu_email: trongPham.filter((x) => !emailHopLe(x.email)).map((x) => x.id_ktv) } } });
     if (hen <= luc) c.executionCtx.waitUntil(xuLyHangDoi(c.env).catch((e) => console.error("xu ly hang doi", e)));
     return c.json({ ok: true, dot, so_thu: gui.length, hen_gio: hen, thieu_email: thieu, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, che_do: cheDoThat(c.env) ? "that" : "thu" });
   });
@@ -175,8 +177,26 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     return c.json({ ok: true, ...(await xuLyHangDoi(c.env, 5)), che_do: cheDoThat(c.env) ? "that" : "thu" });
   });
 
-  r.get("/mail", async (c: C) => {
+  /** Bao cao tung dot gui cua ky (chu he thong 2026-12-28): dem theo trang thai + ai khong duoc gui (doc tu nhat ky luc len lich). Khong tinh mail "Gui thu cho toi" */
+  r.get("/mail/dot", async (c: C) => {
     const ky = c.req.query("ky");
+    if (!kyHopLe(ky)) return c.json({ error: "THAM_SO_SAI" }, 400);
+    const [dem, nk] = await c.env.DB.batch<any>([
+      c.env.DB.prepare(`SELECT dot, loai, MIN(tao_luc) AS tao_luc, MIN(tao_boi) AS tao_boi, MIN(hen_gio) AS hen_gio, COUNT(*) AS so_thu,
+          SUM(trang_thai = 'da_gui') AS da_gui, SUM(trang_thai = 'cho') AS cho, SUM(trang_thai = 'loi') AS loi, SUM(trang_thai = 'huy') AS huy,
+          SUM(COALESCE(so_tien, 0)) AS tien, MIN(gui_luc) AS gui_tu, MAX(gui_luc) AS gui_den, MAX(CASE WHEN che_do = 'thu' THEN 1 ELSE 0 END) AS la_thu
+        FROM mail_hang_doi WHERE ky = ? AND loai <> 'thu' GROUP BY dot, loai ORDER BY MIN(id) DESC`).bind(ky),
+      c.env.DB.prepare("SELECT doi_tuong, sau FROM nhat_ky WHERE ky = ? AND hanh_dong LIKE 'Lên lịch gửi mail%'").bind(ky),
+    ]);
+    const ten = new Map<string, any>();
+    for (const x of nk.results) { try { ten.set(x.doi_tuong, JSON.parse(x.sau ?? "null")); } catch { /* nhat ky hong: bo qua, van hien so dem */ } }
+    return c.json({ rows: dem.results.map((d: any) => { const s = ten.get(d.dot);
+      return { ...d, pham_vi: s?.pham_vi ?? null, kg_da_nhan: s?.bo_qua_da_gui ?? 0, kg_dang_cho: s?.bo_qua_dang_cho ?? 0, kg_thieu_email: s?.thieu_email ?? 0, khong_gui: s?.khong_gui ?? null }; }) });
+  });
+  r.get("/mail", async (c: C) => {
+    const ky = c.req.query("ky"), dot = c.req.query("dot");
+    if (dot) return c.json({ rows: (await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc
+      FROM mail_hang_doi WHERE dot = ? ORDER BY id`).bind(dot).all()).results, loai: LOAI_MAIL });
     const rs = await c.env.DB.prepare(`SELECT id, dot, ky, loai, id_ktv, den, ten, tieu_de, so_tien, hen_gio, trang_thai, so_lan, loi, gui_luc, che_do, tao_boi, tao_luc
       FROM mail_hang_doi ${ky && kyHopLe(ky) ? "WHERE ky = ? OR ky = '000000'" : ""} ORDER BY id DESC LIMIT 3000`).bind(...(ky && kyHopLe(ky) ? [ky] : [])).all();
     return c.json({ rows: rs.results, loai: LOAI_MAIL });

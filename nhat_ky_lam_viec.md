@@ -1,5 +1,19 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.017 (không cần mã Mây: thêm màn xem báo cáo, không đổi luồng, quy trình) · Báo cáo từng đợt gửi mail
+
+**Yêu cầu (nguyên văn):** "danh sách gửi của từng đợt không có mục báo cáo để tôi theo dõi, để xem mail nào đã gửi thành công, mail nào bị lỗi, gửi bao nhiêu...?"
+
+**Đã làm:** tab **Báo cáo gửi** ở màn Gửi mail nhân viên: 1 dòng / đợt (số mail, thành công, lỗi, chờ, huỷ, không gửi, tổng cần đặt, người gửi); bấm đợt → thẻ số bấm để lọc +
+bảng từng người (kết quả, lý do lỗi, giờ gửi, email, số tiền), nút gửi lại mail lỗi, Excel, bấm dòng xem mail. Từ v0.017 lưu tên người không gửi + lý do. Gửi xong tự mở tab này.
+**Sửa lỗi có sẵn:** hàng tab trên thanh trên bị co về 0 ở máy tính (không thấy tab Hàng đợi), chữ tab đang chọn trắng trên trắng, nhãn Lỗi / Thiếu email màu xám → đỏ.
+Ô "chốt đến ngày" ẩn ở màn Gửi mail (không có tác dụng ở màn này).
+
+**Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử, có mail lỗi / chờ / không gửi; giao diện 1920 · 1440 · 1100 · 375 không tràn ngang. Câu đếm chạy trên D1 thật (chỉ đọc):
+21/12 88/88 · 26/12 2/2 · 28/12 10:13 87/87 thành công, 0 lỗi.
+
+**Deploy:** xem commit ghi kết quả ngay sau.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.016 (không cần mã Mây: chủ hệ thống xác nhận 28/12) · Sửa mail nhắc đặt hàng tự bỏ qua người đã nhận
 
 **Yêu cầu (nguyên văn):** "ngày 26/12 tôi đã gửi ds cần mua 1 loạt sao mail này lại không thấy trong danh sách gửi? thuntmctv" → "fix lỗi. không cần mã mây. => sao lại có vụ tự bỏ qua không gửi?"
