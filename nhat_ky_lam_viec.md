@@ -11,6 +11,8 @@ Cần mua · Chi tiết ca CRM · Chi tiết tiền về. File chỉ gồm KTV �
 
 **Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11 ở máy: 373 KTV · 5.406 ca · 1.921 dòng tiền về, 0 KTV lệch giữa 3 sheet, tổng khớp API; lọc 47 KTV cần đặt cũng 0 lệch; mở bằng Excel thật. Menu nhánh: 1440 · 1100 · 375 không tràn, nút ↓ Excel hiện đủ ở cả 4 mục.
 
+**Deploy:** 28/12/2026, commit `0e39f69`, Worker version `493b69fc-a1e1-4f29-8431-aef80874cf3a`. Không gửi mail nào khi deploy.
+
 ## 28/12/2026 — TDH-064 (ghi chung, sửa tiếp màn Gửi mail) · v0.019 (không cần mã Mây: sửa bộ lọc, không đổi luồng, quy trình) · Lọc đã gửi / chưa gửi theo từng ngày gửi
 
 **Yêu cầu (nguyên văn):** "làm sao tôi lọc được danh sách đã gửi 28/12 và danh sách chưa gửi để gửi bù" → "không đúng, tôi lọc chưa gửi nó tính cả các ca gửi này 21/12 (ví dụ namth đã gửi 21/12 nhưng 28 chưa gửi)".
