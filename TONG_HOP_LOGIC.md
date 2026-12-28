@@ -71,7 +71,7 @@ sản phẩm, hiện tượng, mô tả, KTV / nơi xử lý, khu vực, tiếp 
 **Gửi mail nhân viên** (20/12/2026, menu Nhập liệu › Gửi mail nhân viên, `routes/mail.ts`): 2 loại —
 **Báo cáo kỳ** (chỉ kỳ ĐÃ chốt; số chính thức lấy bảng `chot_ky_ktv`: còn thiếu kỳ trước, DT LK, phải mua theo ca, điều chỉnh, tổng phải mua, đã mua, trừ lương,
 nợ chốt, cần đặt + bảng ca có tiền phải mua và phiếu thu đã mua; người nhận = KTV đang hoạt động có số liệu trong kỳ) và **Nhắc cần đặt hàng** (chỉ kỳ ĐANG mở;
-số tạm tính đến ngày có dữ liệu mới nhất; người nhận = KTV đang hoạt động có Cần đặt > 0). Email = Gmail đăng nhập của mã KTV bên app Linh kiện (`lk_danh_ba.email`, kéo cùng
+số tạm tính đến ngày có dữ liệu mới nhất; danh sách = MỌI KTV đang hoạt động có số liệu trong kỳ, kể cả đã mua đủ (v0.018); gửi cho ai chọn lúc bấm gửi, mặc định "Chỉ người còn cần đặt > 0"; người đã mua đủ nhận lời báo "đã mua đủ", không giục mua). Email = Gmail đăng nhập của mã KTV bên app Linh kiện (`lk_danh_ba.email`, kéo cùng
 danh bạ — nút "Đồng bộ danh bạ Linh kiện" / thẻ "Email trong danh bạ"); thiếu / sai email → không xếp, đếm "thiếu email". Gửi qua Gmail API từ 1 hộp thư
 công ty Quản trị kết nối (OAuth quyền chỉ gửi, refresh token mã hoá trong D1). Bấm gửi → nội dung CHỐT lúc xếp vào hàng đợi `mail_hang_doi` (hẹn giờ
 được), cron mỗi phút gửi tối đa 20 thư / lần, tối đa 400 thư thật / ngày, lỗi tự thử lại 3 lần. **Gửi lặp trong kỳ** (28/12/2026): mail **nhắc đặt hàng**

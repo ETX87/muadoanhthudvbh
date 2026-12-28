@@ -1,5 +1,17 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 28/12/2026 — TDH-064 (ghi chung, sửa tiếp màn Gửi mail) · v0.018 (không cần mã Mây: sửa danh sách hiển thị, không đổi luồng, quy trình) · Danh sách Nhắc đặt hàng đủ mọi KTV
+
+**Yêu cầu (nguyên văn):** "sao tháng 12 ko thấy kTV "namth.mb2"" · "trong danh sách cần gửi mail" → "sai rồi, tổng ds phải có đủ hết, còn việc có gửi hay không đã có nút lựa chọn khi ấn gửi mail rồi".
+
+**Nguyên nhân:** máy chủ lọc sẵn chỉ người Cần đặt > 0; namth.mb2 đã mua dư nên bị loại, 4 lựa chọn phạm vi mất tác dụng.
+
+**Đã làm:** tab Nhắc đặt hàng hiện mọi KTV đang hoạt động có số liệu trong kỳ; khung gửi mặc định "Chỉ người còn cần đặt > 0" (đổi được); người đã mua đủ mà được chọn gửi thì mail ghi
+"đã mua đủ" / số mua dư, không giục mua. Cách tính tiền không đổi.
+Mã đợt gửi thêm đuôi ngẫu nhiên (2 đợt cùng giây không bị gộp trong Báo cáo gửi).
+
+**Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử: người mua dư có trong danh sách, "cần đặt > 0" không gửi cho họ, "gửi tất cả" có gửi; người đã nghỉ không hiện.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống chỉ định ghi chung mã 28/12) · v0.017 (không cần mã Mây: thêm màn xem báo cáo, không đổi luồng, quy trình) · Báo cáo từng đợt gửi mail
 
 **Yêu cầu (nguyên văn):** "danh sách gửi của từng đợt không có mục báo cáo để tôi theo dõi, để xem mail nào đã gửi thành công, mail nào bị lỗi, gửi bao nhiêu...?"

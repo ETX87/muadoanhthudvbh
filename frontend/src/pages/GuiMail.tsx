@@ -31,7 +31,7 @@ type Tab = "bao_cao_ky" | "nhac_dat_hang" | "bao_cao_gui" | "hang_doi";
 /** 4 pham vi gui (chu he thong 2026-12-20) - khop PHAM_VI o backend routes/mail.ts */
 type PhamVi = "tat_ca" | "can_dat" | "phat_sinh" | "chon";
 const PV_NHAN: Record<PhamVi, [string, string]> = {
-  tat_ca: ["Gửi tất cả", "Mọi người trong danh sách"],
+  tat_ca: ["Gửi tất cả", "Mọi người trong danh sách, kể cả người đã mua đủ"],
   can_dat: ["Chỉ người còn cần đặt > 0", "Tiền cần đặt hàng dương"],
   phat_sinh: ["Người có phát sinh trong kỳ", "Có ca doanh thu hoặc tiền về (phiếu thu / cắt mã) trong kỳ"],
   chon: ["Chỉ người đang tick chọn", "Theo các dòng đã tick trong bảng"],
@@ -164,13 +164,13 @@ export default function GuiMail() {
 
       {loai && <>
         {nn.data?.chan && <div className="ghichu" style={{ marginBottom: 10 }}><b>Không gửi được loại này:</b> {nn.data.chan}</div>}
-        <BangDemo id={`mail-${loai}`} cot={cotNguoi} dong={rows} tieuDe={loai === "bao_cao_ky" ? "Người nhận báo cáo kỳ" : "Người còn thiếu cần đặt"} khoa={(r) => r.id_ktv}
+        <BangDemo id={`mail-${loai}`} cot={cotNguoi} dong={rows} tieuDe={loai === "bao_cao_ky" ? "Người nhận báo cáo kỳ" : "Tất cả KTV trong kỳ"} khoa={(r) => r.id_ktv}
           chon={nhap ? chon : undefined} onChon={nhap ? setChon : undefined} soDongTrang={[20, 50, 100, 200]} tenFile={`nguoi-nhan-mail-${loai}-${ky}`}
           bam={(r) => setXem({ src: `/api/mail/xem-mau?ky=${ky}&loai=${loai}&id=${encodeURIComponent(r.id_ktv)}`, tieu: `Xem trước mail · ${r.id_ktv}` })}
           chanCot={(rs) => ({ can_dat: tien(rs.reduce((s, x) => s + x.can_dat, 0)) })}
-          trong={nn.isLoading ? "Đang tải…" : loai === "nhac_dat_hang" ? "Không có ai còn thiếu cần đặt trong kỳ" : "Không có người nhận"} />
+          trong={nn.isLoading ? "Đang tải…" : "Không có KTV nào có số liệu trong kỳ"} />
         <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} người` : "Gửi mail"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
-          moTa={nn.data?.chan ?? `${conGui.length} người có email${ids.length ? " (đã tick)" : ""} · ${chuaGui.length} chưa gửi · bấm 1 dòng để xem trước mail`}
+          moTa={nn.data?.chan ?? `${conGui.length} người có email${ids.length ? " (đã tick)" : ""} · ${conGui.filter((r) => r.can_dat > 0).length} còn cần đặt · ${chuaGui.length} chưa gửi · bấm 1 dòng để xem trước mail`}
           chinh={nhap && !nn.data?.chan ? { label: "Gửi mail…", onClick: () => (rows.some((r) => r.email_hop_le) ? setXacNhan(true) : toast("Không có ai có email để gửi")) } : null}
           phu={[
             { label: "Gửi thử cho tôi", onClick: guiThu },
@@ -271,7 +271,7 @@ function XemMail({ src, tieu, onClose }: { src: string; tieu: string; onClose: (
 
 function XacNhanGui({ nhac, loai, rows, chon, cheDo, coHopThu, dang, onClose, onOk }: { nhac: boolean; loai: string; rows: NguoiNhan[]; chon: Set<string | number>; cheDo: string; coHopThu: boolean;
   dang: boolean; onClose: () => void; onOk: (pv: PhamVi, henGio: string, guiLai: boolean) => void }) {
-  const [pv, setPv] = useState<PhamVi>(chon.size ? "chon" : "tat_ca");
+  const [pv, setPv] = useState<PhamVi>(chon.size ? "chon" : nhac ? "can_dat" : "tat_ca");   // mail nhac: mac dinh chi nguoi con thieu, danh sach thi du moi KTV
   const [hen, setHen] = useState("");
   const [guiLai, setGuiLai] = useState(nhac);   // khop guiLaiMacDinh o backend: mail nhac gui duoc nhieu lan / ky, bao cao ky 1 lan
   const dem = (p: PhamVi) => {

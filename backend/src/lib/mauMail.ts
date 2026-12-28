@@ -84,17 +84,20 @@ export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
   const d = n.dong;
   const caKhoang = g.ca_den ? `${ngay(g.khoang_dt[0])} – ${ngay(g.ca_den)}` : "chưa có ca";
   const tvKhoang = g.tv_den ? `tiền về ${ngay(g.khoang_tv[0])} – ${ngay(g.tv_den)}` : "chưa có số tiền về";
-  const tieu_de = `Nhắc đặt linh kiện — kỳ ${thang(g.ky)} còn thiếu ${tien(d.can_dat)}`;
+  const thieu = d.can_dat > 0;   // da mua du van co the nhan mail (pham vi "Gui tat ca" / tick) -> loi le khac, khong giuc mua
+  const tieu_de = thieu ? `Nhắc đặt linh kiện — kỳ ${thang(g.ky)} còn thiếu ${tien(d.can_dat)}` : `Tiền linh kiện kỳ ${thang(g.ky)} — đã mua đủ`;
   const bang: [string, string, boolean?][] = [
     [`Còn thiếu kỳ ${thang(kyCong(g.ky, -1))} chuyển sang`, tien(d.du_kt)],
     [`Phải mua theo ${d.so_ca} ca CRM (${caKhoang})`, tien(d.can_mua_ca)],
     ...(d.dieu_chinh ? [["Điều chỉnh", tien(d.dieu_chinh)] as [string, string]] : []),
     [`Đã mua (${tvKhoang}${d.cat_ma ? " + cắt mã" : ""})`, tien(d.da_mua)],
     ...(d.tru_luong ? [["Trừ lương", tien(d.tru_luong)] as [string, string]] : []),
-    ["Còn thiếu cần đặt hàng", tien(d.can_dat), true],
+    thieu ? ["Còn thiếu cần đặt hàng", tien(d.can_dat), true] : d.no_chot < 0 ? ["Đã mua dư", tien(-d.no_chot), true] : ["Còn thiếu cần đặt hàng", tien(0), true],
   ];
+  const loiNhac = thieu ? `Anh/chị vui lòng đặt mua thêm và chuyển tiền trước hết ngày <b>${ngay(g.khoang_tv[1])}</b> để được tính vào kỳ ${thang(g.ky)}.`
+    : `Đến nay anh/chị đã mua đủ linh kiện theo doanh thu, chưa cần đặt thêm.${d.no_chot < 0 ? " Phần mua dư khi chốt kỳ được trừ vào kỳ sau." : ""}`;
   return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} đây là số <b>tạm tính</b> tiền linh kiện phải mua kỳ <b>${thang(g.ky)}</b>.<br><br>${quyTacKy(g)}`, bang,
-    `Anh/chị vui lòng đặt mua thêm và chuyển tiền trước hết ngày <b>${ngay(g.khoang_tv[1])}</b> để được tính vào kỳ ${thang(g.ky)}. ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, bangCa(n), g.link) };
+    `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, bangCa(n), g.link) };
 }
 
 export function mauThu(email: string) {

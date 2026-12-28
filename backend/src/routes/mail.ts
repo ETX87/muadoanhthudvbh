@@ -45,8 +45,8 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
     const c = loai === "bao_cao_ky" ? chot.get(k) : null;
     const dong = c ? { du_kt: +c.du_kt || 0, so_ca: d.so_ca, dt_lk: +c.dt_lk || 0, can_mua_ca: +c.can_mua_ca || 0, dieu_chinh: +c.dieu_chinh || 0, tong_can_mua: +c.tong_can_mua || 0,
       tien_ve: +c.tien_ve || 0, cat_ma: +c.cat_ma || 0, da_mua: +c.da_mua || 0, tru_luong: +c.tru_luong || 0, no_chot: +c.no_chot || 0, can_dat: +c.can_dat || 0 } : d;
-    if (loai === "nhac_dat_hang" && !(dong.can_dat > 0)) continue;
-    if (loai === "bao_cao_ky" && !(dong.du_kt || dong.so_ca || dong.tong_can_mua || dong.da_mua || dong.tru_luong)) continue;
+    // ca 2 loai: MOI KTV dang hoat dong co so lieu trong ky, ke ca da mua du (chu he thong 28/12/2026 "tong ds phai co du het") - gui cho ai la do pham vi luc bam gui
+    if (!(dong.du_kt || dong.so_ca || dong.tong_can_mua || dong.da_mua || dong.tru_luong)) continue;
     const e = email.get(k);
     ds.push({ id_ktv: d.id_ktv, ten: d.ten ?? e?.ten ?? null, email: String(e?.email ?? "").trim(), dong, ca: caTheo.get(k) ?? [], tien_ve: tvTheo.get(k) ?? [] });
   }
@@ -156,7 +156,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const boQua = coEmail.filter(laBoQua).length, choSan = coEmail.filter(laCho).length;
     const gui = coEmail.filter((x) => !laCho(x) && !laBoQua(x));
     if (!gui.length) return c.json({ error: "KHONG_CO_THU_NAO", chi_tiet: `${thieu} người thiếu email, ${boQua} người đã gửi, ${choSan} người đang có mail chờ` }, 400);
-    const dot = `${b.ky}-${b.loai}-${luc.replace(/\D/g, "").slice(0, 14)}`;
+    const dot = `${b.ky}-${b.loai}-${luc.replace(/\D/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;   // duoi ngau nhien: 2 dot cung giay khong gop chung
     const st = gui.map((x) => { const m = mau(b.loai, g, x);
       return db.prepare(`INSERT INTO mail_hang_doi (dot, ky, loai, id_ktv, den, ten, tieu_de, html, so_tien, hen_gio, tao_boi, tao_luc) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
         .bind(dot, b.ky, b.loai, x.id_ktv, x.email, x.ten, m.tieu_de, m.html, m.so_tien, hen, u.email, luc); });
