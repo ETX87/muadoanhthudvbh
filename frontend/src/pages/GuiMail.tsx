@@ -15,7 +15,7 @@ import { kyNhan, tien, useKy } from "../lib/ky";
  * Mac dinh CHE DO THU (khong gui that) - backend MAIL_CHE_DO.
  */
 interface NguoiNhan { id_ktv: string; ten: string | null; email: string | null; email_hop_le: boolean; so_ca: number; phat_sinh: boolean; tong_can_mua: number; da_mua: number; no_chot: number;
-  can_dat: number; mail: { trang_thai: string; id: number; gui_luc: string | null; so_lan_gui: number; dang_cho: boolean } | null }
+  can_dat: number; mail: { trang_thai: string; id: number; gui_luc: string | null; so_lan_gui: number; dang_cho: boolean; ngay_gui: string[] } | null }
 interface ThuMail { id: number; dot: string; ky: string; loai: string; id_ktv: string | null; den: string; ten: string | null; tieu_de: string; so_tien: number | null;
   hen_gio: string; trang_thai: string; so_lan: number; loi: string | null; gui_luc: string | null; che_do: string | null; tao_boi: string; tao_luc: string }
 interface TrangThai { ket_noi: { email: string; ket_noi_boi: string; ket_noi_luc: string } | null; che_do: "that" | "thu"; loai: Record<string, string>;
@@ -105,12 +105,24 @@ export default function GuiMail() {
     catch (e) { toast(loiVN(e)); }
   };
 
+  // cac ngay da co gui mail loai nay trong ky (moi nhat truoc) -> loc cot Mail theo TUNG ngay (chu he thong 28/12/2026: gui 21/12 ma chua gui 28/12 phai loc ra duoc)
+  const ngayGui = [...new Set(rows.flatMap((r) => r.mail?.ngay_gui ?? []))].sort().reverse();
+  const nn2 = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  const nhanMail = (r: NguoiNhan) => [...ngayGui.map((d) => (r.mail?.ngay_gui.includes(d) ? `Đã gửi ${nn2(d)}` : `Chưa gửi ${nn2(d)}`)),
+    ...(r.mail?.so_lan_gui ? [] : ["Chưa gửi lần nào trong kỳ"]), ...(r.mail?.dang_cho ? ["Chờ gửi"] : []), ...(r.mail?.trang_thai === "loi" ? ["Lỗi"] : [])];
   const cotNguoi: CotBang<NguoiNhan>[] = [
     { k: "id_ktv", l: "ID KTV", t: "text", m: "title" },
     { k: "ten", l: "Tên", t: "text", m: "sub", v: (r) => r.ten ?? "" },
-    { k: "email", l: "Email", t: "text", v: (r) => r.email ?? "", r: (r) => (r.email_hop_le ? r.email : <span className="badge b-err">Thiếu email</span>) },
-    { k: "tt_mail", l: "Mail", t: "set", m: "badge", v: (r) => (r.mail ? TT_MAIL[r.mail.trang_thai]?.[0] ?? r.mail.trang_thai : "Chưa gửi"),
-      r: (r) => (r.mail ? <span className={`badge ${TT_MAIL[r.mail.trang_thai]?.[1] ?? ""}`}>{TT_MAIL[r.mail.trang_thai]?.[0]}{r.mail.trang_thai === "da_gui" ? ` ${gioNgan(r.mail.gui_luc)}` : ""}{r.mail.so_lan_gui > 1 ? ` · ${r.mail.so_lan_gui} lần` : ""}</span> : <span className="badge">Chưa gửi</span>) },
+    { k: "email", l: "Email", t: "text", v: (r) => (r.email_hop_le ? r.email ?? "" : `Thiếu email ${r.email ?? ""}`.trim()), r: (r) => (r.email_hop_le ? r.email : <span className="badge b-err">Thiếu email</span>) },
+    { k: "tt_mail", l: "Mail", t: "set", m: "badge", v: nhanMail,
+      r: (r) => {
+        const m = r.mail;
+        if (!m) return <span className="badge">Chưa gửi</span>;
+        if (m.trang_thai !== "da_gui") return <span className={`badge ${TT_MAIL[m.trang_thai]?.[1] ?? ""}`}>{TT_MAIL[m.trang_thai]?.[0] ?? m.trang_thai}</span>;
+        const moi = m.ngay_gui.includes(ngayGui[0]);   // xanh = co trong ngay gui gan nhat; cam = chi nhan dot truoc
+        return <span className={`badge ${moi ? "b-ok" : "b-warn"}`} title={`Các ngày đã gửi: ${m.ngay_gui.map(nn2).join(", ")}`}>{moi ? "" : `Chưa gửi ${nn2(ngayGui[0])} · `}{moi ? "Đã gửi" : "đã gửi"} {gioNgan(m.gui_luc)}{m.so_lan_gui > 1 ? ` · ${m.so_lan_gui} lần` : ""}</span>;
+      } },
+    { k: "gui_cuoi", l: "Gửi lần cuối", t: "date", v: (r) => r.mail?.gui_luc?.slice(0, 10) ?? "", x: (r) => r.mail?.gui_luc ?? "", r: (r) => gioNgan(r.mail?.gui_luc) },
     { k: "so_ca", l: "Số ca", t: "num", al: "r" },
     { k: "tong_can_mua", l: "Tổng phải mua", t: "num", al: "r", r: (r) => tien(r.tong_can_mua) },
     { k: "da_mua", l: "Đã mua", t: "num", al: "r", r: (r) => tien(r.da_mua) },
@@ -170,7 +182,7 @@ export default function GuiMail() {
           chanCot={(rs) => ({ can_dat: tien(rs.reduce((s, x) => s + x.can_dat, 0)) })}
           trong={nn.isLoading ? "Đang tải…" : "Không có KTV nào có số liệu trong kỳ"} />
         <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} người` : "Gửi mail"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
-          moTa={nn.data?.chan ?? `${conGui.length} người có email${ids.length ? " (đã tick)" : ""} · ${conGui.filter((r) => r.can_dat > 0).length} còn cần đặt · ${chuaGui.length} chưa gửi · bấm 1 dòng để xem trước mail`}
+          moTa={nn.data?.chan ?? `${conGui.length} người có email${ids.length ? " (đã tick)" : ""} · ${conGui.filter((r) => r.can_dat > 0).length} còn cần đặt · ${chuaGui.length} chưa gửi lần nào trong kỳ · bấm 1 dòng để xem trước mail`}
           chinh={nhap && !nn.data?.chan ? { label: "Gửi mail…", onClick: () => (rows.some((r) => r.email_hop_le) ? setXacNhan(true) : toast("Không có ai có email để gửi")) } : null}
           phu={[
             { label: "Gửi thử cho tôi", onClick: guiThu },
@@ -299,7 +311,7 @@ function XacNhanGui({ nhac, loai, rows, chon, cheDo, coHopThu, dang, onClose, on
               outline: pv === k ? "2px solid var(--brand, #0071e3)" : "none" }}>
               <input type="radio" name="pham-vi" checked={pv === k} disabled={tat} onChange={() => setPv(k)} style={{ width: "auto", marginTop: 3 }} />
               <span style={{ flex: 1 }}><b>{PV_NHAN[k][0]}</b> <span className="muted">· {x.tong} người</span>
-                <div className="muted" style={{ fontSize: 12 }}>{PV_NHAN[k][1]} — {x.chua} chưa gửi{x.daGui ? `, ${x.daGui} đã gửi` : ""}{x.cho ? `, ${x.cho} đang chờ gửi` : ""}{x.thieu ? `, ${x.thieu} thiếu email` : ""}</div></span>
+                <div className="muted" style={{ fontSize: 12 }}>{PV_NHAN[k][1]} — {x.chua} chưa gửi lần nào{x.daGui ? `, ${x.daGui} đã nhận trước đó` : ""}{x.cho ? `, ${x.cho} đang chờ gửi` : ""}{x.thieu ? `, ${x.thieu} thiếu email` : ""}</div></span>
             </label>);
         })}
       </div>

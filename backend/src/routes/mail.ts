@@ -114,10 +114,11 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const gui = (await c.env.DB.prepare(`SELECT id, id_ktv, trang_thai, gui_luc FROM mail_hang_doi WHERE ky = ? AND loai = ? AND trang_thai <> 'huy' ORDER BY id`)
       .bind(ky, loai).all<{ id: number; id_ktv: string; trang_thai: string; gui_luc: string | null }>()).results;
     // trang_thai = thu MOI NHAT; so_lan_gui / gui_luc = cac thu da gui; dang_cho = con thu cho gui
-    const gm = new Map<string, { id: number; trang_thai: string; gui_luc: string | null; so_lan_gui: number; dang_cho: boolean }>();
+    const gm = new Map<string, { id: number; trang_thai: string; gui_luc: string | null; so_lan_gui: number; dang_cho: boolean; ngay_gui: string[] }>();
     for (const x of gui) {
       const k = String(x.id_ktv).toLowerCase(), t = gm.get(k), da = x.trang_thai === "da_gui";
-      gm.set(k, { id: x.id, trang_thai: x.trang_thai, gui_luc: (da ? x.gui_luc : null) ?? t?.gui_luc ?? null, so_lan_gui: (t?.so_lan_gui ?? 0) + (da ? 1 : 0), dang_cho: !!t?.dang_cho || x.trang_thai === "cho" });
+      gm.set(k, { id: x.id, trang_thai: x.trang_thai, gui_luc: (da ? x.gui_luc : null) ?? t?.gui_luc ?? null, so_lan_gui: (t?.so_lan_gui ?? 0) + (da ? 1 : 0), dang_cho: !!t?.dang_cho || x.trang_thai === "cho",
+        ngay_gui: da && x.gui_luc ? [...new Set([...(t?.ngay_gui ?? []), x.gui_luc.slice(0, 10)])] : t?.ngay_gui ?? [] });
     }
     return c.json({ chan, che_do: cheDoThat(c.env) ? "that" : "thu", rows: ds.map((n) => ({ id_ktv: n.id_ktv, ten: n.ten, email: n.email || null, email_hop_le: emailHopLe(n.email),
       so_ca: n.dong.so_ca, phat_sinh: phatSinh(n), tong_can_mua: n.dong.tong_can_mua, da_mua: n.dong.da_mua, no_chot: n.dong.no_chot, can_dat: n.dong.can_dat, mail: gm.get(n.id_ktv.toLowerCase()) ?? null })) });
