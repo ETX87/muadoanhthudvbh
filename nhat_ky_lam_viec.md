@@ -1,5 +1,15 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.025 (không cần mã Mây: thêm ô ghi chú nội bộ, không đổi luồng, quy trình, cách tính) · Tiêu đề / lý do cho từng lượt gửi mail
+
+**Yêu cầu (nguyên văn):** "bổ sung thêm tiêu đề cho các lượt gửi, để khi gửi có thể thêm tại sao lại gửi để sau này dễ xác định tại sao lại gửi lúc đó".
+
+**Đã làm:** ô "Tiêu đề / lý do gửi lượt này" trong khung gửi + 5 gợi ý bấm nhanh; cột "Tiêu đề / lý do" ở Báo cáo gửi (lọc, Excel); mở lượt gửi để đặt / sửa, kể cả lượt cũ. Thêm bảng `mail_dot` (migration 0010).
+
+**Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử: gửi có tiêu đề, đặt tiêu đề lượt cũ, tiêu đề không có trong mail, nhật ký ghi đủ; màn 1440 không tràn.
+
+**Deploy:** v0.025 xem commit ghi kết quả ngay sau.
+
 ## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.024 (không cần mã Mây: thêm cột xem + lựa chọn khi gửi, không đổi luồng, quy trình, cách tính) · Cột "Cập nhật gần nhất" + "Đổi so với mail trước"
 
 **Yêu cầu (nguyên văn):** "ở danh sách gửi mail cho KTV, tôi cần thêm 1 cột thời gian cập nhật thay đổi gần nhất (ví dụ KTV nào mới được cập nhật lại tiền về, mới cập nhật tiền trừ lương) thêm 1 cột tiền cần mua

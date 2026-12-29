@@ -153,3 +153,7 @@ Lỗi: `KHOAN_TRUNG` (409, gửi lại kèm `xac_nhan_trung`), `KHONG_CO_KTV`, `
 - `backend/src/lib/theoDoi.ts`: bảng `ktv_theo_doi` (migration 0009) giữ bản chụp 6 số / KTV / kỳ. Middleware trong `routes/api.ts` gọi `theoDoiKyMo` sau mọi request ghi thành công (trừ mail, gmail, tài khoản, gửi DVBH); `GET /mail/nguoi-nhan` cũng so lại để tự bù. Lỗi chỉ log, không chặn thao tác chính.
 - Lần chạy đầu chưa có gì để so → chỉ lấy giờ nhập khoản tay / giờ sửa phiếu thu tay. **Chạy migration 0009 TRƯỚC khi deploy v0.024.**
 - `/mail/nguoi-nhan` trả `lech` (null = chưa gửi) + `doi {luc, gi}`; `POST /mail/len-lich` nhận `bo_khong_doi`, trả `bo_qua_khong_doi`.
+
+## Tiêu đề lượt gửi mail (v0.025, 29/12/2026)
+
+Bảng `mail_dot` (migration 0010, chạy TRƯỚC khi deploy). `POST /mail/len-lich` nhận `tieu_de_dot?`; `PUT /mail/dot/:dot {tieu_de}` (trống = xoá); `GET /mail/dot` trả `tieu_de`. Tối đa 200 ký tự, 1 dòng.

@@ -27,7 +27,7 @@ interface ThuMail { id: number; dot: string; ky: string; loai: string; id_ktv: s
 interface TrangThai { ket_noi: { email: string; ket_noi_boi: string; ket_noi_luc: string } | null; che_do: "that" | "thu"; loai: Record<string, string>;
   danh_ba: { n: number; co_email: number; luc: string | null } }
 /** 1 dot gui (1 lan bam "Gui mail…") - GET /mail/dot. kg_* = so nguoi KHONG gui theo ly do; khong_gui = ten (chi tu v0.017) */
-interface DotGui { dot: string; loai: string; tao_luc: string; tao_boi: string; hen_gio: string; so_thu: number; da_gui: number; cho: number; loi: number; huy: number; tien: number;
+interface DotGui { dot: string; /** ly do gui (noi bo) */ tieu_de: string | null; loai: string; tao_luc: string; tao_boi: string; hen_gio: string; so_thu: number; da_gui: number; cho: number; loi: number; huy: number; tien: number;
   gui_tu: string | null; gui_den: string | null; la_thu: number; pham_vi: string | null; kg_da_nhan: number; kg_dang_cho: number; kg_khong_doi: number; kg_thieu_email: number;
   khong_gui: { khong_doi?: string[]; da_nhan: string[]; dang_cho: string[]; thieu_email: string[] } | null }
 const SO_LAN_TOI_DA = 3;   // khop SO_LAN_TOI_DA o backend lib/gmail.ts
@@ -108,11 +108,11 @@ function ManGuiMail({ tab }: { tab: Tab }) {
       toast(r.bo_qua ? `Chưa gửi được: ${r.bo_qua}` : r.che_do === "that" ? "Đã gửi mail thử tới hộp thư của bạn" : "Chế độ thử: đã ghi vào hàng đợi, KHÔNG gửi thật"); lamMoi(); }
     catch (e) { toast(loiVN(e)); }
   };
-  const lenLich = async (pv: PhamVi, henGio: string, guiLai: boolean, dinhKem: boolean, boKhongDoi: boolean) => {
+  const lenLich = async (pv: PhamVi, henGio: string, guiLai: boolean, dinhKem: boolean, boKhongDoi: boolean, tieuDe: string) => {
     setDang(true);
     try {
       const r = await api.post<{ so_thu: number; thieu_email: number; bo_qua_da_gui: number; bo_qua_dang_cho: number; bo_qua_khong_doi: number; che_do: string }>("/mail/len-lich",
-        { ky, loai, pham_vi: pv, ids: pv === "chon" ? ids : undefined, hen_gio: henGio || null, gui_lai: guiLai, dinh_kem: dinhKem, bo_khong_doi: boKhongDoi });
+        { ky, loai, pham_vi: pv, ids: pv === "chon" ? ids : undefined, hen_gio: henGio || null, gui_lai: guiLai, dinh_kem: dinhKem, bo_khong_doi: boKhongDoi, tieu_de_dot: tieuDe });
       toast(`Đã xếp ${r.so_thu} mail${henGio ? ` hẹn ${henGio.replace("T", " ")}` : ""}` + (r.thieu_email ? ` · ${r.thieu_email} người thiếu email` : "") +
         (r.bo_qua_da_gui ? ` · KHÔNG gửi ${r.bo_qua_da_gui} người đã nhận trước đó` : "") + (r.bo_qua_dang_cho ? ` · ${r.bo_qua_dang_cho} người đang có mail chờ` : "") + (r.bo_qua_khong_doi ? ` · bỏ ${r.bo_qua_khong_doi} người không đổi số` : "") + (r.che_do === "thu" ? " · CHẾ ĐỘ THỬ (không gửi thật)" : ""));
       setXacNhan(false); setChon(new Set()); setTab("bao_cao_gui"); lamMoi();
@@ -174,6 +174,7 @@ function ManGuiMail({ tab }: { tab: Tab }) {
   ];
   const cotDot: CotBang<DotGui>[] = [
     { k: "tao_luc", l: "Đợt gửi", t: "date", m: "title", v: (r) => r.tao_luc.slice(0, 10), x: (r) => r.tao_luc, r: (r) => <b>{gioNgan(r.tao_luc)}</b> },
+    { k: "tieu_de", l: "Tiêu đề / lý do", t: "text", m: "sub", v: (r) => r.tieu_de ?? "", r: (r) => (r.tieu_de ? <span className="o-gon" title={r.tieu_de}>{r.tieu_de}</span> : <span className="muted">Chưa đặt</span>) },
     { k: "tt", l: "Kết quả", t: "set", m: "badge", v: (r) => ttDot(r)[0], r: (r) => <span className={`badge ${ttDot(r)[1]}`}>{ttDot(r)[0]}{r.la_thu ? " · thử" : ""}</span> },
     { k: "so_thu", l: "Số mail", t: "num", al: "r" },
     { k: "da_gui", l: "Thành công", t: "num", al: "r", m: "amt", r: (r) => <b style={{ color: "var(--teal-600, #1d8a3c)" }}>{r.da_gui}</b> },
@@ -181,7 +182,7 @@ function ManGuiMail({ tab }: { tab: Tab }) {
     { k: "cho", l: "Chờ gửi", t: "num", al: "r" },
     { k: "huy", l: "Đã huỷ", t: "num", al: "r" },
     { k: "kg", l: "Không gửi", t: "num", al: "r", v: kgTong, r: (r) => <span title={`Đã nhận trước đó ${r.kg_da_nhan} · đang có mail chờ ${r.kg_dang_cho} · không đổi số ${r.kg_khong_doi} · thiếu email ${r.kg_thieu_email}`}>{kgTong(r)}</span> },
-    { k: "loai", l: "Loại", t: "set", m: "sub", v: (r) => t?.loai?.[r.loai] ?? r.loai },
+    { k: "loai", l: "Loại", t: "set", v: (r) => t?.loai?.[r.loai] ?? r.loai },
     { k: "tien", l: "Tổng cần đặt", t: "num", al: "r", r: (r) => tien(r.tien) },
     { k: "pham_vi", l: "Phạm vi", t: "set", v: (r) => PV_NHAN[r.pham_vi as PhamVi]?.[0] ?? "" },
     { k: "gui_den", l: "Gửi xong lúc", t: "date", v: (r) => r.gui_den?.slice(0, 10) ?? "", x: (r) => r.gui_den ?? "", r: (r) => gioNgan(r.gui_den) },
@@ -224,7 +225,7 @@ function ManGuiMail({ tab }: { tab: Tab }) {
           bam={(r) => setMoDot(r.dot)}
           chanCot={(rs) => ({ so_thu: rs.reduce((s, x) => s + x.so_thu, 0), da_gui: rs.reduce((s, x) => s + x.da_gui, 0), loi: rs.reduce((s, x) => s + x.loi, 0), cho: rs.reduce((s, x) => s + x.cho, 0), huy: rs.reduce((s, x) => s + x.huy, 0) })}
           trong={dg.isLoading ? "Đang tải…" : dg.isError ? loiVN(dg.error) : "Chưa có đợt gửi nào trong kỳ"} />
-        <ThanhViec buoc="Báo cáo gửi" vaiTro={<VaiTroToi />} moTa="Bấm 1 đợt để xem từng người: gửi thành công, lỗi (kèm lý do), đang chờ, không gửi" />
+        <ThanhViec buoc="Báo cáo gửi" vaiTro={<VaiTroToi />} moTa="Bấm 1 đợt để đặt / sửa tiêu đề và xem từng người: gửi thành công, lỗi (kèm lý do), đang chờ, không gửi" />
       </>}
 
       {tab === "hang_doi" && <>
@@ -252,6 +253,32 @@ function ManGuiMail({ tab }: { tab: Tab }) {
 }
 
 interface DongDot { tep: number; khoa: string; id_ktv: string; ten: string; den: string; kq: string; cls: string; ly_do: string; so_tien: number | null; gui_luc: string | null; so_lan: number; thu: ThuMail | null }
+const LY_DO_MAU = ["Nhắc đặt hàng định kỳ", "Cập nhật tiền trừ lương", "Cập nhật tiền về", "Gửi bù người chưa nhận", "Sửa số liệu / đính chính"];
+/** O tieu de / ly do luot gui + goi y bam nhanh (bam = dien, sua tiep duoc) */
+function ONhapTieuDe({ v, dat }: { v: string; dat: (s: string) => void }) {
+  return (
+    <div className="form-luoi" style={{ marginBottom: 12 }}>
+      <label style={{ gridColumn: "1 / -1" }}>Tiêu đề / lý do gửi lượt này (nội bộ, không hiện trong mail)
+        <input value={v} maxLength={200} onChange={(e) => dat(e.target.value)} placeholder="Vd: Gửi lại sau khi nhập trừ lương nợ kỳ 11" /></label>
+      <div style={{ gridColumn: "1 / -1", display: "flex", gap: 6, flexWrap: "wrap" }}>{LY_DO_MAU.map((x) => <button key={x} type="button" className="btn sm" onClick={() => dat(x)}>{x}</button>)}</div>
+    </div>
+  );
+}
+function TieuDeDot({ d, nhap }: { d: DotGui; nhap: boolean }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [sua, setSua] = useState(false);
+  const [v, setV] = useState(d.tieu_de ?? "");
+  const [dang, setDang] = useState(false);
+  const luu = async () => {
+    setDang(true);
+    try { await api.put(`/mail/dot/${encodeURIComponent(d.dot)}`, { tieu_de: v }); await qc.invalidateQueries({ queryKey: ["mail-dot"] }); toast("Đã lưu tiêu đề lượt gửi"); setSua(false); }
+    catch (e) { toast(loiVN(e)); } finally { setDang(false); }
+  };
+  if (sua) return <div><ONhapTieuDe v={v} dat={setV} /><div style={{ display: "flex", gap: 8, marginBottom: 12 }}><button className="btn sm pri" disabled={dang} onClick={luu}>{dang ? "Đang lưu…" : "Lưu tiêu đề"}</button><button className="btn sm" onClick={() => setSua(false)}>Huỷ</button></div></div>;
+  return <div style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 10, fontSize: 14.5 }}><span><span className="muted">Lý do gửi: </span>{d.tieu_de ? <b>{d.tieu_de}</b> : <span className="muted">chưa đặt</span>}</span>
+    {nhap && <button className="lnk" onClick={() => { setV(d.tieu_de ?? ""); setSua(true); }}>{d.tieu_de ? "Sửa" : "＋ Đặt tiêu đề"}</button>}</div>;
+}
 /** Chi tiet 1 dot: the so (bam de loc) + bang tung nguoi, gom ca nguoi KHONG gui */
 function ChiTietDot({ d, loai, nhap, onClose, onXem, onGuiLai }: { d: DotGui; loai: string; nhap: boolean; onClose: () => void; onXem: (r: ThuMail) => void; onGuiLai: (ids: number[]) => Promise<void> | void }) {
   const [loc, setLoc] = useState<string | null>(null);
@@ -278,6 +305,7 @@ function ChiTietDot({ d, loai, nhap, onClose, onXem, onGuiLai }: { d: DotGui; lo
   return (
     <TamTruot tieuDe={`Đợt ${gioNgan(d.tao_luc)} · ${loai}`} onClose={onClose} rong={1040}
       nutOk={nhap && loiIds.length ? `Gửi lại ${loiIds.length} mail lỗi` : undefined} onOk={() => { void onGuiLai(loiIds); }}>
+      <TieuDeDot d={d} nhap={nhap} />
       <div className="g4" style={{ marginBottom: 10 }}>
         {the("Thành công", "Thành công", d.da_gui, "ok")}{the("Lỗi", "Lỗi", d.loi, "red")}{the("Chờ gửi", "Chờ gửi", d.cho, "cam")}
         <Kpi l="Không gửi" v={kgTong(d)} s={`${d.kg_da_nhan} đã nhận · ${d.kg_dang_cho} đang chờ${d.kg_khong_doi ? ` · ${d.kg_khong_doi} không đổi` : ""} · ${d.kg_thieu_email} thiếu email`} onClick={d.khong_gui ? () => setLoc(loc === "Không gửi" ? null : "Không gửi") : undefined} />
@@ -318,10 +346,11 @@ function XemMail({ src, tieu, tep, onClose }: { src: string; tieu: string; tep: 
 }
 
 function XacNhanGui({ nhac, loai, rows, chon, cheDo, coHopThu, dang, onClose, onOk }: { nhac: boolean; loai: string; rows: NguoiNhan[]; chon: Set<string | number>; cheDo: string; coHopThu: boolean;
-  dang: boolean; onClose: () => void; onOk: (pv: PhamVi, henGio: string, guiLai: boolean, dinhKem: boolean, boKhongDoi: boolean) => void }) {
+  dang: boolean; onClose: () => void; onOk: (pv: PhamVi, henGio: string, guiLai: boolean, dinhKem: boolean, boKhongDoi: boolean, tieuDe: string) => void }) {
   const [pv, setPv] = useState<PhamVi>(chon.size ? "chon" : nhac ? "can_dat" : "tat_ca");   // mail nhac: mac dinh chi nguoi con thieu, danh sach thi du moi KTV
   const [hen, setHen] = useState("");
   const [dinhKem, setDinhKem] = useState(true);
+  const [tieuDe, setTieuDe] = useState("");
   const [boKhongDoi, setBoKhongDoi] = useState(false);   // tat san: khong tu y bo ai (chu he thong 28/12/2026)
   const [guiLai, setGuiLai] = useState(nhac);   // khop guiLaiMacDinh o backend: mail nhac gui duoc nhieu lan / ky, bao cao ky 1 lan
   const dem = (p: PhamVi) => {
@@ -337,12 +366,13 @@ function XacNhanGui({ nhac, loai, rows, chon, cheDo, coHopThu, dang, onClose, on
   const boDi = guiLai && boKhongDoi ? d.khongDoi : 0;
   const so = (guiLai ? d.chua + d.daGui : d.chua) - boDi;
   return (
-    <TamTruot tieuDe={`Gửi mail: ${loai}`} onClose={onClose} nutOk={dang ? "Đang xếp…" : `Gửi ${so} mail`} onOk={() => { if (!dang && so) onOk(pv, hen, guiLai, dinhKem, boKhongDoi); }}>
+    <TamTruot tieuDe={`Gửi mail: ${loai}`} onClose={onClose} nutOk={dang ? "Đang xếp…" : `Gửi ${so} mail`} onOk={() => { if (!dang && so) onOk(pv, hen, guiLai, dinhKem, boKhongDoi, tieuDe); }}>
       <div className="ghichu" style={{ marginBottom: 10 }}>
         {cheDo === "that" ? <><b style={{ color: "var(--red, #ff3b30)" }}>GỬI THẬT</b> — mail sẽ đến hộp thư từng nhân viên.</> : <><b>Chế độ thử</b> — chỉ ghi vào hàng đợi, KHÔNG gửi tới nhân viên.</>}
         {cheDo === "that" && !coHopThu && <div style={{ color: "var(--red, #ff3b30)" }}>Chưa kết nối hộp thư gửi — mail sẽ báo lỗi tới khi Quản trị kết nối.</div>}
         <div>Nội dung chốt tại lúc xếp: số liệu sửa sau đó không đổi mail đã xếp.</div>
       </div>
+      <ONhapTieuDe v={tieuDe} dat={setTieuDe} />
       <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
         {(Object.keys(PV_NHAN) as PhamVi[]).map((k) => {
           const x = dem(k), tat = k === "chon" && !chon.size;
