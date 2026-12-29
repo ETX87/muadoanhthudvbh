@@ -8,7 +8,7 @@
 
 **Kiểm thử:** typecheck + build sạch; D1 tạm dữ liệu giả, chế độ thử: gửi có tiêu đề, đặt tiêu đề lượt cũ, tiêu đề không có trong mail, nhật ký ghi đủ; màn 1440 không tràn.
 
-**Deploy:** v0.025 xem commit ghi kết quả ngay sau.
+**Deploy:** 29/12/2026, commit `951013e`, migration 0010 chạy trên D1 thật trước, Worker version `62ebd2b3-9920-4f76-9753-b28e6dccf115`. Không gửi mail nào khi deploy.
 
 ## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.024 (không cần mã Mây: thêm cột xem + lựa chọn khi gửi, không đổi luồng, quy trình, cách tính) · Cột "Cập nhật gần nhất" + "Đổi so với mail trước"
 
