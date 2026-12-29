@@ -142,3 +142,8 @@ Menu nhánh (cấp 3): `NAV[].con[].nhanh` trong `AppShell.tsx`; màn Gửi mail
 - `backend/src/lib/xlsxNho.ts` `taoXlsx`: tạo .xlsx không dùng thư viện (XML + ZIP deflate-raw), ~200 mail / 312 file mất ~1,5 giây ở máy. `mailDinhKem.ts`: `dsTep` (danh sách file + số dòng), `taoTep`.
 - Migration `0008_mail_dinh_kem.sql`: bảng `mail_dinh_kem` (khoá dot + id_ktv + loai, nội dung base64) + cột `mail_hang_doi.so_dinh_kem`. **Phải chạy migration remote TRƯỚC khi deploy v0.022.** File + mail của 1 người ghi chung 1 batch.
 - API: `POST /mail/len-lich` thêm `dinh_kem?` (mặc định true); `GET /mail/xem-dinh-kem?ky&loai&id[&tep=ca|tien]` (xem trước); `GET /mail/:id/dinh-kem[?tep=]` (file đã gửi). `dungThu` có file → multipart/mixed. Lỗi `THIEU_FILE_DINH_KEM` khi số file lưu khác `so_dinh_kem`.
+
+## Quản lý khoản tay (v0.023, 29/12/2026)
+
+`frontend/src/pages/KhoanTay.tsx` (`/khoan-tay`). API: `GET /khoan[?ky]`, `POST /khoan`, `PUT /khoan/:id` (`{ky, loai, id_ktv, so_tien, ngay?, ghi_chu?, ly_do?, xac_nhan_trung?}`; không đổi kỳ khi sửa), `POST /khoan/xoa {ids, ly_do?}`.
+Lỗi: `KHOAN_TRUNG` (409, gửi lại kèm `xac_nhan_trung`), `KHONG_CO_KTV`, `SO_TIEN_SAI`; import: `KHONG_CO_DONG_HOP_LE`, trả thêm `bo_qua[]`. `docTien()` đọc số có dấu chấm / phẩy.

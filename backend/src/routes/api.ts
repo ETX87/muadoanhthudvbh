@@ -433,16 +433,92 @@ r.post("/tien-ve/xoa", async (c) => {
 
 // ---------- Khoan tay: tru luong / cat ma / dieu chinh ----------
 const LOAI_KHOAN = ["tru_luong", "cat_ma", "dieu_chinh"] as const;
+const TEN_KHOAN: Record<string, string> = { tru_luong: "Trừ lương", cat_ma: "Tiền cắt mã", dieu_chinh: "Điều chỉnh" };
+/** "1.500.000" / "1,500,000" / "1500000 đ" -> 1500000 (truoc 29/12/2026 dang co dau cham bi bo qua im lang); khong doc duoc -> NaN */
+function docTien(v: unknown): number {
+  if (typeof v === "number") return v;
+  const s = String(v ?? "").replace(/[\sđ₫]/gi, "");
+  if (!s) return NaN;
+  return /^-?\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/[.,]/g, "")) : Number(s.replace(/,/g, ""));
+}
+/** ID KTV dung chu hoa / thuong nhu trong danh muc; khong co -> null */
+async function mapIdKtv(db: D1Database) {
+  const rs = await db.prepare("SELECT id_ktv FROM ktv UNION SELECT id_ktv FROM ma_ke_toan").all<{ id_ktv: string }>();
+  return new Map(rs.results.map((x) => [x.id_ktv.toLowerCase(), x.id_ktv]));
+}
+/** Danh sach khoan tay: 1 ky hoac moi ky (khong co ?ky) */
+r.get("/khoan", async (c) => {
+  const ky = c.req.query("ky");
+  if (ky && !kyHopLe(ky)) return c.json({ error: "KY_SAI" }, 400);
+  const rs = await c.env.DB.prepare(`SELECT x.id, x.loai, x.ky, x.id_ktv, x.so_tien, x.ngay, x.ghi_chu, x.tao_boi, x.tao_luc, k.ten, k.nhom,
+      CASE WHEN t.trang_thai = 'da_chot' THEN 1 ELSE 0 END AS da_chot
+    FROM khoan_khac x LEFT JOIN ktv k ON k.id_ktv = x.id_ktv LEFT JOIN ky t ON t.ky = x.ky ${ky ? "WHERE x.ky = ?" : ""} ORDER BY x.ky DESC, x.id DESC`).bind(...(ky ? [ky] : [])).all();
+  return c.json({ rows: rs.results });
+});
+interface KhoanVao { ky: string; loai: string; id_ktv: string; so_tien: unknown; ngay?: string | null; ghi_chu?: string | null; ly_do?: string; xac_nhan_trung?: boolean }
+/** Kiem + chuan hoa 1 khoan nhap tay; boId = khoan dang sua (khong tinh trung voi chinh no) */
+async function kiemKhoan(db: D1Database, b: KhoanVao, boId: number | null) {
+  if (!LOAI_KHOAN.includes(b.loai as any) || !kyHopLe(b.ky)) return { loi: "DU_LIEU_SAI" };
+  const so_tien = docTien(b.so_tien);
+  if (!Number.isFinite(so_tien) || !so_tien || (b.loai !== "dieu_chinh" && so_tien < 0)) return { loi: "SO_TIEN_SAI" };
+  const id_ktv = (await mapIdKtv(db)).get(String(b.id_ktv ?? "").trim().toLowerCase());
+  if (!id_ktv) return { loi: "KHONG_CO_KTV" };
+  if (!b.xac_nhan_trung) {
+    const cu = await db.prepare("SELECT so_tien, ghi_chu FROM khoan_khac WHERE ky = ? AND loai = ? AND id_ktv = ? AND id <> ? ORDER BY id").bind(b.ky, b.loai, id_ktv, boId ?? 0).all<{ so_tien: number; ghi_chu: string | null }>();
+    if (cu.results.length) return { loi: "KHOAN_TRUNG", chi_tiet: `${id_ktv} đã có ${cu.results.length} khoản ${TEN_KHOAN[b.loai].toLowerCase()} trong kỳ: ${cu.results.map((x) => Math.round(x.so_tien).toLocaleString("vi-VN")).join(", ")} đ.` };
+  }
+  return { o: { loai: b.loai, id_ktv, so_tien, ngay: chuanNgay(b.ngay)?.slice(0, 10) ?? null, ghi_chu: String(b.ghi_chu ?? "").trim() || null } };
+}
+r.post("/khoan", async (c) => {
+  const b = await c.req.json<KhoanVao>(), db = c.env.DB;
+  const k = await kiemKhoan(db, b, null);
+  if (!k.o) return c.json({ error: k.loi, chi_tiet: k.chi_tiet }, k.loi === "KHOAN_TRUNG" ? 409 : 400);
+  const kt = await kiemTraSua(db, b.ky, b.ly_do);
+  if (!kt.ok) return c.json({ error: kt.loi }, 409);
+  const x = await db.prepare("INSERT INTO khoan_khac (loai, ky, id_ktv, so_tien, ngay, ghi_chu, tao_boi, tao_luc) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
+    .bind(k.o.loai, b.ky, k.o.id_ktv, k.o.so_tien, k.o.ngay, k.o.ghi_chu, nguoi(c), nowVN()).first<{ id: number }>();
+  await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Thêm khoản tay", doi_tuong: k.o.id_ktv, ky: b.ky, sau: { id: x?.id, ...k.o }, ly_do: b.ly_do });
+  return c.json({ ok: true, id: x?.id });
+});
+r.put("/khoan/:id", async (c) => {
+  const b = await c.req.json<KhoanVao>(), db = c.env.DB;
+  const cu = await db.prepare("SELECT * FROM khoan_khac WHERE id = ?").bind(+c.req.param("id")).first<any>();
+  if (!cu) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+  // chi do trung khi doi loai / doi nguoi (sua so tien cua khoan san co khong phai la them trung)
+  const doiKhoa = b.loai !== cu.loai || String(b.id_ktv ?? "").toLowerCase() !== String(cu.id_ktv).toLowerCase();
+  const k = await kiemKhoan(db, { ...b, ky: cu.ky, xac_nhan_trung: b.xac_nhan_trung || !doiKhoa }, cu.id);
+  if (!k.o) return c.json({ error: k.loi, chi_tiet: k.chi_tiet }, k.loi === "KHOAN_TRUNG" ? 409 : 400);
+  const kt = await kiemTraSua(db, cu.ky, b.ly_do);
+  if (!kt.ok) return c.json({ error: kt.loi }, 409);
+  await db.prepare("UPDATE khoan_khac SET loai = ?, id_ktv = ?, so_tien = ?, ngay = ?, ghi_chu = ? WHERE id = ?").bind(k.o.loai, k.o.id_ktv, k.o.so_tien, k.o.ngay, k.o.ghi_chu, cu.id).run();
+  await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Sửa khoản tay", doi_tuong: k.o.id_ktv, ky: cu.ky, truoc: cu, sau: k.o, ly_do: b.ly_do });
+  return c.json({ ok: true });
+});
+/** Xoa nhieu khoan: 1 ky khong duoc sua -> khong xoa khoan nao */
+r.post("/khoan/xoa", async (c) => {
+  const b = await c.req.json<{ ids: number[]; ly_do?: string }>(), db = c.env.DB;
+  if (!Array.isArray(b.ids) || !b.ids.length) return c.json({ error: "IDS_SAI" }, 400);
+  const ds = (await db.prepare("SELECT * FROM khoan_khac WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(b.ids)).all<any>()).results;
+  if (!ds.length) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+  const cacKy = [...new Set(ds.map((x) => x.ky as string))];
+  for (const ky of cacKy) { const kt = await kiemTraSua(db, ky, b.ly_do); if (!kt.ok) return c.json({ error: kt.loi, ky }, 409); }
+  await db.prepare("DELETE FROM khoan_khac WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ds.map((x) => x.id))).run();
+  for (const ky of cacKy) { const x = ds.filter((d) => d.ky === ky); await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Xoá khoản tay", doi_tuong: x.length === 1 ? x[0].id_ktv : `${x.length} khoản`, ky, truoc: x, ly_do: b.ly_do }); }
+  return c.json({ ok: true, xoa: ds.length });
+});
 r.post("/import/khoan", async (c) => {
   const b = await c.req.json<{ loai: string; ky: string; rows: { id_ktv: string; so_tien: unknown; ghi_chu?: string; ngay?: string }[]; thay_the?: boolean; ten_file?: string; ly_do?: string }>();
   if (!LOAI_KHOAN.includes(b.loai as any) || !kyHopLe(b.ky) || !Array.isArray(b.rows)) return c.json({ error: "DU_LIEU_SAI" }, 400);
   const kt = await kiemTraSua(c.env.DB, b.ky, b.ly_do);
   if (!kt.ok) return c.json({ error: kt.loi }, 409);
   const db = c.env.DB, luc = nowVN(), ai = nguoi(c);
-  const ds = b.rows.map((x) => ({ id_ktv: String(x.id_ktv ?? "").trim(), so_tien: Number(String(x.so_tien ?? "").replace(/,/g, "")), ghi_chu: x.ghi_chu ?? null,
-    ngay: chuanNgay(x.ngay)?.slice(0, 10) ?? null })).filter((x) => x.id_ktv && Number.isFinite(x.so_tien) && x.so_tien !== 0);
-  const ktvCo = new Set((await db.prepare("SELECT id_ktv FROM ktv UNION SELECT id_ktv FROM ma_ke_toan").all<{ id_ktv: string }>()).results.map((x) => x.id_ktv));
-  const la = ds.filter((x) => !ktvCo.has(x.id_ktv)).map((x) => x.id_ktv);
+  const ktvCo = await mapIdKtv(db);
+  const doc = b.rows.map((x, i) => { const id = String(x.id_ktv ?? "").trim(); return { dong: i + 1, goc: x.so_tien, id_ktv: ktvCo.get(id.toLowerCase()) ?? id, so_tien: docTien(x.so_tien), ghi_chu: x.ghi_chu ?? null, ngay: chuanNgay(x.ngay)?.slice(0, 10) ?? null }; });
+  const ds = doc.filter((x) => x.id_ktv && Number.isFinite(x.so_tien) && x.so_tien !== 0);
+  // dong bi bo qua phai bao ra; file khong co dong hop le nao -> dung (khong xoa khoan cu khi chon "Thay toan bo")
+  const boQua = doc.filter((x) => !ds.includes(x)).map((x) => `dòng dữ liệu ${x.dong} (${x.id_ktv || "thiếu ID KTV"}: ${x.goc ?? "trống"})`);
+  if (!ds.length) return c.json({ error: "KHONG_CO_DONG_HOP_LE", chi_tiet: boQua.slice(0, 5).join("; ") }, 400);
+  const la = ds.filter((x) => !ktvCo.has(x.id_ktv.toLowerCase())).map((x) => x.id_ktv);
   const lan = await db.prepare(`INSERT INTO lan_chay (loai, ky, luc, nguoi, ten_file, so_dong, ket_qua) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`)
     .bind(`import_${b.loai}`, b.ky, luc, ai, b.ten_file ?? null, ds.length, JSON.stringify({ ghi: ds.length, id_la: la.slice(0, 50), thay_the: !!b.thay_the })).first<{ id: number }>();
   const stmts: D1PreparedStatement[] = [];
@@ -451,7 +527,7 @@ r.post("/import/khoan", async (c) => {
     .bind(b.loai, b.ky, x.id_ktv, x.so_tien, x.ngay, x.ghi_chu, lan?.id ?? null, ai, luc));
   for (let i = 0; i < stmts.length; i += 100) await db.batch(stmts.slice(i, i + 100));
   if (kt.daChot) await ghiNhatKy(db, { nguoi: ai, hanh_dong: `Import ${b.loai} kỳ đã chốt`, ky: b.ky, sau: { so_dong: ds.length }, ly_do: b.ly_do });
-  return c.json({ ok: true, ghi: ds.length, id_la: la });
+  return c.json({ ok: true, ghi: ds.length, id_la: la, bo_qua: boQua });
 });
 
 r.delete("/khoan/:id", async (c) => {

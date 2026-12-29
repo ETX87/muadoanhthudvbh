@@ -1,5 +1,16 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.023 (không cần mã Mây: thêm màn xem / sửa khoản đã có, không đổi luồng, quy trình, cách tính) · Màn quản lý Trừ lương & khoản tay
+
+**Yêu cầu (nguyên văn):** "tiền trừ lương của kỳ trước (áp dụng cho kỳ này tôi thêm ở đâu?)" → "chỉ thấy công cụ import, vậy công cụ để quản lý, tìm và sửa, thay đổi... ở đâu?"
+
+**Đã làm:** màn Nhập liệu → Trừ lương & khoản tay: bảng lọc theo kỳ / mọi kỳ, thêm từng khoản (tìm KTV theo ID / tên / mã kế toán, hiện nợ hiện tại), sửa, xoá 1 hoặc nhiều, cảnh báo trùng, Excel.
+**Sửa lỗi import khoản tay:** số dạng "1.500.000" trước đây bị bỏ qua mà không báo; ID sai chữ hoa / thường tạo KTV lạ; file hỏng + "Thay toàn bộ" xoá hết khoản cũ.
+
+**Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11 ở máy: thêm / sửa / xoá đổi đúng Nợ chốt + Cần đặt, trùng, số âm, KTV lạ, kỳ đã chốt, import hỏng; màn 1440 và 375 không tràn.
+
+**Deploy:** xem commit ghi kết quả ngay sau.
+
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.022 (không cần mã Mây: thêm file kèm mail, không đổi luồng, quy trình, cách tính) · Đính kèm 2 file Excel vào mail từng KTV
 
 **Yêu cầu (nguyên văn):** "khi gửi mail có thể đính kèm 2 file excel danh sách ca CRM phát sinh doanh thu và danh sách tiền về trong tháng của KTV đó không?" → "Làm theo đề xuất · Kèm 2 file, bỏ Diễn giải,

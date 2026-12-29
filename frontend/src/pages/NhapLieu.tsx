@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, loiVN } from "../api/client";
@@ -49,7 +50,8 @@ export default function NhapLieu() {
   const importKhoan = (f: File) => chay("khoan", async () => {
     const rows = await docFile(f, MAP_KHOAN, ["ID KTV", "Số tiền"]);
     const r = await api.post<any>("/import/khoan", { loai: loaiKhoan, ky, rows, thay_the: thayThe, ten_file: f.name, ly_do: ld });
-    return `Import ${f.name}: ghi ${r.ghi} dòng vào ${kyNhan(ky!)}.` + (r.id_la?.length ? `\n⚠ ID KTV chưa có trong danh mục: ${r.id_la.join(", ")}` : "");
+    return `Import ${f.name}: ghi ${r.ghi} dòng vào ${kyNhan(ky!)}.` + (r.id_la?.length ? `\n⚠ ID KTV chưa có trong danh mục: ${r.id_la.join(", ")}` : "") +
+      (r.bo_qua?.length ? `\n⚠ KHÔNG ghi ${r.bo_qua.length} dòng (thiếu ID hoặc số tiền không đọc được): ${r.bo_qua.slice(0, 20).join("; ")}` : "");
   });
   const oFile = (ten: string, fn: (f: File) => void) => (
     <input type="file" accept=".xlsx,.xls,.xlsm" disabled={!!dang || !ky} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) fn(f); }} />
@@ -85,6 +87,7 @@ export default function NhapLieu() {
               <option value="1">Thay toàn bộ khoản loại này của kỳ</option><option value="0">Thêm vào</option></select></label>
           </div>
           {oFile("khoan", importKhoan)} <button className="lnk" onClick={() => taiMau("mau_khoan_tay.xlsx", Object.keys(MAP_KHOAN), [["doctv.mn2", 1500000, "Ví dụ", ""]])}>Tải file mẫu</button>
+          {" · "}<Link className="lnk" to={`/khoan-tay?ky=${ky ?? ""}`}>Xem, thêm, sửa từng khoản ›</Link>
         </div>
         {daChot && <div className="card" style={{ padding: 16, borderLeft: "4px solid var(--amber-500)" }}>
           <div className="sec">Kỳ đã chốt ({row?.chot_luc})</div>

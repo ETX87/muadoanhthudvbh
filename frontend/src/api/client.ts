@@ -8,7 +8,7 @@ const THONG_DIEP: Record<string, string> = {
   SUA_DT_TUNG_CA: "Sửa doanh thu từng ca một (bấm vào ca để sửa).",
   THIEU_NGAY_HT: "Thiếu ngày hạch toán.",
   THIEU_SO_CT: "Thiếu số chứng từ.",
-  SO_TIEN_SAI: "Số tiền không hợp lệ.",
+  SO_TIEN_SAI: "Số tiền không hợp lệ (trừ lương / cắt mã phải là số dương).",
   CAN_LY_DO_XOA: "Cần nhập lý do xoá (lưu nhật ký).",
   KHONG_TIM_THAY: "Không tìm thấy dữ liệu (có thể vừa bị import lại / xoá).",
   KY_DA_KHOA: "Kỳ này đã khoá (kỳ kế tiếp đã chốt). Sai sót hãy điều chỉnh ở kỳ đang mở.",
@@ -42,6 +42,8 @@ const THONG_DIEP: Record<string, string> = {
   QUA_NHIEU_CA: "Quá 2.000 ca một lần — tick bớt rồi gửi từng đợt.",
   GUI_DVBH_LOI: "Không gửi được sang DVBH — chưa ca nào được đánh dấu. Thử lại sau, hoặc dùng \"Xuất DS sửa (Excel)\" rồi \"Đánh dấu đã gửi DVBH (không qua API)\".",
   DVBH_CHUA_CO_CONG_SUA_DT: "DVBH chưa có cổng nhận DS sửa DT (DVBH trả 404) — chưa ca nào được đánh dấu. Tạm gửi bằng \"Xuất DS sửa (Excel)\" rồi \"Đánh dấu đã gửi DVBH (không qua API)\".",
+  KHONG_CO_KTV: "Không có KTV này trong danh mục",
+  KHONG_CO_DONG_HOP_LE: "File không có dòng nào hợp lệ — chưa ghi, chưa xoá gì", KHOAN_TRUNG: "KTV đã có khoản cùng loại trong kỳ",
   DVBH_TU_CHOI_KHOA: "DVBH từ chối khoá API (sai hoặc đã đổi khoá) — Quản trị kiểm khoá DVBH_MUA_LK_API_KEY. Chưa ca nào được đánh dấu; tạm dùng \"Xuất DS sửa (Excel)\".",
 };
 export const loiVN = (e: unknown) => {

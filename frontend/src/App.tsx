@@ -5,6 +5,7 @@ import { AppShell } from "./components/AppShell";
 import TongHop from "./pages/TongHop";
 import TheoTuan from "./pages/TheoTuan";
 import CaDvbh from "./pages/CaDvbh";
+import KhoanTay from "./pages/KhoanTay";
 import TienVe from "./pages/TienVe";
 import CaVanDe from "./pages/CaVanDe";
 import NhapLieu from "./pages/NhapLieu";
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/theo-tuan" element={<TheoTuan />} />
         <Route path="/ca" element={<CaDvbh />} />
         <Route path="/tien-ve" element={<TienVe />} />
+        <Route path="/khoan-tay" element={<KhoanTay />} />
         <Route path="/ca-van-de" element={<CaVanDe />} />
         <Route path="/nhap" element={<NhapLieu />} />
         <Route path="/chot-ky" element={<ChotKy />} />

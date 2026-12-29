@@ -79,6 +79,9 @@ gửi được nhiều lần / kỳ, mặc định gửi cả người đã nh�
 (huỷ mail chờ trước nếu muốn gửi số mới). Khung xác nhận ghi rõ sẽ gửi bao nhiêu / tổng, và số người KHÔNG gửi kèm lý do (đã nhận, đang chờ, thiếu email). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
 người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
+**Quản lý khoản tay** (v0.023, Nhập liệu → Trừ lương & khoản tay): tìm / lọc theo kỳ hoặc mọi kỳ, thêm, sửa, xoá 1 hay nhiều khoản trừ lương / cắt mã / điều chỉnh. Trừ lương, cắt mã phải là số dương;
+KTV phải có trong danh mục; đã có khoản cùng loại trong kỳ → cảnh báo trùng, xác nhận mới thêm. Kỳ đã chốt cần lý do + Chốt lại; kỳ sau đã chốt thì khoá. Mọi thao tác ghi nhật ký.
+Import khoản tay: đọc được "1.500.000", ID không phân biệt hoa / thường, dòng bị bỏ qua được báo ra; file không có dòng hợp lệ → không ghi, không xoá khoản cũ.
 **File Excel đính kèm mail** (v0.022): mỗi KTV nhận tối đa 2 file của chính mình — ca CRM có doanh thu khác 0, và tiền về trong tháng (phiếu thu + cắt mã / trừ lương / điều chỉnh).
 Ô "Đính kèm chi tiết Excel" trong khung gửi, mặc định bật. File chốt lúc bấm gửi, lưu ở `mail_dinh_kem`; gửi lại / tải lại là đúng file đó. Không có dữ liệu → không kèm file trống, mail ghi "không phát sinh".
 Không đưa diễn giải chuyển khoản, đối tượng, ghi chú nội bộ vào file. Lúc gửi mà thiếu file → báo lỗi, không gửi mail thiếu file.

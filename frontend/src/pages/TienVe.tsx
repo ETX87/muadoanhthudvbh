@@ -65,7 +65,7 @@ export default function TienVe() {
           { k: "x", l: "", r: (r) => !nhap ? null : <button className="lnk" onClick={(e) => { e.stopPropagation(); xoa(r); }}>Xoá</button> }]} />
       {nhap && <ThanhViec buoc="Tiền về" vaiTro={<VaiTroToi />} moTa={`${duocSua ? "Bấm 1 phiếu để sửa / xoá (kỳ đang mở). " : daChot ? "Kỳ đã chốt — không sửa phiếu, điều chỉnh bằng khoản tay ở kỳ đang mở. " : ""}Phiếu ⚠ chưa có mã KT: thêm mã ở Danh mục › Mã kế toán; công ty nộp thay: Danh mục › Công ty nộp thay`}
         chinh={{ label: "Import file MISA", onClick: () => nav(`/nhap?${thamSo(ky ?? "", den)}`) }}
-        phu={[...(duocSua ? [{ label: "＋ Thêm phiếu thu", onClick: () => setTam("moi") }] : []), ...(!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
+        phu={[{ label: "Quản lý khoản tay", onClick: () => nav(`/khoan-tay?ky=${ky ?? ""}`) }, ...(duocSua ? [{ label: "＋ Thêm phiếu thu", onClick: () => setTam("moi") }] : []), ...(!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
           { label: "Công ty nộp thay", onClick: () => nav(`/danh-muc/cong-ty-nop-thay?${thamSo(ky ?? "", den)}`) }])]} />}
       {tam && ky && <TamSuaPhieu p={tam === "moi" ? null : tam} ky={ky} onClose={() => setTam(null)} />}
     </div>
