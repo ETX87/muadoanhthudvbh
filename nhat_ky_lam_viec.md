@@ -9,7 +9,7 @@
 
 **Kiểm thử:** typecheck + build sạch; bản sao dữ liệu kỳ 11 ở máy: thêm / sửa / xoá đổi đúng Nợ chốt + Cần đặt, trùng, số âm, KTV lạ, kỳ đã chốt, import hỏng; màn 1440 và 375 không tràn.
 
-**Deploy:** xem commit ghi kết quả ngay sau.
+**Deploy:** 29/12/2026, commit `aa7349e`, Worker version `50277c1f-b472-4b39-a3a7-6163a75f2bdc`. Không gửi mail nào khi deploy.
 
 ## 28/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 28/12) · v0.022 (không cần mã Mây: thêm file kèm mail, không đổi luồng, quy trình, cách tính) · Đính kèm 2 file Excel vào mail từng KTV
 
