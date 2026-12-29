@@ -79,6 +79,9 @@ gửi được nhiều lần / kỳ, mặc định gửi cả người đã nh�
 (huỷ mail chờ trước nếu muốn gửi số mới). Khung xác nhận ghi rõ sẽ gửi bao nhiêu / tổng, và số người KHÔNG gửi kèm lý do (đã nhận, đang chờ, thiếu email). Bấm "Gửi mail…" chọn **1 trong 4 phạm vi**: gửi tất cả · chỉ người còn **cần đặt > 0** ·
 người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / cắt mã) · chỉ người **đang tick** (mỗi lựa chọn hiện số người / chưa gửi / đã gửi / thiếu email).
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
+**Biết cần gửi mail cho ai** (v0.024): danh sách gửi mail có cột *Đổi so với mail trước* (Cần đặt hiện tại − Cần đặt trong mail đã gửi gần nhất cùng kỳ, cùng loại: Tăng / Giảm / Không đổi / Chưa gửi lần nào)
+và *Cập nhật gần nhất* (giờ + nội dung: tiền về, trừ lương, ca CRM, cắt mã, điều chỉnh, nợ kỳ trước; cam đậm = đổi sau lần gửi mail gần nhất). Giờ ghi theo từng KTV khi số của KTV đó thật sự đổi,
+không theo giờ import file. Khung gửi có ô "Không gửi lại N người có tiền cần đặt không đổi" (mặc định tắt); người bị bỏ có tên trong Báo cáo gửi. "Không đổi" chỉ xét Cần đặt, không xét lũy kế âm.
 **Quản lý khoản tay** (v0.023, Nhập liệu → Trừ lương & khoản tay): tìm / lọc theo kỳ hoặc mọi kỳ, thêm, sửa, xoá 1 hay nhiều khoản trừ lương / cắt mã / điều chỉnh. Trừ lương, cắt mã phải là số dương;
 KTV phải có trong danh mục; đã có khoản cùng loại trong kỳ → cảnh báo trùng, xác nhận mới thêm. Kỳ đã chốt cần lý do + Chốt lại; kỳ sau đã chốt thì khoá. Mọi thao tác ghi nhật ký.
 Import khoản tay: đọc được "1.500.000", ID không phân biệt hoa / thường, dòng bị bỏ qua được báo ra; file không có dòng hợp lệ → không ghi, không xoá khoản cũ.

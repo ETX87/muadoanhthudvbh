@@ -12,7 +12,8 @@ import { encryptSecret } from "../lib/secretBox";
 import { SCOPE_GMAIL, cheDoThat, xuLyHangDoi } from "../lib/gmail";
 import { LOAI_MAIL, mauBaoCaoKy, mauNhacDatHang, mauThu, type NguoiMail, type ThongTinGui } from "../lib/mauMail";
 import { b64Tep, dsTep, taoTep } from "../lib/mailDinhKem";
-import { tinhKy } from "../lib/tinh";
+import { tinhKy, type KetQuaKy } from "../lib/tinh";
+import { ghiThayDoi, type ThayDoi } from "../lib/theoDoi";
 
 type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
@@ -23,7 +24,7 @@ export const emailHopLe = (s: string) => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$
 const moiNhat = (ds: string[]) => ds.reduce<string | null>((m, x) => (!m || x > m ? x : m), null);
 
 /** Danh sach nguoi nhan cua 1 ky + loai. chan != null -> khong duoc len lich (ky chua chot / da chot sai loai). */
-async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: NguoiMail[]; g: ThongTinGui; chan: string | null }> {
+async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: NguoiMail[]; g: ThongTinGui; chan: string | null; kq: KetQuaKy }> {
   const db = env.DB;
   const [kq, dbRs, chotRs] = await Promise.all([
     tinhKy(db, ky, null),
@@ -55,7 +56,7 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
   }
   ds.sort((a, b) => b.dong.can_dat - a.dong.can_dat || a.id_ktv.localeCompare(b.id_ktv));
   const link = /^https:\/\//.test(env.LINHKIEN_API_BASE ?? "") ? env.LINHKIEN_API_BASE : undefined;
-  return { ds, chan, g: { ky, khoang_dt: khoangDoanhThu(ky), khoang_tv: khoangTienVe(ky), link,
+  return { ds, chan, kq, g: { ky, khoang_dt: khoangDoanhThu(ky), khoang_tv: khoangTienVe(ky), link,
     ca_den: moiNhat(kq.ca.map((x) => x.hoan_thanh.slice(0, 10))), tv_den: moiNhat(kq.tien_ve.map((x) => x.ngay_ht)) } };
 }
 /** Pham vi gui (chu he thong 2026-12-20: "an gui co 4 lua chon"): tat ca · chi nguoi can dat > 0 · nguoi co phat sinh doanh thu / tien ve trong ky · nguoi dang tick */
@@ -68,6 +69,13 @@ function trongPhamVi(n: NguoiMail, pv: string, chon: Set<string> | null) {
   return true;
 }
 /** Mail nhac gui duoc NHIEU LAN trong ky (so moi moi lan) -> mac dinh gui ca nguoi da nhan; bao cao ky chi 1 lan -> mac dinh bo qua nguoi da nhan (chu he thong 2026-12-28) */
+/** Tien can dat cua thu DA GUI gan nhat (cung ky + loai) - de biet KTV nao doi so ke tu lan gui truoc */
+async function canDatLanTruoc(db: D1Database, ky: string, loai: string) {
+  const rs = await db.prepare("SELECT id_ktv, so_tien FROM mail_hang_doi WHERE ky = ? AND loai = ? AND trang_thai = 'da_gui' ORDER BY id").bind(ky, loai).all<{ id_ktv: string; so_tien: number | null }>();
+  return new Map(rs.results.filter((x) => x.so_tien != null).map((x) => [String(x.id_ktv).toLowerCase(), Number(x.so_tien)]));
+}
+/** Chenh lech Can dat so voi thu da gui gan nhat; null = chua gui lan nao */
+const lechCanDat = (truoc: Map<string, number>, n: NguoiMail) => { const t = truoc.get(n.id_ktv.toLowerCase()); return t === undefined ? null : Math.round(n.dong.can_dat - t) || 0; };
 const guiLaiMacDinh = (loai: string) => loai === "nhac_dat_hang";
 const mau = (loai: string, g: ThongTinGui, n0: NguoiMail, kem = true, n: NguoiMail = kem ? { ...n0, tep: dsTep(g, n0) } : n0) => (loai === "bao_cao_ky" ? mauBaoCaoKy(g, n) : mauNhacDatHang(g, n));
 
@@ -116,7 +124,10 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   r.get("/mail/nguoi-nhan", async (c: C) => {
     const ky = c.req.query("ky"), loai = c.req.query("loai") ?? "";
     if (!kyHopLe(ky) || !LOAI_GUI.includes(loai)) return c.json({ error: "THAM_SO_SAI" }, 400);
-    const { ds, chan } = await nguoiNhan(c.env, ky, loai);
+    const { ds, chan, kq } = await nguoiNhan(c.env, ky, loai);
+    const truoc = await canDatLanTruoc(c.env.DB, ky, loai);
+    let doi = new Map<string, ThayDoi>();
+    try { doi = await ghiThayDoi(c.env.DB, kq); } catch (e) { console.error("theo doi thay doi", e); }   // hong phan nay van phai xem / gui mail duoc
     const gui = (await c.env.DB.prepare(`SELECT id, id_ktv, trang_thai, gui_luc FROM mail_hang_doi WHERE ky = ? AND loai = ? AND trang_thai <> 'huy' ORDER BY id`)
       .bind(ky, loai).all<{ id: number; id_ktv: string; trang_thai: string; gui_luc: string | null }>()).results;
     // trang_thai = thu MOI NHAT; so_lan_gui / gui_luc = cac thu da gui; dang_cho = con thu cho gui
@@ -127,7 +138,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
         ngay_gui: da && x.gui_luc ? [...new Set([...(t?.ngay_gui ?? []), x.gui_luc.slice(0, 10)])] : t?.ngay_gui ?? [] });
     }
     return c.json({ chan, che_do: cheDoThat(c.env) ? "that" : "thu", rows: ds.map((n) => ({ id_ktv: n.id_ktv, ten: n.ten, email: n.email || null, email_hop_le: emailHopLe(n.email),
-      so_ca: n.dong.so_ca, phat_sinh: phatSinh(n), tong_can_mua: n.dong.tong_can_mua, da_mua: n.dong.da_mua, no_chot: n.dong.no_chot, can_dat: n.dong.can_dat, mail: gm.get(n.id_ktv.toLowerCase()) ?? null })) });
+      so_ca: n.dong.so_ca, phat_sinh: phatSinh(n), tong_can_mua: n.dong.tong_can_mua, da_mua: n.dong.da_mua, no_chot: n.dong.no_chot, can_dat: n.dong.can_dat, lech: lechCanDat(truoc, n), doi: doi.get(n.id_ktv) ?? null, mail: gm.get(n.id_ktv.toLowerCase()) ?? null })) });
   });
   /** Xem truoc file Excel se kem cho 1 nguoi: khong co ?tep = danh sach, co = tai file (tao tai cho, khong luu) */
   r.get("/mail/xem-dinh-kem", async (c: C) => {
@@ -152,7 +163,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   /** Len lich 1 dot: chot noi dung, xep hang doi. pham_vi (PHAM_VI; cu: co ids = "chon", khong = "tat_ca"). gui_lai=false -> bo qua nguoi da gui (thieu = guiLaiMacDinh);
    *  nguoi dang co mail CHO luon bo qua (tranh 2 thu cung luc). Tra ve so bo qua tung loai de man hinh bao ro */
   r.post("/mail/len-lich", async (c: C) => {
-    const b = await c.req.json<{ ky: string; loai: string; pham_vi?: string; ids?: string[]; hen_gio?: string | null; gui_lai?: boolean; dinh_kem?: boolean }>();
+    const b = await c.req.json<{ ky: string; loai: string; pham_vi?: string; ids?: string[]; hen_gio?: string | null; gui_lai?: boolean; dinh_kem?: boolean; bo_khong_doi?: boolean }>();
     const pv = b.pham_vi ?? (Array.isArray(b.ids) && b.ids.length ? "chon" : "tat_ca");
     if (!kyHopLe(b.ky) || !LOAI_GUI.includes(b.loai) || !(PHAM_VI as readonly string[]).includes(pv)) return c.json({ error: "THAM_SO_SAI" }, 400);
     if (pv === "chon" && !(Array.isArray(b.ids) && b.ids.length)) return c.json({ error: "CHUA_CHON_NGUOI" }, 400);
@@ -169,11 +180,13 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const dangCho = tap("cho"), daGui = tap("da_gui");
     const laCho = (x: NguoiMail) => dangCho.has(x.id_ktv.toLowerCase());
     const laBoQua = (x: NguoiMail) => !guiLai && !laCho(x) && daGui.has(x.id_ktv.toLowerCase());
+    const truoc = b.bo_khong_doi ? await canDatLanTruoc(db, b.ky, b.loai) : new Map<string, number>();
+    const laKhongDoi = (x: NguoiMail) => !!b.bo_khong_doi && !laCho(x) && !laBoQua(x) && lechCanDat(truoc, x) === 0;
     const trongPham = ds.filter((x) => trongPhamVi(x, pv, chon));
     const coEmail = trongPham.filter((x) => emailHopLe(x.email)), thieu = trongPham.length - coEmail.length;
-    const boQua = coEmail.filter(laBoQua).length, choSan = coEmail.filter(laCho).length;
-    const gui = coEmail.filter((x) => !laCho(x) && !laBoQua(x));
-    if (!gui.length) return c.json({ error: "KHONG_CO_THU_NAO", chi_tiet: `${thieu} người thiếu email, ${boQua} người đã gửi, ${choSan} người đang có mail chờ` }, 400);
+    const boQua = coEmail.filter(laBoQua).length, choSan = coEmail.filter(laCho).length, khongDoi = coEmail.filter(laKhongDoi).length;
+    const gui = coEmail.filter((x) => !laCho(x) && !laBoQua(x) && !laKhongDoi(x));
+    if (!gui.length) return c.json({ error: "KHONG_CO_THU_NAO", chi_tiet: `${thieu} người thiếu email, ${boQua} người đã gửi, ${choSan} người đang có mail chờ, ${khongDoi} người không đổi số` }, 400);
     const dot = `${b.ky}-${b.loai}-${luc.replace(/\D/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;   // duoi ngau nhien: 2 dot cung giay khong gop chung
     const kem = b.dinh_kem !== false;
     let soTep = 0;
@@ -190,11 +203,11 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
       await db.batch(st);
     }
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: `Lên lịch gửi mail: ${LOAI_MAIL[b.loai]}`, ky: b.ky, doi_tuong: dot,
-      sau: { pham_vi: pv, so_thu: gui.length, so_file_kem: soTep, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu",
+      sau: { pham_vi: pv, so_thu: gui.length, so_file_kem: soTep, hen_gio: hen, gui_lai: guiLai, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, bo_qua_khong_doi: khongDoi, thieu_email: thieu, che_do: cheDoThat(c.env) ? "that" : "thu",
         // ten nguoi KHONG gui theo ly do -> man "Bao cao gui" (dot truoc v0.017 chi co so dem)
-        khong_gui: { da_nhan: coEmail.filter(laBoQua).map((x) => x.id_ktv), dang_cho: coEmail.filter(laCho).map((x) => x.id_ktv), thieu_email: trongPham.filter((x) => !emailHopLe(x.email)).map((x) => x.id_ktv) } } });
+        khong_gui: { khong_doi: coEmail.filter(laKhongDoi).map((x) => x.id_ktv), da_nhan: coEmail.filter(laBoQua).map((x) => x.id_ktv), dang_cho: coEmail.filter(laCho).map((x) => x.id_ktv), thieu_email: trongPham.filter((x) => !emailHopLe(x.email)).map((x) => x.id_ktv) } } });
     if (hen <= luc) c.executionCtx.waitUntil(xuLyHangDoi(c.env).catch((e) => console.error("xu ly hang doi", e)));
-    return c.json({ ok: true, dot, so_thu: gui.length, hen_gio: hen, thieu_email: thieu, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, che_do: cheDoThat(c.env) ? "that" : "thu" });
+    return c.json({ ok: true, dot, so_thu: gui.length, hen_gio: hen, thieu_email: thieu, bo_qua_da_gui: boQua, bo_qua_dang_cho: choSan, bo_qua_khong_doi: khongDoi, che_do: cheDoThat(c.env) ? "that" : "thu" });
   });
 
   /** Gui thu 1 mail cho chinh nguoi dang dang nhap */
@@ -219,7 +232,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const ten = new Map<string, any>();
     for (const x of nk.results) { try { ten.set(x.doi_tuong, JSON.parse(x.sau ?? "null")); } catch { /* nhat ky hong: bo qua, van hien so dem */ } }
     return c.json({ rows: dem.results.map((d: any) => { const s = ten.get(d.dot);
-      return { ...d, pham_vi: s?.pham_vi ?? null, kg_da_nhan: s?.bo_qua_da_gui ?? 0, kg_dang_cho: s?.bo_qua_dang_cho ?? 0, kg_thieu_email: s?.thieu_email ?? 0, khong_gui: s?.khong_gui ?? null }; }) });
+      return { ...d, pham_vi: s?.pham_vi ?? null, kg_da_nhan: s?.bo_qua_da_gui ?? 0, kg_dang_cho: s?.bo_qua_dang_cho ?? 0, kg_khong_doi: s?.bo_qua_khong_doi ?? 0, kg_thieu_email: s?.thieu_email ?? 0, khong_gui: s?.khong_gui ?? null }; }) });
   });
   r.get("/mail", async (c: C) => {
     const ky = c.req.query("ky"), dot = c.req.query("dot");

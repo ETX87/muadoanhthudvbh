@@ -147,3 +147,9 @@ Menu nhánh (cấp 3): `NAV[].con[].nhanh` trong `AppShell.tsx`; màn Gửi mail
 
 `frontend/src/pages/KhoanTay.tsx` (`/khoan-tay`). API: `GET /khoan[?ky]`, `POST /khoan`, `PUT /khoan/:id` (`{ky, loai, id_ktv, so_tien, ngay?, ghi_chu?, ly_do?, xac_nhan_trung?}`; không đổi kỳ khi sửa), `POST /khoan/xoa {ids, ly_do?}`.
 Lỗi: `KHOAN_TRUNG` (409, gửi lại kèm `xac_nhan_trung`), `KHONG_CO_KTV`, `SO_TIEN_SAI`; import: `KHONG_CO_DONG_HOP_LE`, trả thêm `bo_qua[]`. `docTien()` đọc số có dấu chấm / phẩy.
+
+## Theo dõi số KTV thay đổi (v0.024, 29/12/2026)
+
+- `backend/src/lib/theoDoi.ts`: bảng `ktv_theo_doi` (migration 0009) giữ bản chụp 6 số / KTV / kỳ. Middleware trong `routes/api.ts` gọi `theoDoiKyMo` sau mọi request ghi thành công (trừ mail, gmail, tài khoản, gửi DVBH); `GET /mail/nguoi-nhan` cũng so lại để tự bù. Lỗi chỉ log, không chặn thao tác chính.
+- Lần chạy đầu chưa có gì để so → chỉ lấy giờ nhập khoản tay / giờ sửa phiếu thu tay. **Chạy migration 0009 TRƯỚC khi deploy v0.024.**
+- `/mail/nguoi-nhan` trả `lech` (null = chưa gửi) + `doi {luc, gi}`; `POST /mail/len-lich` nhận `bo_khong_doi`, trả `bo_qua_khong_doi`.

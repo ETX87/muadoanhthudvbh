@@ -7,10 +7,17 @@ import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } 
 import { chuanCa, chuanNgay, ghiCaKy, guiSuaDtDvbh, keoCaDvbh, type CaVao } from "../lib/dvbh";
 import { docCaOdoo } from "../lib/odoo";
 import { dangKyMail } from "./mail";
+import { theoDoiKyMo } from "../lib/theoDoi";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
 r.use("*", verifySessionMiddleware, daDuyet);
+// Sau moi thao tac GHI thanh cong co the doi so cua KTV -> ghi nhan KTV nao doi, luc nao (cot "Cap nhat gan nhat" o man gui mail). Loi o day chi log.
+r.use("*", async (c, next) => {
+  await next();
+  if (c.req.method === "GET" || c.res.status >= 400 || /^\/api\/(mail|gmail|tai-khoan|ca-van-de\/gui-dvbh)/.test(new URL(c.req.url).pathname)) return;
+  try { await theoDoiKyMo(c.env.DB); } catch (e) { console.error("theo doi thay doi", e); }
+});
 dangKyQuanTri(r);
 
 const nguoi = (c: C) => c.get("user").email;

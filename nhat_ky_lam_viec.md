@@ -1,5 +1,18 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.024 (không cần mã Mây: thêm cột xem + lựa chọn khi gửi, không đổi luồng, quy trình, cách tính) · Cột "Cập nhật gần nhất" + "Đổi so với mail trước"
+
+**Yêu cầu (nguyên văn):** "ở danh sách gửi mail cho KTV, tôi cần thêm 1 cột thời gian cập nhật thay đổi gần nhất (ví dụ KTV nào mới được cập nhật lại tiền về, mới cập nhật tiền trừ lương) thêm 1 cột tiền cần mua
+thay đổi so với lần gửi mail gần nhất tôi người gửi mail biết được cần gửi cho ktv nào, ktv không đổi thì có thể lựa chọn không gửi lại".
+
+**Đã làm:** 2 cột trên (lọc được; rê chuột xem số trước → sau), cột ẩn "Nội dung cập nhật"; ô "Không gửi lại N người có tiền cần đặt không đổi" trong khung gửi (mặc định tắt); Báo cáo gửi ghi tên người bị bỏ vì không đổi.
+Cột Cần đặt đưa lên cạnh tên; "Gửi lần cuối" ẩn mặc định (cột Mail đã có giờ gửi). Thêm bảng `ktv_theo_doi` (migration 0009).
+
+**Kiểm thử:** typecheck + build sạch; bản sao dữ liệu thật ở máy, chế độ thử: gửi 202 người → nhập trừ lương 1 người + thêm phiếu thu 1 người → đúng 2 người báo Giảm đúng số, bật bỏ người không đổi → chỉ 2 mail, 200 người bỏ có tên;
+màn 1440 và 375 không tràn.
+
+**Deploy:** v0.024 xem commit ghi kết quả ngay sau.
+
 ## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.023 (không cần mã Mây: thêm màn xem / sửa khoản đã có, không đổi luồng, quy trình, cách tính) · Màn quản lý Trừ lương & khoản tay
 
 **Yêu cầu (nguyên văn):** "tiền trừ lương của kỳ trước (áp dụng cho kỳ này tôi thêm ở đâu?)" → "chỉ thấy công cụ import, vậy công cụ để quản lý, tìm và sửa, thay đổi... ở đâu?"
