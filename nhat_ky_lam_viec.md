@@ -11,7 +11,7 @@ Cột Cần đặt đưa lên cạnh tên; "Gửi lần cuối" ẩn mặc đị
 **Kiểm thử:** typecheck + build sạch; bản sao dữ liệu thật ở máy, chế độ thử: gửi 202 người → nhập trừ lương 1 người + thêm phiếu thu 1 người → đúng 2 người báo Giảm đúng số, bật bỏ người không đổi → chỉ 2 mail, 200 người bỏ có tên;
 màn 1440 và 375 không tràn.
 
-**Deploy:** v0.024 xem commit ghi kết quả ngay sau.
+**Deploy:** 29/12/2026, commit `c2de4db`, migration 0009 chạy trên D1 thật trước, Worker version `af05053c-c667-44f4-9002-db3ac6f528e4`. Không gửi mail nào khi deploy.
 
 ## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.023 (không cần mã Mây: thêm màn xem / sửa khoản đã có, không đổi luồng, quy trình, cách tính) · Màn quản lý Trừ lương & khoản tay
 
