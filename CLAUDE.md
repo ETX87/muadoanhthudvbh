@@ -48,7 +48,7 @@ python scripts/doi_chieu_202611.py "<MISA>.xlsx" "<BC mua LK>.xlsx"  # so app v�
 
 ## Tài liệu
 
-`TONG_HOP_LOGIC.md` (logic đang chạy) · `SRS_tong_hop.md` (yêu cầu) · `nhat_ky_lam_viec.md` (nhật ký, mới nhất ở trên) · `CLAUDE-full.md` (chi tiết kỹ thuật).
+`TONG_HOP_LOGIC.md` (logic đang chạy) · `SRS_tong_hop.md` (yêu cầu) · `nhat_ky_lam_viec.md` (nhật ký, mới nhất ở trên) · `CLAUDE-full.md` (chi tiết kỹ thuật) · `huong-dan/cong-ktv.html` (hướng dẫn người dùng).
 
 ## Trợ lý Mây
 

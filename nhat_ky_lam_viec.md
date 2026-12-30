@@ -123,6 +123,10 @@ duyệt EO để cập nhật lại hoặc chờ EO đó được duyệt rồi 
   phản ánh GS đã xác nhận ⇒ văn phòng áp dụng ⇒ số đổi, PA Đã xử lý, ca vào danh sách EO; máy tính + điện thoại 375px không tràn trang. Typecheck + build sạch. Chưa deploy, migration 0011 – 0018 chưa chạy trên D1 thật.
 - Lưu ý: ca đã sửa DT trên bản thật trước khi có tính năng này không tự vào danh sách EO. Hướng này thay ý "đều phải chảy qua EO" Giám đốc nêu 26/12, theo quyết định của chủ hệ thống 30/12.
 
+**Phần 16 — đang làm (30/12), v0.026:** chuẩn bị + deploy + hướng dẫn. Sao lưu D1 thật (33 MB, để ở máy, không commit), nạp lại được đủ số dòng; chạy 0011 – 0018 trên bản sao: sạch.
+So v0.025 với v0.026 trên cùng bản sao dữ liệu thật, kỳ 11 + 12 × 6 màn (Tổng hợp, Ca, Tiền về, Ca vấn đề, Nhắc nhở, Theo tuần): **0 chỗ lệch**. Đóng vai 12 KTV thật trên bản sao: số khớp màn văn phòng 12 / 12,
+không lọt ca người khác, 9 đường dẫn văn phòng / mã người khác đều 403. Hướng dẫn 5W1H có hình: `huong-dan/cong-ktv.html` (dữ liệu mẫu).
+
 **Phụ thuộc ngoài app:** (phần 13 không cần nữa) khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 
