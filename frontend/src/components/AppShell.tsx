@@ -50,6 +50,7 @@ export const NAV_KTV: MucGoc[] = [
     { to: "/toi", label: "Của tôi", icon: "trend" },
     { to: "/toi/ca", label: "Ca", icon: "list" },
     { to: "/toi/phieu-thu", label: "Phiếu thu", icon: "file" },
+    { to: "/toi/phan-anh", label: "Phản ánh", icon: "send" },
   ] },
 ];
 

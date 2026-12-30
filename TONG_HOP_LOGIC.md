@@ -63,6 +63,9 @@ P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả 
 **Ảnh kèm phản ánh** (cùng cách app Linh kiện, không dùng R2): lưu Google Drive của 1 tài khoản công ty Quản trị kết nối (Tài khoản & phân quyền › Kho ảnh Google Drive;
 quyền chỉ file app tạo, thư mục riêng, chia sẻ theo link). Tải từng ảnh `POST /api/toi/anh` (≤ 10 MB, kiểm nội dung đúng là ảnh JPG / PNG / WEBP / GIF / HEIC, không SVG;
 KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn; lỗi thì trả lượt). Phản ánh lưu tối đa 5 link (bổ sung gộp tối đa 10), chỉ nhận link Drive.
+**Giao diện phản ánh** (cổng KTV / GS): màn Ca › chi tiết › "Báo sai ca này"; màn Phiếu thu › bấm phiếu (tiền về sai / thừa); mục **Phản ánh** (menu cổng) › "+ Phản ánh chung"
+(tiền về thiếu kèm ngày chuyển, sai trừ lương, khác; GS chọn KTV). Tấm gửi dùng chung `components/PhanAnh.tsx`: chọn loại, số đúng theo loại, nội dung bắt buộc, chọn / chụp
+≤ 5 ảnh (tải từng ảnh trước khi gửi). Chi tiết phản ánh: luồng ngang Gửi → Thẩm định → Duyệt → Trả lời (mốc đang chờ cam + hạn) + "▾ Xem chi tiết" (nhật ký), ảnh bấm mở to.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.

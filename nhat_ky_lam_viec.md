@@ -47,6 +47,11 @@ nội dung rỗng, GS gửi thay, GS chưa chọn KTV, quá hạn ⇒ 409 hạn 
 (cần thêm 3 đường dẫn trả về vào OAuth Client Linh kiện + kết nối lại Gmail). Kiểm thử: typecheck + build; local: KTV không kết nối Drive được, file giả / SVG bị từ chối,
 PNG thật khi chưa kết nối ⇒ báo rõ + trả lượt, link ảnh ngoài / javascript: bị loại. Chưa thử tải ảnh thật lên Drive (cần OAuth thật). Đã xoá dữ liệu thử.
 
+**Phần 8b — xong (30/12):** giao diện phản ánh: "Báo sai ca này" (chi tiết ca), bấm phiếu thu để báo tiền về sai / thừa, mục Phản ánh (danh sách, "+ Phản ánh chung" — GS chọn KTV,
+chi tiết có luồng ngang + nhật ký + ảnh), tấm gửi dùng chung có số đúng theo loại + nội dung + ≤ 5 ảnh chọn / chụp. Kiểm thử: typecheck + build; trình duyệt local KTV gửi
+"Sai doanh thu" (DT LK đúng 1.200.000) ⇒ hiện PA ở mục Phản ánh, chi tiết luồng: Gửi xong · Thẩm định đang chờ (hạn 01/01/2027) · nhật ký; điện thoại 375px không tràn.
+Chưa thử tải ảnh thật (cần kết nối Drive thật — phần 16). Đã xoá dữ liệu thử.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

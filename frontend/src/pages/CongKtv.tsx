@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
-import { Kpi } from "../gd/Khoi";
+import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
+import { ThanhViec } from "../components/ThanhViec";
+import { TamPhanAnh, TEN_LOAI_PA, TT_PA, type NhomPA } from "../components/PhanAnh";
 import { TamTruot, useThanhTren } from "../gd/ThanhTren";
 import { ChonNhieu, noiDs, tachDs } from "../components/ChonNhieu";
 import { kyNhan, ngayDu, tien, useKy } from "../lib/ky";
@@ -101,6 +103,7 @@ export function CaCuaToi() {
   const { ky } = useKy();
   const { pv, laGs, loc, oChon } = usePhamVi();
   const [mo, setMo] = useState<CaToi | null>(null);
+  const [bao, setBao] = useState<CaToi | null>(null);
   const q = useQuery({ queryKey: ["toi-ca", ky, loc], queryFn: () => api.get<{ trang_thai: string; ca: CaToi[] }>(`/toi/ca?ky=${ky}${loc}`), enabled: !!ky });
   useThanhTren({ tieuDe: "Ca", truoc: oChon }, [oChon, pv.data]);
   const cot: CotBang<CaToi>[] = [
@@ -132,8 +135,11 @@ export function CaCuaToi() {
           <span className="muted">Tiền phải mua</span><b>{tien(mo.can_mua)}{mo.ly_do ? ` — không phải mua: ${mo.ly_do}` : ` (${Math.round(mo.ty_le * 1000) / 10}% × DT LK)`}</b>
           {mo.chuyen_ky && <><span className="muted">Chuyển kỳ</span><span>Tính vào {kyNhan(mo.chuyen_ky)}</span></>}
         </div>
-        <p className="ghichu" style={{ marginTop: 12 }}>Thấy sai? Nút <b>Báo sai ca này</b> sẽ có ở bản tới — trong lúc chờ, báo văn phòng kèm mã ca.</p>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+          <button className="btn pri" onClick={() => { setBao(mo); setMo(null); }}>Báo sai ca này</button></div>
       </TamTruot>}
+      {bao && ky && <TamPhanAnh nhom="ca" ky={ky} idCa={bao.id} tieuDe={`Báo sai ca ${bao.id}`} onClose={() => setBao(null)}
+        tomTat={<>KTV <b>{bao.id_ktv}</b> · hoàn thành {ngayDu(bao.hoan_thanh)} · {bao.tinh ?? ""} · DT LK <b>{tien(bao.dt_lk)}</b> · phải mua <b>{tien(bao.can_mua)}</b>{bao.ly_do ? ` (${bao.ly_do})` : ""}</>} />}
     </div>
   );
 }
@@ -141,6 +147,7 @@ export function CaCuaToi() {
 export function PhieuThuCuaToi() {
   const { ky } = useKy();
   const { pv, laGs, loc, oChon } = usePhamVi();
+  const [bao, setBao] = useState<PhieuToi | null>(null);
   const q = useQuery({ queryKey: ["toi-pt", ky, loc], queryFn: () => api.get<{ trang_thai: string; phieu: PhieuToi[]; khoan: { id: number; loai: string; id_ktv: string; so_tien: number; ngay: string | null; ghi_chu: string | null }[] }>(`/toi/phieu-thu?ky=${ky}${loc}`), enabled: !!ky });
   useThanhTren({ tieuDe: "Phiếu thu", truoc: oChon }, [oChon, pv.data]);
   const cot: CotBang<PhieuToi>[] = [
@@ -158,7 +165,7 @@ export function PhieuThuCuaToi() {
     <div className="gd-p">
       <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 2px 10px" }}><b>{ky ? kyNhan(ky) : ""}</b>{q.data && <NhanKy chot={q.data.trang_thai === "da_chot"} />}</div>
       <BangDemo id="toi-pt" cot={cot} dong={q.data?.phieu ?? []} tieuDe="Phiếu thu" khoa={(r) => `${r.so_ct}#${r.dong}`} soDongTrang={[20, 50, 100]} tenFile={`phieu-thu-${ky}`}
-        anMacDinh={["ten_dt"]} chanCot={(rs) => ({ so_tien: tien(rs.reduce((s, x) => s + x.so_tien, 0)), tinh: tien(rs.reduce((s, x) => s + x.tinh, 0)) })}
+        anMacDinh={["ten_dt"]} bam={(r) => setBao(r)} chanCot={(rs) => ({ so_tien: tien(rs.reduce((s, x) => s + x.so_tien, 0)), tinh: tien(rs.reduce((s, x) => s + x.tinh, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Chưa có phiếu thu nào trong kỳ này"} />
       {!!q.data?.khoan.length && <>
         <div style={{ height: 14 }} />
@@ -166,7 +173,88 @@ export function PhieuThuCuaToi() {
           cot={[{ k: "loai", l: "Loại", t: "set", v: (r) => LOAI_KHOAN[r.loai] ?? r.loai }, ...(laGs ? [{ k: "id_ktv", l: "KTV", t: "set" } as CotBang<any>] : []),
             { k: "so_tien", l: "Số tiền", t: "num", al: "r", r: (r) => tien(r.so_tien) }, { k: "ghi_chu", l: "Ghi chú", t: "text", v: (r) => r.ghi_chu ?? "" }]} />
       </>}
-      <p className="ghichu" style={{ marginTop: 10 }}>Chỉ phiếu “Tính là đã mua” được trừ vào tiền phải mua. Tiền về sai / thiếu / thừa? Nút báo sai sẽ có ở bản tới — trong lúc chờ, báo văn phòng kèm số CT.</p>
+      <p className="ghichu" style={{ marginTop: 10 }}>Chỉ phiếu “Tính là đã mua” được trừ vào tiền phải mua. Bấm 1 phiếu để báo <b>tiền về sai / thừa</b>;
+        đã chuyển tiền mà chưa thấy phiếu: vào <b>Phản ánh</b> › “+ Phản ánh chung” › Tiền về thiếu.</p>
+      {bao && ky && <TamPhanAnh nhom="phieu" ky={ky} soCt={bao.so_ct} dong={bao.dong} tieuDe={`Báo sai phiếu ${bao.so_ct}`} onClose={() => setBao(null)}
+        tomTat={<>Ngày {ngayDu(bao.ngay_ht)} · số tiền <b>{tien(bao.so_tien)}</b> · {LOAI_TV[bao.loai] ?? bao.loai}{bao.dien_giai ? ` · ${bao.dien_giai}` : ""}</>} />}
     </div>
+  );
+}
+
+interface PhanAnhRow { id: number; ky: string; id_ktv: string; loai: string; id_ca: string | null; so_ct: string | null; dong: number | null; so_dung: string | null;
+  noi_dung: string; trang_thai: string; nguoi_gui: string; gui_thay: number; gui_luc: string; han_tra_loi: string | null; tra_loi: string | null;
+  ly_do_tu_choi: string | null; xu_ly_luc: string | null; anh: string | null }
+const gioNgan = (s?: string | null) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}` : "");
+const mangAnh = (s: string | null) => { try { const a = JSON.parse(s ?? "[]"); return Array.isArray(a) ? (a as string[]) : []; } catch { return []; } };
+
+/** PHAN ANH CUA TOI (phan 8b): danh sach phan anh trong pham vi + "+ Phan anh chung"; bam 1 dong = luong ngang + Xem chi tiet (nhat ky, anh) */
+export function PhanAnhCuaToi() {
+  const { ky } = useKy();
+  const { pv, laGs, loc, oChon } = usePhamVi();
+  const [moi, setMoi] = useState(false);
+  const [mo, setMo] = useState<PhanAnhRow | null>(null);
+  const q = useQuery({ queryKey: ["toi-pa", ky, loc], queryFn: () => api.get<{ rows: PhanAnhRow[] }>(`/toi/phan-anh?ky=${ky}${loc}`), enabled: !!ky });
+  useThanhTren({ tieuDe: "Phản ánh", truoc: oChon }, [oChon, pv.data]);
+  const doiTuong = (r: PhanAnhRow) => (r.id_ca ? `Ca ${r.id_ca}` : r.so_ct ? `Phiếu ${r.so_ct}` : "Chung");
+  const cot: CotBang<PhanAnhRow>[] = [
+    { k: "id", l: "Mã", t: "text", m: "title", v: (r) => `PA-${r.id}` },
+    { k: "trang_thai", l: "Trạng thái", t: "set", m: "badge", v: (r) => TT_PA[r.trang_thai]?.[0] ?? r.trang_thai,
+      r: (r) => <span className={`badge ${TT_PA[r.trang_thai]?.[1] ?? ""}`}>{TT_PA[r.trang_thai]?.[0] ?? r.trang_thai}</span> },
+    { k: "loai", l: "Loại", t: "set", v: (r) => TEN_LOAI_PA[r.loai] ?? r.loai },
+    { k: "doi_tuong", l: "Ca / phiếu", t: "text", m: "sub", v: doiTuong },
+    ...(laGs ? [{ k: "id_ktv", l: "KTV", t: "set" } as CotBang<PhanAnhRow>] : []),
+    { k: "gui_luc", l: "Gửi lúc", t: "date", v: (r) => r.gui_luc.slice(0, 10), r: (r) => gioNgan(r.gui_luc) },
+    { k: "han_tra_loi", l: "Hạn trả lời", t: "date", v: (r) => r.han_tra_loi?.slice(0, 10) ?? "", r: (r) => (r.han_tra_loi ? ngayDu(r.han_tra_loi) : "") },
+    { k: "tra_loi", l: "Văn phòng trả lời", t: "text", v: (r) => r.tra_loi ?? r.ly_do_tu_choi ?? "", r: (r) => <span className="o-gon" title={r.tra_loi ?? r.ly_do_tu_choi ?? ""}>{r.tra_loi ?? r.ly_do_tu_choi ?? ""}</span> },
+  ];
+  const luong = (r: PhanAnhRow): MocLuong[] => {
+    // moc dang cho: P1 / P2 = Tham dinh (B2), P3 = Duyet (B3), P4 / P5 = xong het; moc Gui luon da qua
+    const i = r.trang_thai === "P3" ? 2 : r.trang_thai === "P4" || r.trang_thai === "P5" ? 4 : 1;
+    const ten = ["Gửi", "Thẩm định", "Duyệt", r.trang_thai === "P5" ? "Từ chối" : "Trả lời"];
+    return ten.map((l, j) => ({ k: `B${j + 1}`, l, tt: j < i ? "done" : j === i ? "cur" : "",
+      ngay: j === 0 ? gioNgan(r.gui_luc) : j === 3 && r.xu_ly_luc ? gioNgan(r.xu_ly_luc) : j === i && r.han_tra_loi ? ngayDu(r.han_tra_loi) : undefined,
+      tip: j === 0 ? `Gửi ${gioNgan(r.gui_luc)} · ${r.nguoi_gui}` : j === i && r.han_tra_loi ? `Hạn văn phòng trả lời ${ngayDu(r.han_tra_loi)}` : undefined }));
+  };
+  return (
+    <div className="gd-p">
+      <BangDemo id="toi-pa" cot={cot} dong={q.data?.rows ?? []} tieuDe="Phản ánh" khoa={(r) => r.id} soDongTrang={[20, 50, 100]} tenFile={`phan-anh-${ky}`}
+        bam={(r) => setMo(r)} trong={q.isLoading ? "Đang tải…" : "Chưa có phản ánh nào trong kỳ này"} />
+      <ThanhViec buoc="Phản ánh" moTa="Báo sai trên từng ca (màn Ca) / phiếu thu (màn Phiếu thu), hoặc phản ánh chung: tiền về thiếu, sai trừ lương…"
+        chinh={{ label: "＋ Phản ánh chung", onClick: () => setMoi(true) }} />
+      {moi && ky && <TamPhanAnh nhom={"chung" as NhomPA} ky={ky} tieuDe={`Phản ánh chung · ${kyNhan(ky)}`} onClose={() => setMoi(false)}
+        dsKtv={pv.data?.ktv.map((k) => ({ ma_ktv: k.ma_ktv, ten: k.ten }))} />}
+      {mo && <ChiTietPhanAnh r={mo} luong={luong(mo)} doiTuong={doiTuong(mo)} onClose={() => setMo(null)} />}
+    </div>
+  );
+}
+
+function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong: MocLuong[]; doiTuong: string; onClose: () => void }) {
+  const [ct, setCt] = useState(false);
+  const log = useQuery({ queryKey: ["toi-pa-ct", r.id], queryFn: () => api.get<{ log: { luc: string; nguoi: string; hanh_dong: string; ghi_chu: string | null }[] }>(`/toi/phan-anh/${r.id}`), enabled: ct });
+  const anh = mangAnh(r.anh);
+  let so: Record<string, unknown> = {}; try { so = JSON.parse(r.so_dung ?? "{}"); } catch { /* */ }
+  return (
+    <TamTruot tieuDe={`PA-${r.id} · ${TEN_LOAI_PA[r.loai] ?? r.loai}`} onClose={onClose}>
+      <LuongMoc ds={luong} />
+      <div style={{ display: "flex", alignItems: "center", margin: "6px 0 10px" }}>
+        <span className={`badge ${TT_PA[r.trang_thai]?.[1] ?? ""}`}>{TT_PA[r.trang_thai]?.[0] ?? r.trang_thai}</span><span style={{ flex: 1 }} />
+        <button className="lnk" onClick={() => setCt(!ct)}>{ct ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", fontSize: 14 }}>
+        <span className="muted">Đối tượng</span><span>{doiTuong} · KTV {r.id_ktv} · {kyNhan(r.ky)}</span>
+        {Object.entries(so).map(([k, v]) => <Fragment key={k}><span className="muted">{k === "dt_lk" ? "DT LK đúng" : k === "so_tien" ? "Số tiền" : k === "tru_luong" ? "Trừ lương đúng" : k === "ngay" ? "Ngày chuyển" : k}</span>
+          <span>{typeof v === "number" ? tien(v) : String(v)}</span></Fragment>)}
+        <span className="muted">Nội dung</span><span style={{ whiteSpace: "pre-wrap" }}>{r.noi_dung}</span>
+        {(r.tra_loi || r.ly_do_tu_choi) && <><span className="muted">Văn phòng trả lời</span><b>{r.tra_loi ?? r.ly_do_tu_choi}</b></>}
+      </div>
+      {!!anh.length && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+        {anh.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Ảnh ${i + 1}`} referrerPolicy="no-referrer"
+          style={{ width: 84, height: 84, objectFit: "cover", borderRadius: 10, background: "#f5f5f7" }} /></a>)}</div>}
+      {ct && <div className="ghichu" style={{ marginTop: 12 }}>
+        <b>Nhật ký</b>{r.gui_thay ? " · GS gửi thay KTV" : ""}
+        {(log.data?.log ?? []).map((l, i) => <div key={i}>{gioNgan(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
+        {log.isLoading && <div>Đang tải…</div>}
+      </div>}
+    </TamTruot>
   );
 }

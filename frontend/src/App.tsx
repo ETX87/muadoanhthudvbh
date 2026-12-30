@@ -14,7 +14,7 @@ import { ChotKy, NhatKy } from "./pages/ChotKy";
 import TaiKhoan from "./pages/TaiKhoan";
 import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
-import { CaCuaToi, CuaToi, PhieuThuCuaToi } from "./pages/CongKtv";
+import { CaCuaToi, CuaToi, PhanAnhCuaToi, PhieuThuCuaToi } from "./pages/CongKtv";
 import { MeCtx, VAI_TRO, TEN_TRANG_THAI, TEN_VAI_TRO, laCongKtv, useQuyen } from "./lib/quyen";
 
 import type { Me } from "./lib/quyen";
@@ -46,6 +46,7 @@ export default function App() {
           <Route path="/toi" element={<CuaToi />} />
           <Route path="/toi/ca" element={<CaCuaToi />} />
           <Route path="/toi/phieu-thu" element={<PhieuThuCuaToi />} />
+          <Route path="/toi/phan-anh" element={<PhanAnhCuaToi />} />
           <Route path="*" element={<Navigate to="/toi" replace />} />
         </Routes>
       </AppShell></MeCtx.Provider>

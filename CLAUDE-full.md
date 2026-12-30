@@ -72,6 +72,9 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   FE TaiKhoan: thẻ "Kho ảnh Google Drive". **Đăng nhập dùng chung OAuth Client app Linh kiện** (chốt): hiện app này dùng client KHÁC (so mã băm khoá trong kho);
   đổi khi deploy (phần 16): (1) thêm vào OAuth Client Linh kiện 3 redirect `…/api/auth/callback`, `…/api/gmail/callback`, `…/api/drive/callback`; (2) `dat-khoa
   muadoanhthudvbh GOOGLE_CLIENT_ID / SECRET` = giá trị của Linh kiện; (3) Quản trị kết nối lại hộp thư Gmail (refresh token gắn client cũ) + kết nối Drive.
+- Phần 8b (30/12): `components/PhanAnh.tsx` (`LOAI_PA` bản FE, `TT_PA`, `TamPhanAnh` — tải ảnh `fetch POST /api/toi/anh` body = File, Content-Type theo file; gửi `/toi/phan-anh`),
+  `pages/CongKtv.tsx`: nút "Báo sai ca này" trong chi tiết ca, bấm phiếu thu mở tấm báo sai, `PhanAnhCuaToi` (`/toi/phan-anh`, BangDemo + ThanhViec "+ Phản ánh chung",
+  `ChiTietPhanAnh` LuongMoc: Gửi luôn done, mốc chờ = Thẩm định (P1/P2) / Duyệt (P3) với hạn trả lời; log tải khi bấm "Xem chi tiết"). Menu NAV_KTV thêm "Phản ánh".
 
 ## Gửi mail nhân viên (2026-12-20)
 
