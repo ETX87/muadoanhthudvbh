@@ -12,6 +12,8 @@ vai Chỉ xem / Kế toán không ghi được); trình duyệt máy tính + 375
 **Hiểu theo:** ghi chú "Tính công ca" trong file = vẫn tính công cho KTV, chỉ không phải mua linh kiện (chờ chủ hệ thống xác nhận nếu khác).
 **Deploy:** v0.028, commit `9f4b060`, Worker `ab79ef08-e69b-4f84-a6a6-65e452a90dcf`; sao lưu D1 trước deploy (33 MB, để ở máy, đã nạp thử lại đủ); migration 0019 chạy sạch, số ca / khoản / mail không đổi. Bản thật: trang mở được, API chưa đăng nhập đều 401, cron chạy.
 Không nhập 11 ca, không gửi mail. Chưa kiểm màn sau đăng nhập. Quay lui: Worker `1778c4bb` (v0.027).
+**Kiểm bản thật (chủ hệ thống ghi 30/12 23:57, đọc lại 23:58):** 11 ca đã ghi — 8 ca kỳ 11 của 1 KTV ⇒ 8 khoản điều chỉnh −264.735 ở kỳ 12, tổng **−2.117.880**, đúng số xem trước; 3 ca (SC26102199, SC261021428, SC261008577) chờ ca về.
+Không có khoản điều chỉnh nhập tay trùng; số chốt kỳ 11, 40.184 ca và 318 mail không đổi; nhật ký app có đủ 11 ca liên quan. Còn chờ: kiểm lại 3 mã ca chưa thấy trong app.
 
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV · v0.027
 
