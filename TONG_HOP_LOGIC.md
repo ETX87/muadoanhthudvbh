@@ -46,6 +46,9 @@ Vai văn phòng: mọi GET = xem; thao tác khác = nhập; danh mục / cấu h
 Tài khoản khác đăng nhập lần đầu = Chờ duyệt. **Gán tay** (Danh mục › Tài khoản & phân quyền): vai KTV bắt buộc chọn ≥ 1 mã KTV có trong danh bạ Linh kiện,
 vai GS bắt buộc chọn ≥ 1 khu vực có trong danh bạ (dự phòng khi app Linh kiện chưa trả Gmail GS); Quản trị sửa tay thì bỏ cờ "tự gắn".
 Nhật ký phân quyền ghi trước / sau gồm vai trò, trạng thái, mã KTV, khu vực.
+**Log mọi thay đổi** (TDH-059): mọi thao tác ghi đều vào nhật ký kèm vai trò — kể cả đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện,
+gửi ngay mail đến hạn (trước đây chỉ ghi khi kỳ đã chốt / chỉ ở lịch sử chạy). **Sửa / thêm phiếu thu bắt buộc lý do** (mọi vai trò được sửa: Quản trị, Nhập liệu,
+Kế toán; lỗi `CAN_LY_DO_SUA_TIEN_VE`), xoá phiếu vẫn bắt buộc lý do. Kế toán: màn Tiền về sửa / thêm / xoá phiếu (kỳ đang mở), màn Đồng bộ & Import chỉ hiện mục MISA.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.

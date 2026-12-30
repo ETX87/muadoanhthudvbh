@@ -14,7 +14,7 @@ chốt đến thời điểm làm báo cáo.
 |---|---|
 | Quản trị | Toàn quyền: đồng bộ, import, danh mục, cấu hình, chốt kỳ, tài khoản & phân quyền, nhắc nhở (kéo / áp dụng) |
 | Nhập liệu | Xem + đồng bộ DVBH, import MISA / ca / khoản tay, điều chỉnh ca |
-| Kế toán (TDH-059) | Xem mọi màn + thêm / sửa / xoá phiếu thu tiền về (bắt buộc lý do, có log) + import MISA |
+| Kế toán (TDH-059) | Xem mọi màn + thêm / sửa / xoá phiếu thu tiền về (bắt buộc lý do, có log) + import MISA (màn Đồng bộ & Import chỉ hiện mục MISA) |
 | Chỉ xem | Xem mọi báo cáo, xuất Excel |
 | GS (TDH-059) | Cổng KTV cho mọi KTV khu vực phụ trách; thẩm định phản ánh DT; gửi phản ánh thay KTV |
 | KTV (TDH-059) | Cổng KTV: ca, tiền về, số kỳ của mình; báo tiền về sai / thiếu / thừa, báo sai DT. Tự vào theo Gmail danh bạ app Linh kiện |

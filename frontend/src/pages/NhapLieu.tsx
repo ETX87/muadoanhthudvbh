@@ -24,7 +24,7 @@ export default function NhapLieu() {
   const [thayThe, setThayThe] = useState(true);
   const lan = useQuery({ queryKey: ["lan-chay"], queryFn: () => api.get<{ rows: LanChay[] }>("/lan-chay") });
   useThanhTren({ tieuDe: "Đồng bộ & Import" }, []);
-  const { nhap } = useQuyen();
+  const { nhap, suaTienVe } = useQuyen();   // Ke toan: chi import MISA (TDH-059)
   const xong = (s: string) => { setKq(s); toast(s.split("\n")[0]); qc.invalidateQueries(); };
   const chay = async (ten: string, f: () => Promise<string>) => {
     setDang(ten); setKq("");
@@ -57,11 +57,11 @@ export default function NhapLieu() {
     <input type="file" accept=".xlsx,.xls,.xlsm" disabled={!!dang || !ky} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) fn(f); }} />
   );
 
-  if (!nhap) return <div className="gd-p"><div className="empty">Vai trò Chỉ xem không được đồng bộ / import. Liên hệ Quản trị nếu cần.</div></div>;
+  if (!nhap && !suaTienVe) return <div className="gd-p"><div className="empty">Vai trò Chỉ xem không được đồng bộ / import. Liên hệ Quản trị nếu cần.</div></div>;
   return (
     <div className="gd-p">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: 14 }}>
-        <div className="card" style={{ padding: 16 }}>
+        {nhap && <div className="card" style={{ padding: 16 }}>
           <div className="sec">1. Đồng bộ DVBH — {ky ? kyNhan(ky) : "—"}</div>
           <p className="ghichu">Kéo ca hoàn thành từ 26 tháng trước đến hôm nay (tối đa 25 tháng này) từ app DVBH: mã ca, KTV, tỉnh, huyện, ngày tiếp nhận / hoàn thành,
             doanh thu (đã gồm số sửa DT), nhóm B2B, cờ xuất hoá đơn, mô tả lỗi, nhóm / loại yêu cầu. Ghi đè ca của kỳ; điều chỉnh tay (vẫn cần mua, chuyển kỳ) giữ nguyên.</p>
@@ -70,14 +70,14 @@ export default function NhapLieu() {
             <p className="ghichu">Cột: ID, KTV, Khu vực, Tỉnh, Quận/Huyện, Thời gian tiếp nhận, Thời gian hoàn thành, DT sản phẩm, DT linh kiện, DT dịch vụ, Nhóm ca, Xuất hóa đơn, Mô tả lỗi, Nhóm yêu cầu, Loại yêu cầu.</p>
             {oFile("dvbh", importDvbh)} <button className="lnk" onClick={() => taiMau("mau_ca_dvbh.xlsx", Object.keys(MAP_DVBH).filter((k) => !["Mã yêu cầu", "Kỹ thuật viên", "Quận/ huyện", "Thời gian CSKH tiếp nhận", "Mô tả tình trạng lỗi của sản phẩm"].includes(k)))}>Tải file mẫu</button>
           </details>
-        </div>
+        </div>}
         <div className="card" style={{ padding: 16 }}>
           <div className="sec">2. File kế toán — Sổ tiền gửi ngân hàng (MISA)</div>
           <p className="ghichu">Tải nguyên file MISA (luỹ kế từ ngày 1 của tháng). App tự tìm dòng tiêu đề, ghi đè theo Số chứng từ; phiếu không còn trong file
             (đến ngày cuối của file) bị xoá. Kỳ tiền về = tháng của ngày hạch toán.</p>
           {oFile("misa", importMisa)} {dang === "misa" && <span className="muted">Đang import…</span>}
         </div>
-        <div className="card" style={{ padding: 16 }}>
+        {nhap && <div className="card" style={{ padding: 16 }}>
           <div className="sec">3. Khoản tay — {ky ? kyNhan(ky) : "—"}</div>
           <div className="form-luoi" style={{ marginBottom: 8 }}>
             <label>Loại<select value={loaiKhoan} onChange={(e) => setLoaiKhoan(e.target.value)}>
@@ -88,7 +88,7 @@ export default function NhapLieu() {
           </div>
           {oFile("khoan", importKhoan)} <button className="lnk" onClick={() => taiMau("mau_khoan_tay.xlsx", Object.keys(MAP_KHOAN), [["doctv.mn2", 1500000, "Ví dụ", ""]])}>Tải file mẫu</button>
           {" · "}<Link className="lnk" to={`/khoan-tay?ky=${ky ?? ""}`}>Xem, thêm, sửa từng khoản ›</Link>
-        </div>
+        </div>}
         {daChot && <div className="card" style={{ padding: 16, borderLeft: "4px solid var(--amber-500)" }}>
           <div className="sec">Kỳ đã chốt ({row?.chot_luc})</div>
           <p className="ghichu">Mọi thao tác trên kỳ đã chốt cần lý do và được ghi nhật ký. Chỉ làm được khi kỳ kế tiếp chưa chốt. Sau khi sửa, vào Chốt kỳ bấm "Chốt lại".</p>
@@ -101,8 +101,9 @@ export default function NhapLieu() {
         cot={[{ k: "luc", l: "Lúc", t: "date", r: (r) => `${ngayDu(r.luc)} ${r.luc.slice(11, 16)}` }, { k: "loai", l: "Loại", t: "set", v: (r) => TEN_LOAI[r.loai] ?? r.loai },
           { k: "ky", l: "Kỳ", t: "set" }, { k: "ten_file", l: "File", t: "text" }, { k: "so_dong", l: "Số dòng", t: "num", al: "r" }, { k: "nguoi", l: "Người", t: "set" },
           { k: "ket_qua", l: "Kết quả", t: "text", r: (r) => <span className="o-gon" title={r.ket_qua ?? ""}>{r.ket_qua}</span> }]} />
-      <ThanhViec buoc="Nhập liệu thứ 6" vaiTro={<VaiTroToi />} moTa="1 · Đồng bộ DVBH → 2 · Import file MISA → xem Tổng hợp (chọn ngày = hết thứ 5)"
+      {nhap ? <ThanhViec buoc="Nhập liệu thứ 6" vaiTro={<VaiTroToi />} moTa="1 · Đồng bộ DVBH → 2 · Import file MISA → xem Tổng hợp (chọn ngày = hết thứ 5)"
         chinh={{ label: dang === "dvbh" ? "Đang đồng bộ…" : "Đồng bộ DVBH", onClick: dongBo, tat: !!dang || !ky }} />
+        : <ThanhViec buoc="Kế toán" vaiTro={<VaiTroToi />} moTa="Import file MISA (mục 2) → sửa từng phiếu ở màn Tiền về (bắt buộc lý do, có nhật ký)" />}
     </div>
   );
 }

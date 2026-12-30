@@ -19,14 +19,14 @@ const LOAI_KHOAN: Record<string, string> = { tru_luong: "Trừ lương", cat_ma:
 
 export default function TienVe() {
   const { ky, den, daChot } = useKy();
-  const { nhap, quanTri } = useQuyen();
+  const { nhap, quanTri, suaTienVe } = useQuyen();
   const qc = useQueryClient();
   const toast = useToast();
   const nav = useNavigate();
   const q = useQuery({ queryKey: ["tien-ve", ky, den], queryFn: () => api.get<{ tien_ve: Phieu[]; khoan: Khoan[] }>(`/tien-ve?${thamSo(ky!, den)}`), enabled: !!ky });
   useThanhTren({ tieuDe: "Tiền về (kế toán) & khoản tay" }, []);
-  // sua tung phieu: chi ky DANG MO (chua chot) + vai tro Nhap lieu / Quan tri (chu he thong 2026-12-18)
-  const duocSua = nhap && !daChot;
+  // sua tung phieu: chi ky DANG MO (chua chot) + vai tro Nhap lieu / Quan tri (chu he thong 2026-12-18) + Ke toan (TDH-059, bat buoc ly do)
+  const duocSua = suaTienVe && !daChot;
   const [tam, setTam] = useState<Phieu | "moi" | null>(null);
   const cot: CotBang<Phieu>[] = [
     { k: "so_ct", l: "Số CT", t: "text", m: "title" },
@@ -63,9 +63,9 @@ export default function TienVe() {
           { k: "so_tien", l: "Số tiền", t: "num", al: "r", r: (r) => tien(r.so_tien) }, { k: "ghi_chu", l: "Ghi chú", t: "text" },
           { k: "tao_boi", l: "Người nhập", t: "set" }, { k: "tao_luc", l: "Lúc", t: "date" },
           { k: "x", l: "", r: (r) => !nhap ? null : <button className="lnk" onClick={(e) => { e.stopPropagation(); xoa(r); }}>Xoá</button> }]} />
-      {nhap && <ThanhViec buoc="Tiền về" vaiTro={<VaiTroToi />} moTa={`${duocSua ? "Bấm 1 phiếu để sửa / xoá (kỳ đang mở). " : daChot ? "Kỳ đã chốt — không sửa phiếu, điều chỉnh bằng khoản tay ở kỳ đang mở. " : ""}Phiếu ⚠ chưa có mã KT: thêm mã ở Danh mục › Mã kế toán; công ty nộp thay: Danh mục › Công ty nộp thay`}
+      {suaTienVe && <ThanhViec buoc="Tiền về" vaiTro={<VaiTroToi />} moTa={`${duocSua ? "Bấm 1 phiếu để sửa / xoá (kỳ đang mở). " : daChot ? "Kỳ đã chốt — không sửa phiếu, điều chỉnh bằng khoản tay ở kỳ đang mở. " : ""}Phiếu ⚠ chưa có mã KT: thêm mã ở Danh mục › Mã kế toán; công ty nộp thay: Danh mục › Công ty nộp thay`}
         chinh={{ label: "Import file MISA", onClick: () => nav(`/nhap?${thamSo(ky ?? "", den)}`) }}
-        phu={[{ label: "Quản lý khoản tay", onClick: () => nav(`/khoan-tay?ky=${ky ?? ""}`) }, ...(duocSua ? [{ label: "＋ Thêm phiếu thu", onClick: () => setTam("moi") }] : []), ...(!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
+        phu={[...(nhap ? [{ label: "Quản lý khoản tay", onClick: () => nav(`/khoan-tay?ky=${ky ?? ""}`) }] : []), ...(duocSua ? [{ label: "＋ Thêm phiếu thu", onClick: () => setTam("moi") }] : []), ...(!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
           { label: "Công ty nộp thay", onClick: () => nav(`/danh-muc/cong-ty-nop-thay?${thamSo(ky ?? "", den)}`) }])]} />}
       {tam && ky && <TamSuaPhieu p={tam === "moi" ? null : tam} ky={ky} onClose={() => setTam(null)} />}
     </div>
@@ -90,6 +90,7 @@ function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose:
     return [o.k, v == null ? (o.kieu === "date" && !p ? `${ky.slice(0, 4)}-${ky.slice(4)}-01` : "") : o.kieu === "tien" ? Number(v).toLocaleString("vi-VN") : String(v).slice(0, o.kieu === "date" ? 10 : undefined)];
   })));
   const [dang, setDang] = useState(false);
+  const [lyDo, setLyDo] = useState("");
   const doiTien = (s: string) => { const d = s.replace(/[^\d-]/g, ""); return d === "" || d === "-" ? d : Number(d).toLocaleString("vi-VN"); };
   const phieu = () => ({ ...f, so_tien: Number(f.so_tien.replace(/[^\d-]/g, "")) });
   const kyMoi = f.ngay_ht ? f.ngay_ht.slice(0, 4) + f.ngay_ht.slice(5, 7) : ky;
@@ -97,10 +98,11 @@ function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose:
     if (!p && !soCt.trim()) return toast("Nhập số chứng từ");
     if (!f.ngay_ht) return toast("Nhập ngày hạch toán");
     if (!/^-?\d+$/.test(f.so_tien.replace(/[^\d-]/g, ""))) return toast("Số tiền không hợp lệ");
+    if (!lyDo.trim()) return toast("Nhập lý do sửa / thêm phiếu (bắt buộc, ghi nhật ký)");
     setDang(true);
     try {
-      if (p) { const r = await api.post<{ doi: string[] }>("/tien-ve/sua", { so_ct: p.so_ct, dong: p.dong, phieu: phieu() }); toast(r.doi.length ? `Đã lưu (${r.doi.length} ô thay đổi)` : "Không có gì thay đổi"); }
-      else { await api.post("/tien-ve/them", { so_ct: soCt.trim(), phieu: phieu() }); toast("Đã thêm phiếu"); }
+      if (p) { const r = await api.post<{ doi: string[] }>("/tien-ve/sua", { so_ct: p.so_ct, dong: p.dong, phieu: phieu(), ly_do: lyDo.trim() }); toast(r.doi.length ? `Đã lưu (${r.doi.length} ô thay đổi)` : "Không có gì thay đổi"); }
+      else { await api.post("/tien-ve/them", { so_ct: soCt.trim(), phieu: phieu(), ly_do: lyDo.trim() }); toast("Đã thêm phiếu"); }
       qc.invalidateQueries(); onClose();
     } catch (e) { toast(loiVN(e)); } finally { setDang(false); }
   };
@@ -125,6 +127,8 @@ function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose:
                 style={o.kieu === "tien" ? { textAlign: "right" } : undefined}
                 onChange={(e) => setF({ ...f, [o.k]: o.kieu === "tien" ? doiTien(e.target.value) : e.target.value })} />}
           </label>))}
+        <label style={{ gridColumn: "1 / -1" }}>Lý do {p ? "sửa" : "thêm"} (bắt buộc)<input value={lyDo} onChange={(e) => setLyDo(e.target.value)}
+          placeholder="Vd: KTV báo thiếu phiếu chuyển khoản 15/12 — đã đối chiếu sao kê" /></label>
       </div>
       {kyMoi !== ky && <p className="ghichu" style={{ color: "var(--cam, #ff9500)" }}>⚠ Ngày hạch toán thuộc {kyNhan(kyMoi)} — phiếu sẽ chuyển sang kỳ đó (kỳ đó phải chưa chốt).</p>}
       <p className="ghichu">Phân loại (mua LK / hoá đơn / chưa có mã…) tự tính lại theo Mã NV, Mã / Tên đối tượng. Mỗi lần lưu ghi nhật ký.

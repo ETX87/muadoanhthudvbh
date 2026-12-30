@@ -23,6 +23,10 @@ Kiểm thử: typecheck + build; local 6 tài khoản thử (`@example.test`) ×
 bằng ô chọn nhiều có tìm (danh bạ Linh kiện); máy chủ kiểm mã / khu vực có thật; nhật ký phân quyền ghi trước / sau đủ phạm vi. Bổ sung lại câu phân quyền vai văn phòng
 trong TONG_HOP_LOGIC (bị mất ở phần 1). Kiểm thử: typecheck + build; local API (thiếu / sai khu vực, sai mã KTV ⇒ lỗi rõ; đúng ⇒ lưu + log) + mở form GS trên trình duyệt.
 
+**Phần 3 — xong (31/12):** Kế toán sửa / thêm / xoá phiếu thu ở màn Tiền về + import MISA (màn Đồng bộ & Import chỉ hiện mục MISA); sửa / thêm phiếu bắt buộc lý do
+(mọi vai trò); rà 32 thao tác ghi — bổ sung nhật ký luôn ghi cho đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện, gửi ngay mail.
+Kiểm thử: typecheck + build; local Kế toán: sửa / thêm không lý do ⇒ lỗi rõ, xoá khoản tay ⇒ 403; màn Nhập liệu chỉ còn mục MISA. Đã xoá dữ liệu thử.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

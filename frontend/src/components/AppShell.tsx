@@ -10,7 +10,7 @@ import { coQuyen, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quyen";
 import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
-interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; dem?: "nhac" | "duyet" | "mail_loi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
+interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; /** Ke toan cung thay (TDH-059: import MISA) */ keToan?: boolean; dem?: "nhac" | "duyet" | "mail_loi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
 interface MucGoc { to: string; label: string; icon: keyof typeof I; con: MucCon[] }
 export const NAV: MucGoc[] = [
   { to: "/", label: "Số liệu", icon: "trend", con: [
@@ -22,7 +22,7 @@ export const NAV: MucGoc[] = [
     { to: "/tien-ve", label: "Tiền về", icon: "file" },
   ] },
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
-    { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap" },
+    { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap", keToan: true },
     { to: "/khoan-tay", label: "Trừ lương & khoản tay", icon: "clipboard" },
     { to: "/chot-ky", label: "Chốt kỳ", icon: "check" },
     // 28/12/2026 (chu he thong "cac tab top chuyen thanh menu nhanh thay vi day len top"): 4 tab cua man Gui mail = 4 nhanh
@@ -77,7 +77,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: { trang_thai: string }[] }>(`/mail?ky=${ky}`), enabled: false });
   const mailLoi = (hd.data?.rows ?? []).filter((x) => x.trang_thai === "loi").length;
   const demMuc = (c: MucCon) => (c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
-  const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen);
+  const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen) || (!!c.keToan && me.vai_tro === "Ke toan");
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
     enabled: tnMo && q.trim().length >= 2, staleTime: 30_000 });

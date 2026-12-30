@@ -202,6 +202,7 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
     await db.batch(stmts);
     await db.prepare("INSERT INTO lan_chay (loai, luc, nguoi, so_dong, ket_qua) VALUES ('dong_bo_linh_kien', ?, ?, ?, ?)")
       .bind(luc, nguoi(c), ds.length, JSON.stringify({ co_ma_misa: ds.filter((x) => x.ma_misa).length, co_email: ds.filter((x) => x.email).length })).run();
+    await ghiNhatKy(db, nguoi(c), "Đồng bộ danh bạ Linh kiện", null, undefined, { so_ktv: ds.length, co_email: ds.filter((x) => x.email).length });
     return c.json({ ok: true, so_ktv: ds.length, co_email: ds.filter((x) => x.email).length });
   });
 

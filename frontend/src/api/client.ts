@@ -32,6 +32,7 @@ const THONG_DIEP: Record<string, string> = {
   ODOO_QUA_GIOI_HAN: "API ca Odoo đang quá giới hạn lượt gọi — thử lại sau ít phút.",
   ODOO_LOI: "Không đọc được ca từ API Odoo.",
   CHUA_CHON_NGUOI: "Chưa tick chọn người nào.",
+  CAN_LY_DO_SUA_TIEN_VE: "Cần ghi lý do khi sửa / thêm phiếu thu.",
   CAN_MA_KTV: "Vai KTV cần chọn ít nhất 1 mã KTV.",
   MA_KTV_KHONG_CO: "Mã KTV không có trong danh bạ app Linh kiện",
   CAN_KHU_VUC: "Vai GS cần chọn ít nhất 1 khu vực phụ trách.",

@@ -309,6 +309,7 @@ r.post("/dong-bo-dvbh", async (c) => {
   await c.env.DB.prepare("INSERT INTO lan_chay (loai, ky, luc, nguoi, so_dong, ket_qua) VALUES ('dong_bo_dvbh', ?, ?, ?, ?, ?)")
     .bind(ky, luc, nguoi(c), kq.ghi, JSON.stringify({ ...kq, nhan: rows.length, loi_dong: rows.length - ds.length })).run();
   if (kt.daChot) await ghiNhatKy(c.env.DB, { nguoi: nguoi(c), hanh_dong: "Đồng bộ DVBH kỳ đã chốt", ky, ly_do });
+  await ghiNhatKy(c.env.DB, { nguoi: nguoi(c), hanh_dong: "Đồng bộ DVBH", ky, sau: { ...kq, nhan: rows.length }, ly_do: ly_do ?? null });
   return c.json({ ok: true, ...kq, nhan: rows.length });
 });
 
@@ -324,6 +325,7 @@ r.post("/import/dvbh", async (c) => {
   await c.env.DB.prepare("INSERT INTO lan_chay (loai, ky, luc, nguoi, ten_file, so_dong, ket_qua) VALUES ('import_dvbh_excel', ?, ?, ?, ?, ?, ?)")
     .bind(b.ky, luc, nguoi(c), b.ten_file ?? null, kq.ghi, JSON.stringify({ ...kq, nhan: b.rows.length, loi_dong: b.rows.length - ds.length })).run();
   if (kt.daChot) await ghiNhatKy(c.env.DB, { nguoi: nguoi(c), hanh_dong: "Import ca DVBH kỳ đã chốt", ky: b.ky, ly_do: b.ly_do });
+  await ghiNhatKy(c.env.DB, { nguoi: nguoi(c), hanh_dong: "Import ca DVBH (file)", ky: b.ky, sau: { ...kq, nhan: b.rows.length }, ly_do: b.ly_do ?? null });
   return c.json({ ok: true, ...kq, nhan: b.rows.length });
 });
 
@@ -375,6 +377,8 @@ r.post("/import/misa", async (c) => {
   const ketQua = { ky: cacKy, ghi: ds.length, truoc_day: truoc, xoa_phieu_khong_con: xoa, bo_qua: b.rows.length - ds.length, sua_tay_bi_ghi_de: suaTay };
   await db.prepare("UPDATE lan_chay SET ket_qua = ? WHERE id = ?").bind(JSON.stringify(ketQua), lan?.id).run();
   for (const k of kyDaChot) await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Import MISA kỳ đã chốt", ky: k, ly_do: b.ly_do });
+  // TDH-059: moi lan import deu vao nhat ky (truoc day chi ghi lan_chay)
+  await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Import file MISA", doi_tuong: b.ten_file ?? null, ky: [...cacKy].join(","), sau: ketQua, ly_do: b.ly_do ?? null });
   return c.json({ ok: true, ...ketQua });
 });
 
@@ -396,7 +400,10 @@ function chuanPhieu(x: Record<string, unknown>) {
   return o;
 }
 r.post("/tien-ve/sua", async (c) => {
-  const b = await c.req.json<{ so_ct: string; dong: number; phieu: Record<string, unknown> }>();
+  const b = await c.req.json<{ so_ct: string; dong: number; phieu: Record<string, unknown>; ly_do?: string }>();
+  // TDH-059 (da chot 30/12): sua tien ve truc tiep, BAT BUOC ly do + log (moi vai tro duoc sua: Quan tri, Nhap lieu, Ke toan)
+  const lyDo = String(b.ly_do ?? "").trim();
+  if (!lyDo) return c.json({ error: "CAN_LY_DO_SUA_TIEN_VE" }, 400);
   const db = c.env.DB;
   const cu = await db.prepare("SELECT * FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(String(b.so_ct ?? ""), Number(b.dong)).first<any>();
   if (!cu) return c.json({ error: "KHONG_TIM_THAY" }, 404);
@@ -409,13 +416,15 @@ r.post("/tien-ve/sua", async (c) => {
   await db.prepare(`UPDATE tien_ve SET ky = ?, ${COT_SUA_TV.map((k) => `${k} = ?`).join(", ")}, sua_boi = ?, sua_luc = ? WHERE so_ct = ? AND dong = ?`)
     .bind(kyMoi, ...COT_SUA_TV.map((k) => moi[k]), ai, luc, cu.so_ct, cu.dong).run();
   const doi = Object.fromEntries(COT_SUA_TV.filter((k) => String(cu[k] ?? "") !== String(moi[k] ?? "")).map((k) => [k, { truoc: cu[k], sau: moi[k] }]));
-  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Sửa phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}`, ky: kyMoi, truoc: cu, sau: doi });
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Sửa phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}`, ky: kyMoi, truoc: cu, sau: doi, ly_do: lyDo });
   return c.json({ ok: true, ky: kyMoi, doi: Object.keys(doi) });
 });
 r.post("/tien-ve/them", async (c) => {
-  const b = await c.req.json<{ so_ct: string; phieu: Record<string, unknown> }>();
+  const b = await c.req.json<{ so_ct: string; phieu: Record<string, unknown>; ly_do?: string }>();
   const so_ct = String(b.so_ct ?? "").trim();
   if (!so_ct) return c.json({ error: "THIEU_SO_CT" }, 400);
+  const lyDo = String(b.ly_do ?? "").trim();
+  if (!lyDo) return c.json({ error: "CAN_LY_DO_SUA_TIEN_VE" }, 400);
   const moi = chuanPhieu(b.phieu ?? {});
   if (!moi.ngay_ht) return c.json({ error: "THIEU_NGAY_HT" }, 400);
   if (!Number.isFinite(moi.so_tien as number) || !moi.so_tien) return c.json({ error: "SO_TIEN_SAI" }, 400);
@@ -425,7 +434,7 @@ r.post("/tien-ve/them", async (c) => {
   const ai = nguoi(c), luc = nowVN();
   await db.prepare(`INSERT INTO tien_ve (so_ct, dong, ky, ${COT_SUA_TV.join(", ")}, sua_boi, sua_luc, them_tay) VALUES (?, ?, ?, ${COT_SUA_TV.map(() => "?").join(", ")}, ?, ?, 1)`)
     .bind(so_ct, dong, ky, ...COT_SUA_TV.map((k) => moi[k]), ai, luc).run();
-  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Thêm phiếu thu tay", doi_tuong: `${so_ct}#${dong}`, ky, sau: moi });
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Thêm phiếu thu tay", doi_tuong: `${so_ct}#${dong}`, ky, sau: moi, ly_do: lyDo });
   return c.json({ ok: true, ky, dong });
 });
 r.post("/tien-ve/xoa", async (c) => {

@@ -49,6 +49,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
 - Phần 2 (31/12): `quanTri.ts` `phamViVaiTro(db, vai, idKtv, khuVuc)` (KTV cần mã có trong `lk_danh_ba` → `MA_KTV_KHONG_CO` / `CAN_MA_KTV`; GS cần khu vực có trong danh bạ →
   `KHU_VUC_KHONG_CO` / `CAN_KHU_VUC`; vai khác xoá cả 2), `GET /tai-khoan/danh-ba` (mã KTV + khu vực có số KTV đang làm), POST / PUT `/tai-khoan` nhận `id_ktv[]`, `khu_vuc_gs[]`
   (PUT không gửi = giữ nếu cùng vai), sửa tay đặt `gan_tu_dong = 0`, nhật ký trước / sau đủ phạm vi. FE `TaiKhoan.tsx`: cột Phạm vi + Tự gắn, ô `ChonNhieu` mã KTV / khu vực.
+- Phần 3 (31/12): `/tien-ve/sua` + `/tien-ve/them` bắt buộc `ly_do` (`CAN_LY_DO_SUA_TIEN_VE`), ghi vào nhật ký. Nhật ký luôn ghi (không chỉ kỳ đã chốt): "Đồng bộ DVBH",
+  "Import ca DVBH (file)", "Import file MISA", "Đồng bộ danh bạ Linh kiện" (quanTri), "Gửi ngay mail đến hạn" (mail.ts, khi có gửi / lỗi). Rà 32 route ghi: đủ log.
+  FE: `useQuyen().suaTienVe` mở sửa phiếu + thanh việc ở `TienVe.tsx` (ô Lý do bắt buộc trong tấm sửa); `NhapLieu.tsx` Kế toán chỉ thấy mục MISA; AppShell mục
+  "Đồng bộ & Import" có `keToan: true`.
 
 ## Gửi mail nhân viên (2026-12-20)
 

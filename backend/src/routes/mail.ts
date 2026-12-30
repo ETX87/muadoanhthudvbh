@@ -272,7 +272,11 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const x = await c.env.DB.prepare("SELECT html FROM mail_hang_doi WHERE id = ?").bind(Number(c.req.param("id"))).first<{ html: string }>();
     return x ? c.html(x.html) : c.json({ error: "KHONG_TIM_THAY" }, 404);
   });
-  r.post("/mail/xu-ly-ngay", async (c: C) => c.json({ ok: true, ...(await xuLyHangDoi(c.env, 50)) }));
+  r.post("/mail/xu-ly-ngay", async (c: C) => {
+    const kq = await xuLyHangDoi(c.env, 50);
+    if (kq.gui || kq.loi) await ghiNhatKy(c.env.DB, { nguoi: c.get("user").email, hanh_dong: "Gửi ngay mail đến hạn", sau: kq });   // TDH-059: moi thay doi deu log
+    return c.json({ ok: true, ...kq });
+  });
   r.post("/mail/gui-lai", async (c: C) => {
     const b = await c.req.json<{ ids: number[] }>();
     if (!b.ids?.length) return c.json({ error: "THAM_SO_SAI" }, 400);
