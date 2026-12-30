@@ -63,6 +63,9 @@ P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả 
 **Xử lý phản ánh** (menu văn phòng "Phản hồi KTV", số trên menu = PA mới P1 mọi kỳ): Tiếp nhận P1 → P2 (tick nhiều); Thẩm định đúng ⇒ P3 (chờ Quản trị duyệt, kèm số đề nghị),
 không đúng ⇒ P5 (bắt buộc ghi chú); Trả lời KTV & đóng ⇒ P4 (bắt buộc câu trả lời, dùng cho loại không cần đổi số trong app); Từ chối chỉ Quản trị (bắt buộc lý do) ⇒ P5.
 Chỉ đổi được PA đang mở (P1–P3), khác ⇒ `TRANG_THAI_KHONG_HOP_LE`. GS thẩm định trong cổng, chỉ PA của KTV khu vực mình. Mỗi bước ghi `phan_anh_log` + nhật ký.
+**Phản ánh tiền về** (sai / thừa / thiếu) do **Kế toán** xử lý (Quản trị, Nhập liệu cũng làm được): sửa / xoá phiếu được phản ánh hoặc thêm phiếu thu ngay trong chi tiết PA —
+cùng luật sửa tiền về (kỳ đang mở, bắt buộc lý do), nhật ký ghi kèm `PA-n`, nhật ký phản ánh ghi ô đổi; PA Mới ⇒ tự sang Đang thẩm định; xong thì "Trả lời KTV & đóng".
+Kế toán chỉ tiếp nhận / thẩm định / trả lời PA tiền về, không từ chối. Kỳ đã chốt: không sửa phiếu ⇒ thẩm định đúng, chờ đợt duyệt (khoản điều chỉnh ở kỳ đang mở).
 **Ảnh kèm phản ánh** (cùng cách app Linh kiện, không dùng R2): lưu Google Drive của 1 tài khoản công ty Quản trị kết nối (Tài khoản & phân quyền › Kho ảnh Google Drive;
 quyền chỉ file app tạo, thư mục riêng, chia sẻ theo link). Tải từng ảnh `POST /api/toi/anh` (≤ 10 MB, kiểm nội dung đúng là ảnh JPG / PNG / WEBP / GIF / HEIC, không SVG;
 KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn; lỗi thì trả lượt). Phản ánh lưu tối đa 5 link (bổ sung gộp tối đa 10), chỉ nhận link Drive.

@@ -46,6 +46,8 @@ const THONG_DIEP: Record<string, string> = {
   CAN_GHI_CHU: "Ghi nhận xét thẩm định.",
   CAN_TRA_LOI: "Ghi câu trả lời cho KTV.",
   CHI_GS_THAM_DINH: "Chỉ GS được thẩm định ở cổng KTV.",
+  KHONG_TIM_THAY_PHAN_ANH: "Không tìm thấy phản ánh.", PA_KHONG_PHAI_TIEN_VE: "Phản ánh này không phải loại tiền về.",
+  KE_TOAN_CHI_TIEN_VE: "Kế toán chỉ xử lý phản ánh tiền về (sai / thừa / thiếu).",
   LOAI_SAI: "Loại phản ánh không hợp lệ.",
   CAN_NOI_DUNG: "Ghi nội dung phản ánh (ít nhất vài chữ).",
   KHONG_TIM_THAY_CA: "Không tìm thấy ca này.",

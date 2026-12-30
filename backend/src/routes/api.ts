@@ -9,7 +9,7 @@ import { docCaOdoo } from "../lib/odoo";
 import { dangKyMail } from "./mail";
 import { dangKyToi } from "./toi";
 import { dangKyDrive } from "./drive";
-import { dangKyPhanHoi } from "./phanHoi";
+import { dangKyPhanHoi, kiemPaTienVe, ghiPaPhieu } from "./phanHoi";
 import { theoDoiKyMo } from "../lib/theoDoi";
 
 type C = Context<{ Bindings: Env }>;
@@ -395,6 +395,13 @@ const COT_SUA_TV = ["ngay_ht", "ngay_ct", "dien_giai", "tk_doi_ung", "so_tien", 
 async function kyDangMo(db: D1Database, ky: string) {
   return (await db.prepare("SELECT trang_thai FROM ky WHERE ky = ?").bind(ky).first<{ trang_thai: string }>())?.trang_thai !== "da_chot";
 }
+/** Sua / them / xoa phieu thu THEO PHAN ANH (TDH-059 phan 10): pa_id tuy chon - kiem truoc khi sua, ghi vao nhat ky phan anh sau khi sua */
+async function paTheo(c: Context<{ Bindings: Env }>, paId: unknown) {
+  if (paId == null || paId === "") return { pa: null as any };
+  const k = await kiemPaTienVe(c.env.DB, paId);
+  return "loi" in k ? { loi: c.json({ error: k.loi }, k.ma) } : { pa: k.pa };
+}
+const tienVN = (n: unknown) => Number(n ?? 0).toLocaleString("vi-VN");
 function chuanPhieu(x: Record<string, unknown>) {
   const o: Record<string, string | number | null> = {};
   for (const k of COT_SUA_TV) {
@@ -406,7 +413,7 @@ function chuanPhieu(x: Record<string, unknown>) {
   return o;
 }
 r.post("/tien-ve/sua", async (c) => {
-  const b = await c.req.json<{ so_ct: string; dong: number; phieu: Record<string, unknown>; ly_do?: string }>();
+  const b = await c.req.json<{ so_ct: string; dong: number; phieu: Record<string, unknown>; ly_do?: string; pa_id?: number }>();
   // TDH-059 (da chot 30/12): sua tien ve truc tiep, BAT BUOC ly do + log (moi vai tro duoc sua: Quan tri, Nhap lieu, Ke toan)
   const lyDo = String(b.ly_do ?? "").trim();
   if (!lyDo) return c.json({ error: "CAN_LY_DO_SUA_TIEN_VE" }, 400);
@@ -418,15 +425,19 @@ r.post("/tien-ve/sua", async (c) => {
   if (!Number.isFinite(moi.so_tien as number)) return c.json({ error: "SO_TIEN_SAI" }, 400);
   const kyMoi = kyTienVe(moi.ngay_ht as string);
   for (const k of new Set([cu.ky, kyMoi])) if (!(await kyDangMo(db, k))) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_PHIEU", ky: k }, 409);
+  const t = await paTheo(c, b.pa_id);
+  if ("loi" in t) return t.loi;
   const ai = nguoi(c), luc = nowVN();
   await db.prepare(`UPDATE tien_ve SET ky = ?, ${COT_SUA_TV.map((k) => `${k} = ?`).join(", ")}, sua_boi = ?, sua_luc = ? WHERE so_ct = ? AND dong = ?`)
     .bind(kyMoi, ...COT_SUA_TV.map((k) => moi[k]), ai, luc, cu.so_ct, cu.dong).run();
   const doi = Object.fromEntries(COT_SUA_TV.filter((k) => String(cu[k] ?? "") !== String(moi[k] ?? "")).map((k) => [k, { truoc: cu[k], sau: moi[k] }]));
-  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Sửa phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}`, ky: kyMoi, truoc: cu, sau: doi, ly_do: lyDo });
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Sửa phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}${t.pa ? ` · PA-${t.pa.id}` : ""}`, ky: kyMoi, truoc: cu, sau: doi, ly_do: lyDo });
+  if (t.pa) await ghiPaPhieu(db, t.pa, ai, c.get("user").vai_tro, `Sửa phiếu thu ${cu.so_ct}#${cu.dong}`,
+    `${Object.entries(doi).map(([k, v]) => k === "so_tien" ? `số tiền ${tienVN(v.truoc)} → ${tienVN(v.sau)}` : `${k}: ${v.truoc ?? ""} → ${v.sau ?? ""}`).join("; ") || "không đổi"} — ${lyDo}`);
   return c.json({ ok: true, ky: kyMoi, doi: Object.keys(doi) });
 });
 r.post("/tien-ve/them", async (c) => {
-  const b = await c.req.json<{ so_ct: string; phieu: Record<string, unknown>; ly_do?: string }>();
+  const b = await c.req.json<{ so_ct: string; phieu: Record<string, unknown>; ly_do?: string; pa_id?: number }>();
   const so_ct = String(b.so_ct ?? "").trim();
   if (!so_ct) return c.json({ error: "THIEU_SO_CT" }, 400);
   const lyDo = String(b.ly_do ?? "").trim();
@@ -436,22 +447,28 @@ r.post("/tien-ve/them", async (c) => {
   if (!Number.isFinite(moi.so_tien as number) || !moi.so_tien) return c.json({ error: "SO_TIEN_SAI" }, 400);
   const db = c.env.DB, ky = kyTienVe(moi.ngay_ht as string);
   if (!(await kyDangMo(db, ky))) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_PHIEU", ky }, 409);
+  const t = await paTheo(c, b.pa_id);
+  if ("loi" in t) return t.loi;
   const dong = ((await db.prepare("SELECT MAX(dong) AS m FROM tien_ve WHERE so_ct = ?").bind(so_ct).first<{ m: number | null }>())?.m ?? 0) + 1;
   const ai = nguoi(c), luc = nowVN();
   await db.prepare(`INSERT INTO tien_ve (so_ct, dong, ky, ${COT_SUA_TV.join(", ")}, sua_boi, sua_luc, them_tay) VALUES (?, ?, ?, ${COT_SUA_TV.map(() => "?").join(", ")}, ?, ?, 1)`)
     .bind(so_ct, dong, ky, ...COT_SUA_TV.map((k) => moi[k]), ai, luc).run();
-  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Thêm phiếu thu tay", doi_tuong: `${so_ct}#${dong}`, ky, sau: moi, ly_do: lyDo });
+  await ghiNhatKy(db, { nguoi: ai, hanh_dong: "Thêm phiếu thu tay", doi_tuong: `${so_ct}#${dong}${t.pa ? ` · PA-${t.pa.id}` : ""}`, ky, sau: moi, ly_do: lyDo });
+  if (t.pa) await ghiPaPhieu(db, t.pa, ai, c.get("user").vai_tro, `Thêm phiếu thu ${so_ct}#${dong}`, `${tienVN(moi.so_tien)} · NV ${moi.ma_nv ?? ""} — ${lyDo}`);
   return c.json({ ok: true, ky, dong });
 });
 r.post("/tien-ve/xoa", async (c) => {
-  const b = await c.req.json<{ so_ct: string; dong: number; ly_do?: string }>();
+  const b = await c.req.json<{ so_ct: string; dong: number; ly_do?: string; pa_id?: number }>();
   const db = c.env.DB;
   const cu = await db.prepare("SELECT * FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(String(b.so_ct ?? ""), Number(b.dong)).first<any>();
   if (!cu) return c.json({ error: "KHONG_TIM_THAY" }, 404);
   if (!(await kyDangMo(db, cu.ky))) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_PHIEU", ky: cu.ky }, 409);
   if (!String(b.ly_do ?? "").trim()) return c.json({ error: "CAN_LY_DO_XOA" }, 400);
+  const t = await paTheo(c, b.pa_id);
+  if ("loi" in t) return t.loi;
   await db.prepare("DELETE FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(cu.so_ct, cu.dong).run();
-  await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Xoá phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}`, ky: cu.ky, truoc: cu, ly_do: b.ly_do });
+  await ghiNhatKy(db, { nguoi: nguoi(c), hanh_dong: "Xoá phiếu thu", doi_tuong: `${cu.so_ct}#${cu.dong}${t.pa ? ` · PA-${t.pa.id}` : ""}`, ky: cu.ky, truoc: cu, ly_do: b.ly_do });
+  if (t.pa) await ghiPaPhieu(db, t.pa, nguoi(c), c.get("user").vai_tro, `Xoá phiếu thu ${cu.so_ct}#${cu.dong}`, `${tienVN(cu.so_tien)} · NV ${cu.ma_nv ?? ""} — ${b.ly_do}`);
   return c.json({ ok: true });
 });
 

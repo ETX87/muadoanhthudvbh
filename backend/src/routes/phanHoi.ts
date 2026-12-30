@@ -15,6 +15,28 @@ type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
 
 async function docPa(db: D1Database, id: number) { return db.prepare("SELECT * FROM phan_anh WHERE id = ?").bind(id).first<any>(); }
+/** Loai phan anh tien ve - Ke toan xu ly (da chot BRD ban 12) */
+export const PA_TIEN_VE = ["tien_ve_sai", "tien_ve_thua", "tien_ve_thieu"];
+/** Ke toan chi duoc dong vao phan anh tien ve */
+const keToanCam = (c: C, pa: any) => c.get("user").vai_tro === "Ke toan" && !PA_TIEN_VE.includes(pa.loai);
+
+/** Kiem phan anh truoc khi sua / them / xoa phieu thu "theo phan anh" (api.ts). Tra { pa } hoac { loi, ma } */
+export async function kiemPaTienVe(db: D1Database, paId: unknown): Promise<{ pa: any } | { loi: string; ma: 400 | 404 | 409 }> {
+  const pa = await docPa(db, Number(paId));
+  if (!pa) return { loi: "KHONG_TIM_THAY_PHAN_ANH", ma: 404 };
+  if (!PA_TIEN_VE.includes(pa.loai)) return { loi: "PA_KHONG_PHAI_TIEN_VE", ma: 400 };
+  if (!PA_MO.includes(pa.trang_thai)) return { loi: "TRANG_THAI_KHONG_HOP_LE", ma: 409 };
+  return { pa };
+}
+/** Ghi thao tac phieu thu vao nhat ky phan anh; PA dang Moi (P1) => tu sang P2 (dang xu ly) */
+export async function ghiPaPhieu(db: D1Database, pa: any, nguoi: string, vaiTro: string | null, hanhDong: string, ghiChu: string) {
+  const luc = nowVN(), sau = pa.trang_thai === "P1" ? "P2" : pa.trang_thai;
+  await db.batch([
+    db.prepare("UPDATE phan_anh SET trang_thai = ?, nguoi_xu_ly = ?, cap_nhat_luc = ? WHERE id = ?").bind(sau, nguoi, luc, pa.id),
+    db.prepare("INSERT INTO phan_anh_log (phan_anh_id, luc, nguoi, vai_tro, hanh_dong, truoc, sau, ghi_chu) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(pa.id, luc, nguoi, vaiTro, hanhDong, pa.trang_thai, sau, ghiChu),
+  ]);
+}
 
 /** Chuyen trang thai + ghi log 2 noi. Tra Response loi hoac null */
 async function chuyen(c: C, ghiNhatKy: GhiNhatKy, pa: any, moi: { trang_thai: string; tra_loi?: string | null; ly_do_tu_choi?: string | null; so_de_nghi?: string | null },
@@ -62,25 +84,29 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
   r.get("/phan-hoi/:id", async (c) => {
     const db = c.env.DB, pa = await docPa(db, Number(c.req.param("id")));
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
-    const [log, ca, phieu] = await Promise.all([
+    const [log, ca, phieu, maKt] = await Promise.all([
       db.prepare("SELECT luc, nguoi, vai_tro, hanh_dong, truoc, sau, ghi_chu FROM phan_anh_log WHERE phan_anh_id = ? ORDER BY id").bind(pa.id).all(),
       pa.id_ca ? db.prepare(`SELECT c.id, c.id_ktv, c.ky, c.hoan_thanh, c.tinh, c.huyen, c.dt_sp, c.dt_lk, c.dt_dv, c.la_b2b, c.xuat_hd, s.trang_thai AS sua_tt, s.dt_lk AS sua_lk
         FROM ca_dvbh c LEFT JOIN ca_sua_dt s ON s.id_ca = c.id WHERE c.id = ?`).bind(pa.id_ca).first() : null,
-      pa.so_ct ? db.prepare("SELECT so_ct, dong, ky, ngay_ht, so_tien, ma_nv, ten_nv, ten_dt, dien_giai FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(pa.so_ct, pa.dong ?? 1).first() : null,
+      // du cot de Ke toan sua phieu ngay trong chi tiet (phan 10) - thieu cot se bi ghi rong khi luu
+      pa.so_ct ? db.prepare("SELECT * FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(pa.so_ct, pa.dong ?? 1).first() : null,
+      db.prepare(`SELECT m.ma_kt, COALESCE(m.ten_ke_toan, d.ten) AS ten FROM ma_ke_toan m LEFT JOIN lk_danh_ba d ON LOWER(d.ma_ktv) = LOWER(m.id_ktv)
+        WHERE LOWER(m.id_ktv) = LOWER(?) ORDER BY m.ma_kt LIMIT 1`).bind(pa.id_ktv).first(),
     ]);
-    return c.json({ phan_anh: pa, log: log.results, ca, phieu });
+    return c.json({ phan_anh: pa, log: log.results, ca, phieu, ma_kt: maKt });
   });
   /** Tiep nhan hang loat: P1 -> P2 */
   r.post("/phan-hoi/tiep-nhan", async (c) => {
     const b = await c.req.json<{ ids: number[] }>();
     if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 500) return c.json({ error: "DU_LIEU_SAI" }, 400);
     let n = 0;
-    for (const id of b.ids) { const pa = await docPa(c.env.DB, Number(id)); if (pa?.trang_thai === "P1") { await chuyen(c, ghiNhatKy, pa, { trang_thai: "P2" }, "Tiếp nhận", null); n++; } }
+    for (const id of b.ids) { const pa = await docPa(c.env.DB, Number(id)); if (pa?.trang_thai === "P1" && !keToanCam(c, pa)) { await chuyen(c, ghiNhatKy, pa, { trang_thai: "P2" }, "Tiếp nhận", null); n++; } }
     return c.json({ ok: true, so: n });
   });
   r.post("/phan-hoi/:id/tham-dinh", async (c) => {
     const pa = await docPa(c.env.DB, Number(c.req.param("id")));
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+    if (keToanCam(c, pa)) return c.json({ error: "KE_TOAN_CHI_TIEN_VE" }, 403);
     return thamDinh(c, ghiNhatKy, pa);
   });
   /** Tra loi & dong (loai khong can doi so trong app: B2B / co hoa don / khong phai ca toi -> bao DVBH, khac...) -> P4 */
@@ -90,6 +116,7 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     if (!tl) return c.json({ error: "CAN_TRA_LOI" }, 400);
     const pa = await docPa(c.env.DB, Number(c.req.param("id")));
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+    if (keToanCam(c, pa)) return c.json({ error: "KE_TOAN_CHI_TIEN_VE" }, 403);
     if (!PA_MO.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
     await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", tra_loi: tl }, "Trả lời & đóng", tl);
     return c.json({ ok: true });

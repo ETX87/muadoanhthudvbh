@@ -79,6 +79,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `POST /phan-hoi/tiep-nhan {ids}`, `/phan-hoi/:id/tham-dinh {ket_luan: dung|sai, so_de_nghi?, ghi_chu}`, `/tra-loi {tra_loi}`, `/tu-choi {ly_do}` (middleware `CAN_QUAN_TRI`),
   `POST /toi/phan-anh/:id/tham-dinh` (chỉ GS, `phamViKtv`). Hàm `chuyen()` ghi `phan_anh_log` + `nhat_ky` ("Phản ánh: …", đối tượng `PA-n · id_ktv`).
   FE `pages/PhanHoiKtv.tsx` (route `/phan-hoi`, NAV nhóm "Phản hồi KTV" `dem: "phan_hoi"`), GS thẩm định trong `ChiTietPhanAnh` (CongKtv.tsx).
+- Phần 10 (30/12): `KE_TOAN_GHI` thêm `phan-hoi/(tiep-nhan|\d+/(tham-dinh|tra-loi))`; route chặn Kế toán với loại ngoài `PA_TIEN_VE` (`KE_TOAN_CHI_TIEN_VE`, tiếp nhận thì bỏ qua).
+  `/tien-ve/sua|them|xoa` nhận `pa_id` tuỳ chọn: `kiemPaTienVe` (404 `KHONG_TIM_THAY_PHAN_ANH` · 400 `PA_KHONG_PHAI_TIEN_VE` · 409 PA đã đóng) trước khi ghi, `ghiPaPhieu`
+  sau khi ghi (phan_anh_log + P1 → P2); nhật ký `doi_tuong` = `so_ct#dong · PA-n`. `GET /phan-hoi/:id` trả phiếu đủ cột (`SELECT *`, để tấm sửa không ghi rỗng) + `ma_kt` của KTV.
+  FE: `TamSuaPhieu` (TienVe.tsx) export, thêm props `paId`, `mau`, `lyDoDau`, `onLuu`; `ChiTietPa` khối "Xử lý tiền về" (`suaTienVe`).
 
 ## Gửi mail nhân viên (2026-12-20)
 

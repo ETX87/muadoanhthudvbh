@@ -8,7 +8,7 @@ import { ThanhViec } from "../components/ThanhViec";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyNhan, thamSo, tien, useKy } from "../lib/ky";
 
-interface Phieu { so_ct: string; dong: number; ngay_ht: string; dien_giai: string | null; so_tien: number; ma_dt: string | null; ten_dt: string | null; ma_nv: string | null;
+export interface Phieu { so_ct: string; dong: number; ngay_ht: string; dien_giai: string | null; so_tien: number; ma_dt: string | null; ten_dt: string | null; ma_nv: string | null;
   ten_nv: string | null; ten_muc: string | null; loai: string; id_ktv: string | null; nhom: string | null; tinh: number; tuan: string;
   ngay_ct: string | null; tk_doi_ung: string | null; muc: string | null; sua_boi: string | null; sua_luc: string | null; them_tay: number }
 interface Khoan { id: number; loai: string; id_ktv: string; so_tien: number; ngay: string | null; ghi_chu: string | null; tao_boi: string | null; tao_luc: string | null }
@@ -81,16 +81,18 @@ const O_PHIEU: { k: keyof Phieu; l: string; kieu?: "date" | "tien"; rong?: boole
   { k: "muc", l: "Mục thu/chi" }, { k: "ten_muc", l: "Tên mục thu/chi" },
   { k: "dien_giai", l: "Diễn giải", rong: true },
 ];
-function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose: () => void }) {
+/** paId / mau / lyDoDau / onLuu: mo tu chi tiet phan anh tien ve (TDH-059 phan 10) - sua / them / xoa ghi kem so phan anh vao nhat ky */
+export function TamSuaPhieu({ p, ky, onClose, paId, mau, lyDoDau, onLuu }: { p: Phieu | null; ky: string; onClose: () => void; paId?: number;
+  mau?: Partial<Record<keyof Phieu, string | number>>; lyDoDau?: string; onLuu?: (moTa: string) => void }) {
   const qc = useQueryClient();
   const toast = useToast();
   const [soCt, setSoCt] = useState("");
   const [f, setF] = useState<Record<string, string>>(() => Object.fromEntries(O_PHIEU.map((o) => {
-    const v = p?.[o.k];
-    return [o.k, v == null ? (o.kieu === "date" && !p ? `${ky.slice(0, 4)}-${ky.slice(4)}-01` : "") : o.kieu === "tien" ? Number(v).toLocaleString("vi-VN") : String(v).slice(0, o.kieu === "date" ? 10 : undefined)];
+    const v = p?.[o.k] ?? mau?.[o.k];
+    return [o.k, v == null || v === "" ? (o.kieu === "date" && !p ? `${ky.slice(0, 4)}-${ky.slice(4)}-01` : "") : o.kieu === "tien" ? Number(v).toLocaleString("vi-VN") : String(v).slice(0, o.kieu === "date" ? 10 : undefined)];
   })));
   const [dang, setDang] = useState(false);
-  const [lyDo, setLyDo] = useState("");
+  const [lyDo, setLyDo] = useState(lyDoDau ?? "");
   const doiTien = (s: string) => { const d = s.replace(/[^\d-]/g, ""); return d === "" || d === "-" ? d : Number(d).toLocaleString("vi-VN"); };
   const phieu = () => ({ ...f, so_tien: Number(f.so_tien.replace(/[^\d-]/g, "")) });
   const kyMoi = f.ngay_ht ? f.ngay_ht.slice(0, 4) + f.ngay_ht.slice(5, 7) : ky;
@@ -101,8 +103,9 @@ function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose:
     if (!lyDo.trim()) return toast("Nhập lý do sửa / thêm phiếu (bắt buộc, ghi nhật ký)");
     setDang(true);
     try {
-      if (p) { const r = await api.post<{ doi: string[] }>("/tien-ve/sua", { so_ct: p.so_ct, dong: p.dong, phieu: phieu(), ly_do: lyDo.trim() }); toast(r.doi.length ? `Đã lưu (${r.doi.length} ô thay đổi)` : "Không có gì thay đổi"); }
-      else { await api.post("/tien-ve/them", { so_ct: soCt.trim(), phieu: phieu(), ly_do: lyDo.trim() }); toast("Đã thêm phiếu"); }
+      if (p) { const r = await api.post<{ doi: string[] }>("/tien-ve/sua", { so_ct: p.so_ct, dong: p.dong, phieu: phieu(), ly_do: lyDo.trim(), pa_id: paId }); toast(r.doi.length ? `Đã lưu (${r.doi.length} ô thay đổi)` : "Không có gì thay đổi");
+        onLuu?.(`Kế toán đã sửa phiếu thu ${p.so_ct}${r.doi.includes("so_tien") ? ` (số tiền ${tien(p.so_tien)} → ${f.so_tien})` : ""}${r.doi.includes("ma_nv") ? ` (mã NV → ${f.ma_nv})` : ""}.`); }
+      else { await api.post("/tien-ve/them", { so_ct: soCt.trim(), phieu: phieu(), ly_do: lyDo.trim(), pa_id: paId }); toast("Đã thêm phiếu"); onLuu?.(`Kế toán đã thêm phiếu thu ${soCt.trim()} số tiền ${f.so_tien}.`); }
       qc.invalidateQueries(); onClose();
     } catch (e) { toast(loiVN(e)); } finally { setDang(false); }
   };
@@ -110,13 +113,14 @@ function TamSuaPhieu({ p, ky, onClose }: { p: Phieu | null; ky: string; onClose:
     if (!p) return;
     const lyDo = prompt(`Xoá phiếu ${p.so_ct} (${tien(p.so_tien)})? Nhập lý do xoá:`);
     if (!lyDo?.trim()) return;
-    try { await api.post("/tien-ve/xoa", { so_ct: p.so_ct, dong: p.dong, ly_do: lyDo }); toast("Đã xoá phiếu"); qc.invalidateQueries(); onClose(); } catch (e) { toast(loiVN(e)); }
+    try { await api.post("/tien-ve/xoa", { so_ct: p.so_ct, dong: p.dong, ly_do: lyDo, pa_id: paId }); toast("Đã xoá phiếu"); onLuu?.(`Kế toán đã xoá phiếu thu ${p.so_ct} (${tien(p.so_tien)}) — không phải tiền mua của KTV.`); qc.invalidateQueries(); onClose(); } catch (e) { toast(loiVN(e)); }
   };
   return (
     <TamTruot tieuDe={p ? `Sửa phiếu thu ${p.so_ct}${p.dong > 1 ? ` · dòng ${p.dong}` : ""}` : "Thêm phiếu thu tay"} onClose={onClose}
       nutOk={dang ? "Đang lưu…" : "Lưu"} onOk={dang ? undefined : luu}
       chan={p ? <button className="btn" style={{ color: "var(--red, #ff3b30)" }} onClick={xoa}>Xoá phiếu</button> : undefined}>
-      {p && <p className="ghichu">Phân loại hiện tại: <b>{LOAI_TV[p.loai] ?? p.loai}</b>{p.id_ktv ? ` · KTV ${p.id_ktv}` : ""}
+      {paId && <p className="ghichu">Theo phản ánh <b>PA-{paId}</b> — lưu xong ghi vào nhật ký phản ánh; sau đó trả lời KTV &amp; đóng.</p>}
+      {p?.loai && <p className="ghichu">Phân loại hiện tại: <b>{LOAI_TV[p.loai] ?? p.loai}</b>{p.id_ktv ? ` · KTV ${p.id_ktv}` : ""}
         {p.sua_boi ? ` · đã sửa tay bởi ${p.sua_boi} lúc ${p.sua_luc ?? ""}` : ""}</p>}
       <div className="form-luoi">
         {!p && <label>Số chứng từ<input value={soCt} onChange={(e) => setSoCt(e.target.value)} placeholder="Vd: NTTK129711/26BN" autoFocus /></label>}

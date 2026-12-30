@@ -60,6 +60,16 @@ Nhập liệu từ chối ⇒ 403 (tiếp nhận được), GS ngoài khu vực 
 KTV gửi trùng loại đang mở ⇒ bổ sung, gửi lại sau khi đóng ⇒ PA mới. Trình duyệt: số "1" trên menu, chọn kỳ 12, mở PA, ghi chú + "Thẩm định: đúng" ⇒ Chờ duyệt, số menu về 0.
 Đã xoá dữ liệu thử. Lưu ý: màn mở mặc định kỳ đang xem, số trên menu đếm mọi kỳ.
 
+**Phần 10 — xong (30/12):** Kế toán xử lý phản ánh **tiền về** (sai / thừa / thiếu) ngay trong chi tiết phản ánh ở màn Phản hồi KTV: khối "Xử lý tiền về" có
+"Sửa phiếu thu này" (sai), "Sửa / xoá phiếu này" (thừa), "+ Thêm phiếu thu" (thiếu — điền sẵn số tiền, ngày, mã NV kế toán của KTV, diễn giải có số PA); lý do điền sẵn
+"PA-n · loại · KTV". Lưu xong: nhật ký ghi `… · PA-n`, nhật ký phản ánh ghi ô đổi (vd số tiền 600.000 → 650.000), PA đang Mới tự sang Đang thẩm định, ô trả lời điền sẵn
+→ "Trả lời KTV & đóng". Kế toán được tiếp nhận / thẩm định / trả lời chỉ phản ánh tiền về (loại khác ⇒ 403), không được từ chối. Kỳ đã chốt không sửa phiếu được ⇒ thẩm định
+đúng để vào đợt duyệt (khoản điều chỉnh — phần 12). Kiểm thử local: Kế toán tiếp nhận [tiền về, khác] ⇒ chỉ nhận 1; trả lời / thẩm định PA khác ⇒ 403; từ chối ⇒ 403; sửa phiếu
+kèm PA không phải tiền về ⇒ 400, kèm PA đã đóng ⇒ 409; xoá thiếu lý do ⇒ 400. Trình duyệt (Kế toán): PA-12 sửa phiếu 600.000 → 650.000 ⇒ chi tiết hiện 650.000 ⇒ trả lời
+& đóng ⇒ KTV thấy Đã xử lý + câu trả lời; PA-13 thêm phiếu (điền sẵn đúng) rồi xoá qua API ⇒ nhật ký phản ánh đủ 3 dòng. Lúc dọn, lệnh trả phiếu thử về bản gốc bị lỗi
+và file lưu bản gốc đã lỡ xoá ⇒ dựng lại từ nhật ký sửa (chỉ 2 ô đổi: tên đối tượng, số tiền) + phiếu cùng mã đối tượng; đã kiểm phiếu về đúng 600.000, bỏ dấu sửa tay
+(chỉ D1 local). Đã xoá dữ liệu thử.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 
