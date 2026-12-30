@@ -83,6 +83,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `/tien-ve/sua|them|xoa` nhận `pa_id` tuỳ chọn: `kiemPaTienVe` (404 `KHONG_TIM_THAY_PHAN_ANH` · 400 `PA_KHONG_PHAI_TIEN_VE` · 409 PA đã đóng) trước khi ghi, `ghiPaPhieu`
   sau khi ghi (phan_anh_log + P1 → P2); nhật ký `doi_tuong` = `so_ct#dong · PA-n`. `GET /phan-hoi/:id` trả phiếu đủ cột (`SELECT *`, để tấm sửa không ghi rỗng) + `ma_kt` của KTV.
   FE: `TamSuaPhieu` (TienVe.tsx) export, thêm props `paId`, `mau`, `lyDoDau`, `onLuu`; `ChiTietPa` khối "Xử lý tiền về" (`suaTienVe`).
+- Phần 11 (30/12): migration `0014_de_nghi_dt.sql`; `lib/deNghiDt.ts` (`docCaTinh` — số đang tính có tính ca_sua_dt 'sua' + kỳ chuyển, `taoDeNghiDt` — huỷ 'cho' cũ,
+  giữ `pa_id` cũ khi văn phòng lập lại, `huyDeNghiDt` theo ca (chỉ văn phòng) / theo PA, `maSdt`). `/ca-van-de/xu-ly` 'sua' ⇒ đề nghị (trả `de_nghi`), 'dung' / 'bo' bỏ qua
+  ca 'sua' (`bo_qua_da_sua`) + huỷ đề nghị văn phòng; `/ca-van-de` trả `de_nghi` (đang chờ) mỗi ca. `thamDinh` sai_dt + kỳ mở ⇒ tạo đề nghị từ `so_dung` ∪ `so_de_nghi`
+  (`dt_sp/dt_lk/dt_dv`); `tra-loi` / `tu-choi` huỷ đề nghị của PA; `GET /phan-hoi/:id` trả `de_nghi[]`. FE `CaVanDe.tsx` (TT 'de_nghi'), `PhanHoiKtv.tsx` 3 ô DT.
 
 ## Gửi mail nhân viên (2026-12-20)
 

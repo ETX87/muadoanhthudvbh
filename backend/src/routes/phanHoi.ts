@@ -10,6 +10,7 @@ import type { Env } from "../types";
 import { nowVN, kyHopLe } from "../lib/ky";
 import { phamViKtv } from "../middleware/session";
 import { LOAI_PA, PA_MO } from "./toi";
+import { docCaTinh, taoDeNghiDt, huyDeNghiDt, maSdt } from "../lib/deNghiDt";
 
 type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
@@ -62,8 +63,26 @@ async function thamDinh(c: C, ghiNhatKy: GhiNhatKy, pa: any) {
   if (!ghi) return c.json({ error: "CAN_GHI_CHU" }, 400);
   if (b.ket_luan === "sai") { await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ghi }, "Thẩm định: không đúng → từ chối", ghi); return c.json({ ok: true, trang_thai: "P5" }); }
   const so = b.so_de_nghi && typeof b.so_de_nghi === "object" ? JSON.stringify(Object.fromEntries(Object.entries(b.so_de_nghi).slice(0, 10).map(([k, v]) => [k.slice(0, 30), typeof v === "number" ? v : String(v).slice(0, 100)]))) : null;
-  await chuyen(c, ghiNhatKy, pa, { trang_thai: "P3", so_de_nghi: so }, "Thẩm định: đúng → chờ duyệt", ghi);
-  return c.json({ ok: true, trang_thai: "P3" });
+  // Phan 11: "Sai doanh thu" dung => DE NGHI SUA DT cho duyet (SDT-n gan PA). Ky da chot => khong lap de nghi (khoan dieu chinh o dot duyet - phan 12)
+  let sdt: string | null = null;
+  if (pa.loai === "sai_dt") {
+    const ca = pa.id_ca ? await docCaTinh(c.env.DB, pa.id_ca) : null;
+    if (!ca) return c.json({ error: "KHONG_TIM_THAY_CA" }, 404);
+    const kyMo = (await c.env.DB.prepare("SELECT trang_thai FROM ky WHERE ky = ?").bind(ca.ky).first<{ trang_thai: string }>())?.trang_thai !== "da_chot";
+    if (kyMo) {
+      const so2 = { ...(JSON.parse(pa.so_dung ?? "{}") ?? {}), ...(so ? JSON.parse(so) : {}) } as Record<string, unknown>;
+      const lay = (k: string, mac: unknown) => { const n = Number(so2[k] ?? mac); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+      const moi = { sp: lay("dt_sp", ca.dt_sp), lk: lay("dt_lk", ca.dt_lk), dv: lay("dt_dv", ca.dt_dv) };
+      if ([moi.sp, moi.lk, moi.dv].some(Number.isNaN)) return c.json({ error: "SO_TIEN_SAI" }, 400);
+      const u = c.get("user");
+      const dn = await taoDeNghiDt(c.env.DB, { ca, dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv, ghi_chu: `PA-${pa.id}: ${ghi}`.slice(0, 500), nguoi: u.email, vai_tro: u.vai_tro, pa_id: pa.id });
+      sdt = maSdt(dn.id);
+      await ghiNhatKy(c.env.DB, { nguoi: u.email, hanh_dong: "Đề nghị sửa DT ca (chờ duyệt)", doi_tuong: `${ca.id} · ${sdt} · PA-${pa.id}`, ky: ca.ky,
+        truoc: { dt_sp: ca.dt_sp, dt_lk: ca.dt_lk, dt_dv: ca.dt_dv, thay_de_nghi: dn.thay.map(maSdt) }, sau: { dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv }, ly_do: ghi });
+    }
+  }
+  await chuyen(c, ghiNhatKy, pa, { trang_thai: "P3", so_de_nghi: so }, `Thẩm định: đúng → chờ duyệt${sdt ? ` (đề nghị ${sdt})` : ""}`, ghi);
+  return c.json({ ok: true, trang_thai: "P3", de_nghi: sdt });
 }
 
 export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
@@ -86,14 +105,15 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     const [log, ca, phieu, maKt] = await Promise.all([
       db.prepare("SELECT luc, nguoi, vai_tro, hanh_dong, truoc, sau, ghi_chu FROM phan_anh_log WHERE phan_anh_id = ? ORDER BY id").bind(pa.id).all(),
-      pa.id_ca ? db.prepare(`SELECT c.id, c.id_ktv, c.ky, c.hoan_thanh, c.tinh, c.huyen, c.dt_sp, c.dt_lk, c.dt_dv, c.la_b2b, c.xuat_hd, s.trang_thai AS sua_tt, s.dt_lk AS sua_lk
+      pa.id_ca ? db.prepare(`SELECT c.id, c.id_ktv, c.ky, c.hoan_thanh, c.tinh, c.huyen, c.dt_sp, c.dt_lk, c.dt_dv, c.la_b2b, c.xuat_hd, s.trang_thai AS sua_tt, s.dt_lk AS sua_lk, s.dt_sp AS sua_sp, s.dt_dv AS sua_dv
         FROM ca_dvbh c LEFT JOIN ca_sua_dt s ON s.id_ca = c.id WHERE c.id = ?`).bind(pa.id_ca).first() : null,
       // du cot de Ke toan sua phieu ngay trong chi tiet (phan 10) - thieu cot se bi ghi rong khi luu
       pa.so_ct ? db.prepare("SELECT * FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(pa.so_ct, pa.dong ?? 1).first() : null,
       db.prepare(`SELECT m.ma_kt, COALESCE(m.ten_ke_toan, d.ten) AS ten FROM ma_ke_toan m LEFT JOIN lk_danh_ba d ON LOWER(d.ma_ktv) = LOWER(m.id_ktv)
         WHERE LOWER(m.id_ktv) = LOWER(?) ORDER BY m.ma_kt LIMIT 1`).bind(pa.id_ktv).first(),
     ]);
-    return c.json({ phan_anh: pa, log: log.results, ca, phieu, ma_kt: maKt });
+    const deNghi = await db.prepare("SELECT * FROM de_nghi_dt WHERE pa_id = ? ORDER BY id DESC").bind(pa.id).all();
+    return c.json({ phan_anh: pa, log: log.results, ca, phieu, ma_kt: maKt, de_nghi: deNghi.results });
   });
   /** Tiep nhan hang loat: P1 -> P2 */
   r.post("/phan-hoi/tiep-nhan", async (c) => {
@@ -118,7 +138,8 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     if (keToanCam(c, pa)) return c.json({ error: "KE_TOAN_CHI_TIEN_VE" }, 403);
     if (!PA_MO.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
-    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", tra_loi: tl }, "Trả lời & đóng", tl);
+    const huy = await huyDeNghiDt(c.env.DB, { pa_id: pa.id }, c.get("user").email, "Phản ánh đã trả lời & đóng");
+    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", tra_loi: tl }, `Trả lời & đóng${huy ? " (huỷ đề nghị sửa DT đang chờ)" : ""}`, tl);
     return c.json({ ok: true });
   });
   /** Tu choi (Quan tri - middleware), bat buoc ly do -> P5 */
@@ -129,7 +150,8 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     const pa = await docPa(c.env.DB, Number(c.req.param("id")));
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     if (!PA_MO.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
-    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ld }, "Từ chối", ld);
+    const huy = await huyDeNghiDt(c.env.DB, { pa_id: pa.id }, c.get("user").email, "Phản ánh bị từ chối");
+    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ld }, `Từ chối${huy ? " (huỷ đề nghị sửa DT đang chờ)" : ""}`, ld);
     return c.json({ ok: true });
   });
 

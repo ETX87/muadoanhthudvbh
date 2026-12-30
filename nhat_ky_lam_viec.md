@@ -70,6 +70,16 @@ kèm PA không phải tiền về ⇒ 400, kèm PA đã đóng ⇒ 409; xoá thi
 và file lưu bản gốc đã lỡ xoá ⇒ dựng lại từ nhật ký sửa (chỉ 2 ô đổi: tên đối tượng, số tiền) + phiếu cùng mã đối tượng; đã kiểm phiếu về đúng 600.000, bỏ dấu sửa tay
 (chỉ D1 local). Đã xoá dữ liệu thử.
 
+**Phần 11 — xong (30/12):** sửa DT thành **đề nghị chờ duyệt** (BRD bản 12 "Sửa DT chỉ có hiệu lực sau khi đợt được duyệt"). Migration `0014` bảng `de_nghi_dt`
+(mã SDT-n; 'cho' → duyệt / trả về / từ chối ở phần 12, 'huy'). Màn Ca DT có vấn đề: "Lưu DT sửa" ⇒ "Đề nghị sửa DT" (bắt buộc ghi chú), thẻ "Đề nghị sửa · chờ duyệt",
+cột DT LK đề nghị, luồng thêm mốc Duyệt; Xác nhận đúng / Bỏ xử lý bỏ qua ca đã sửa (trước đây 2 nút này đổi số ngay). Phản ánh Sai DT: 3 ô SP / LK / DV điền sẵn,
+thẩm định đúng (văn phòng / GS) ⇒ SDT gắn PA; từ chối / đóng PA ⇒ huỷ SDT. `tinh.ts` không đổi. Lưu ý: từ bản này văn phòng chưa sửa DT có hiệu lực được cho tới khi có
+đợt duyệt (phần 12) — chưa deploy nên không ảnh hưởng bản thật. Kiểm thử local: lập SDT-1 (ca DT LK 857.000 ⇒ 500.000) ⇒ số tính + cần mua (475.635) giữ nguyên;
+trùng số ⇒ 400; lập lại ⇒ SDT-1 'huy' + SDT-2; KTV báo sai DT ca 2, thẩm định đúng không gửi số ⇒ SDT-3 lấy LK KTV báo 100.000, SP / DV đang tính; Bỏ xử lý ca 2 không
+huỷ SDT của PA, ca 1 huỷ SDT-2; từ chối PA ⇒ SDT-3 huỷ; Xác nhận đúng [ca đã sửa, ca thường] ⇒ bỏ qua 1, xác nhận 1. Trình duyệt: PA-16 hiện 3 ô (LK 120.000 KTV báo,
+đang tính 200.000) ⇒ thẩm định đúng ⇒ màn Ca DT có vấn đề thẻ "chờ duyệt: 1", tấm ca ở mốc Duyệt, dòng ⏳ SDT-4 (từ PA-16). Phát hiện + sửa: văn phòng lập lại đề nghị
+trên ca có đề nghị từ PA làm mất liên kết PA ⇒ đề nghị mới giữ `pa_id` (kiểm: SDT-5 pa_id 16). Đã xoá dữ liệu thử.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

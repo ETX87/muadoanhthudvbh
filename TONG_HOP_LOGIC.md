@@ -84,8 +84,13 @@ Kỳ đã chốt tính như lúc chốt (không áp danh sách). Số dư kỳ t
 **Ca doanh thu có vấn đề** (v0.008, menu Số liệu › Ca DT có vấn đề): ca của kỳ có số DVBH gốc **tiền < 1.000đ** (DT SP / LK / DV > 0 và < 1.000, hoặc âm),
 **có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ** — **chỉ KTV thuộc danh sách cần mua** (danh bạ KTV có nhóm thuộc cấu hình "nhóm phải mua":
 Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h; so khớp đúng tên nhóm như khi tính tiền về; KTV chưa có trong danh bạ / chưa có nhóm = ngoài danh sách). Ca của KTV
-ngoài danh sách bị ẩn (màn ghi số ca đã ẩn), sửa / xác nhận bị chặn (`KTV_NGOAI_DS_CAN_MUA`); ca **đã sửa** DT vẫn hiện để bỏ xử lý / gửi DVBH. Mỗi ca: **Sửa DT** (bảng `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay số DVBH khi tính,
-giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
+ngoài danh sách bị ẩn (màn ghi số ca đã ẩn), sửa / xác nhận bị chặn (`KTV_NGOAI_DS_CAN_MUA`); ca **đã sửa** DT vẫn hiện để gửi DVBH. Mỗi ca: **Đề nghị sửa DT**
+(TDH-059: chỉ lưu đề nghị `SDT-n` ở bảng `de_nghi_dt` 'cho', **chưa đổi số tính**; đợt duyệt duyệt xong mới ghi `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay
+số DVBH khi tính, giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
+Mỗi ca tối đa 1 đề nghị đang chờ (lập lại = đề nghị cũ chuyển 'huy', giữ liên kết phản ánh nếu có); số đề nghị trùng số đang tính ⇒ `DT_KHONG_DOI`. Ca có đề nghị
+luôn hiện trên màn (kể cả không "có vấn đề"), trạng thái "Đề nghị sửa · chờ duyệt". Xác nhận đúng / Bỏ xử lý: huỷ đề nghị văn phòng đang chờ; **bỏ qua ca đã sửa**
+(đổi số ca đã sửa phải qua đề nghị). Phản ánh "Sai doanh thu" thẩm định đúng (văn phòng hoặc GS) ⇒ tự lập đề nghị gắn PA (3 số SP / LK / DV, mặc định LK = số KTV báo,
+SP / DV = số đang tính); kỳ của ca đã chốt ⇒ không lập đề nghị (khoản điều chỉnh ở đợt duyệt). PA bị từ chối / trả lời & đóng ⇒ huỷ đề nghị đang chờ của PA.
 DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import
 Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", giữ bản CRM gốc). Gửi kèm số DVBH lúc sửa (`goc_*`): DVBH thấy số hiện tại khác → **không ghi đè**
