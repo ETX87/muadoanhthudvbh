@@ -1,4 +1,6 @@
 # Spec BRD "Cổng KTV" (TDH-059) — dựng: python ~/.claude/mau-BRD/dung_brd.py thiet-ke/cong-ktv.spec.py thiet-ke/cong-ktv.html
+# Bản 12 (30/12/2026): chủ hệ thống "Đồng ý cả 4" — Kế toán sửa tiền về trực tiếp có log, GS gửi thay KTV, khu vực GS theo app Linh kiện, Kế toán import MISA.
+#   Đã chốt đủ, chờ mã MAY + khoá EO. Bản 11: thiet-ke/cong-ktv-v11.html.
 # Bản 11 (30/12/2026): chủ hệ thống thêm vai trò — GS (như KTV nhưng toàn bộ KTV khu vực), Chỉ xem, KTV (đơn + tiền về của mình, báo tiền về sai / thiếu / thừa,
 #   báo sai DT), Kế toán (xem tổng + sửa tiền về); mọi chỉnh sửa đều lưu log. 4 câu còn cần chốt. Bản 10: thiet-ke/cong-ktv-v10.html.
 # Bản 10 (26/12/2026): chủ hệ thống "Đồng ý cả 4" — chốt hạn phản ánh B, GS thẩm định / Quản trị duyệt, ngưỡng GĐ 20 triệu / đợt, gom 16:00 thứ Sáu + ngày 25.
@@ -130,7 +132,7 @@ MK_DUYET = ('<div class="fs"><div class="pop"><div class="ph"><b>Tờ trình đ�
 
 BRD = {
     "ten": "Cổng KTV — tự xem số liệu tiền linh kiện & phản ánh từng ca",
-    "ban": 11, "ngay": "30/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 10", "trang_thai": "Thêm vai trò GS · Kế toán · KTV báo tiền về · log mọi thay đổi · chờ chốt 4 câu",
+    "ban": 12, "ngay": "30/12/2026", "lan": "đầy đủ", "ma_may": "TDH-059", "thay": "Thay bản 11", "trang_thai": "Đã chốt đủ (6 vai trò + log mọi thay đổi) · chờ mã MAY + khoá EO",
     "phu": "App Mua doanh thu DVBH. Mỗi bước: thẻ đầu (ai · ở đâu · khi nào · trạng thái · app ghi), thao tác theo thứ tự, màn hình máy tính và điện thoại. "
            "Mã ca, tên KTV, số tiền trong màn hình là minh hoạ kỳ 12/2026; số ở Hiện trạng là số thật lấy từ D1 ngày 24/12/2026.",
     "hien_trang": [
@@ -194,7 +196,7 @@ BRD = {
                       {"tieu_de": "Màn hình bước 2 — điện thoại (không có ca)", "html": MB_TRONG,
                        "chu_thich": "Tài khoản không có ca trong kỳ: màn trống, thông báo “Bạn không có ca nào”."}]},
         {"so": 3, "ten": "KTV gửi phản ánh", "mo_ta": "báo sai trên đúng ca hoặc phản ánh chung",
-         "ai": "<b>KTV</b> (GS gửi thay: chờ chốt câu 2)", "o_dau_ngan": "chi tiết ca · chi tiết phiếu thu · Phản ánh", "han": "kỳ đang mở + 5 ngày làm việc sau mail Báo cáo kỳ (đã chốt)",
+         "ai": "<b>KTV</b> (GS gửi thay được — đã chốt)", "o_dau_ngan": "chi tiết ca · chi tiết phiếu thu · Phản ánh", "han": "kỳ đang mở + 5 ngày làm việc sau mail Báo cáo kỳ (đã chốt)",
          "o_dau": "Chi tiết ca › <kbd>Báo sai ca này</kbd> · <b>Phản ánh</b> › <kbd>＋ Phản ánh chung</kbd>", "khi_nao": "Thấy ca / số tiền sai",
          "trang_thai": "P1 Mới", "app_ghi": "Kỳ · mã KTV · mã ca (có thể trống) · loại · nội dung · số đúng · ảnh",
          "thao_tac": ["Theo ca: chọn loại <b>Sai doanh thu · Ca không phải của tôi · Ca có hoá đơn · Ca B2B · Khác</b>, nhập số đúng (nếu có), ghi chú, đính ảnh.",
@@ -276,12 +278,12 @@ BRD = {
                  '<tr><td><b>Tiền về thừa</b></td><td>Kế toán chuyển phiếu sang đúng người / loại khỏi tiền mua</td><td>Kế toán sửa trên MISA</td></tr>'
                  '<tr><td><b>Sai trừ lương</b></td><td>Khoản trừ lương đã nhập</td><td>Sửa / xoá khoản trừ lương (Khoản tay)</td><td>Khoản điều chỉnh ở kỳ đang mở</td><td>—</td></tr>'
                  '<tr><td><b>Khác</b></td><td>Đọc nội dung</td><td colspan="2">Trả lời hoặc Từ chối (bắt buộc lý do)</td><td>—</td></tr></table></div>'
-                 '<p class="phu">Mọi thao tác sửa ghi kèm số phản ánh vào nhật ký. Sửa DT và khoản điều chỉnh chỉ có hiệu lực sau bước duyệt (bước 5). Phản ánh tiền về do <b>Kế toán</b> xử lý (cách duyệt: chờ chốt câu 1). Ca đã chốt không mở lại kỳ (luật chốt kỳ hiện nay).</p>'},
+                 '<p class="phu">Mọi thao tác sửa ghi kèm số phản ánh vào nhật ký. Sửa DT và khoản điều chỉnh chỉ có hiệu lực sau bước duyệt (bước 5). Phản ánh tiền về do <b>Kế toán</b> xử lý (sửa trực tiếp, có log — đã chốt). Ca đã chốt không mở lại kỳ (luật chốt kỳ hiện nay).</p>'},
         {"tieu_de": "Vai trò & phạm vi dữ liệu (bổ sung 30/12/2026)",
          "html": '<div class="bang"><table><tr><th>Vai trò</th><th>Thấy dữ liệu của ai</th><th>Xem</th><th>Được sửa / gửi</th><th>Vào app thế nào</th></tr>'
                  '<tr><td><b>KTV</b> (mới)</td><td>Chỉ của mình</td><td>Ca (đơn) · tiền về (phiếu thu) · số kỳ · phản ánh của mình</td><td>Báo <b>tiền về sai / thiếu / thừa</b> · báo <b>sai doanh thu</b> · các loại phản ánh khác</td><td>Gmail khớp danh bạ Linh kiện ⇒ tự vào</td></tr>'
-                 '<tr><td><b>GS</b> (mới)</td><td><b>Mọi KTV thuộc khu vực phụ trách</b></td><td>Như KTV, cho cả khu vực + bảng tổng khu vực</td><td>Thẩm định phản ánh DT (đã chốt) · gửi phản ánh thay KTV (chờ chốt câu 2)</td><td>Khu vực phụ trách: chờ chốt câu 3</td></tr>'
-                 '<tr><td><b>Kế toán</b> (mới)</td><td>Tất cả</td><td><b>Mọi màn tổng hợp</b> (Tổng hợp KTV, Theo tuần, Ca DVBH, Tiền về, Chốt kỳ)</td><td><b>Sửa tiền về</b>: thêm / sửa / xoá phiếu thu, xử lý phản ánh tiền về (import MISA: chờ chốt câu 4)</td><td>Quản trị gán vai ở Tài khoản</td></tr>'
+                 '<tr><td><b>GS</b> (mới)</td><td><b>Mọi KTV thuộc khu vực phụ trách</b></td><td>Như KTV, cho cả khu vực + bảng tổng khu vực</td><td>Thẩm định phản ánh DT (đã chốt) · gửi phản ánh thay KTV (đã chốt)</td><td>Gmail GS khớp khu vực bên app Linh kiện ⇒ tự vào đúng khu vực (đã chốt); Quản trị gán tay dự phòng</td></tr>'
+                 '<tr><td><b>Kế toán</b> (mới)</td><td>Tất cả</td><td><b>Mọi màn tổng hợp</b> (Tổng hợp KTV, Theo tuần, Ca DVBH, Tiền về, Chốt kỳ)</td><td><b>Sửa tiền về</b>: thêm / sửa / xoá phiếu thu, xử lý phản ánh tiền về · <b>Import file MISA</b> (đã chốt)</td><td>Quản trị gán vai ở Tài khoản</td></tr>'
                  '<tr><td><b>Chỉ xem</b> (đang có)</td><td>Tất cả</td><td>Mọi màn + danh sách phản ánh</td><td>Không</td><td>Quản trị gán vai</td></tr>'
                  '<tr><td><b>Nhập liệu</b> (đang có)</td><td>Tất cả</td><td>Mọi màn</td><td>Như hiện nay + tiếp nhận phản ánh, gom đợt trình duyệt; sửa DT thành đề nghị chờ duyệt</td><td>Quản trị gán vai</td></tr>'
                  '<tr><td><b>Quản trị</b> (đang có)</td><td>Tất cả</td><td>Mọi màn</td><td>Mọi việc + duyệt đợt sửa DT, tài khoản, phân quyền</td><td>—</td></tr></table></div>'
@@ -316,8 +318,8 @@ BRD = {
     "phan_quyen": {"tieu_de": "Phân quyền (cài ở Danh mục › Tài khoản & phân quyền)", "cot": ["Vai", "Làm gì", "Quyền đặc biệt", "Cài thế nào"],
                    "dong": [["<b>KTV</b> (mới)", "Xem ca, tiền về, số kỳ của mình · báo tiền về sai / thiếu / thừa · báo sai DT · xem phản ánh của mình", "Chỉ dữ liệu gắn mã KTV của mình — chặn ở máy chủ",
                              "Tự duyệt theo danh sách ETX nhân sự qua danh bạ app Linh kiện (đã chốt); không khớp thì Quản trị gán tay"],
-                            ["<b>GS</b> (mới)", "Như KTV cho <b>toàn bộ KTV khu vực phụ trách</b> + bảng tổng khu vực · thẩm định phản ánh DT (đã chốt)", "Chỉ KTV khu vực mình — chặn ở máy chủ; không tự đổi số", "Khu vực phụ trách: chờ chốt câu 3; nhận việc thẩm định ở EO"],
-                            ["<b>Kế toán</b> (mới)", "Xem mọi màn tổng hợp · <b>sửa tiền về</b> (thêm / sửa / xoá phiếu thu) · xử lý phản ánh tiền về", "Sửa tiền về: cách duyệt chờ chốt câu 1", "Quản trị gán vai"],
+                            ["<b>GS</b> (mới)", "Như KTV cho <b>toàn bộ KTV khu vực phụ trách</b> + bảng tổng khu vực · thẩm định phản ánh DT (đã chốt)", "Chỉ KTV khu vực mình — chặn ở máy chủ; không tự đổi số", "Tự động theo Gmail GS khu vực bên app Linh kiện (đã chốt), Quản trị gán tay dự phòng; nhận việc thẩm định ở EO"],
+                            ["<b>Kế toán</b> (mới)", "Xem mọi màn tổng hợp · <b>sửa tiền về</b> (thêm / sửa / xoá phiếu thu) · xử lý phản ánh tiền về", "Sửa tiền về trực tiếp, bắt buộc lý do + log (đã chốt) · import MISA", "Quản trị gán vai"],
                             ["<b>Quản trị</b> (người duyệt sửa DT — đã chốt)", "Mọi việc · duyệt / trả về / từ chối tờ trình đợt", "Duyệt ⇒ app tính số mới + ghi DVBH · tài khoản, phân quyền", "Không đổi"],
                             ["<b>Nhập liệu</b>", "Như hiện nay + tiếp nhận, soạn trả lời phản ánh, gom đợt trình duyệt; sửa DT thành đề nghị chờ duyệt", "—", "Không đổi"],
                             ["<b>Chỉ xem</b>", "Xem mọi màn + danh sách phản ánh", "Không sửa gì", "Không đổi"]]},
@@ -326,7 +328,7 @@ BRD = {
         ("Thay đổi luồng", "<b>Sửa doanh thu có thêm bước duyệt theo đợt</b> (trước đây sửa là tính ngay): số mới chỉ có hiệu lực và chỉ ghi sang DVBH sau khi đợt được duyệt trên tờ trình mở từ App Nhiệm vụ EO (1 việc / đợt)."),
         ("Hệ thống liên quan", "Đăng nhập dùng chung OAuth Google của app Linh kiện: thêm đường dẫn trả về của app này vào OAuth Client đó (người quản trị Google Cloud làm 1 lần), khoá lấy từ kho khoá có sẵn, không tạo khoá mới. Dùng danh bạ + trạng thái KTV từ app Linh kiện (đang đồng bộ sẵn, có Gmail) để cấp / thu quyền; DVBH: dùng cổng gửi DS sửa DT đang có. "
                                "<b>App Nhiệm vụ EO: dùng Cổng nhiệm vụ có sẵn — cần BOD cấp khoá cho app này.</b> "
-                               "App Linh kiện: cần trả thêm <b>Gmail GS của từng khu vực</b> trong API danh bạ (nếu chốt câu 3 = A — việc nhỏ, làm ở session repo Linh kiện). Không đổi gì bên DVBH, MISA. Thêm dữ liệu: phản ánh, nhật ký phản ánh, liên kết tài khoản ↔ mã KTV."),
+                               "App Linh kiện: cần trả thêm <b>Gmail GS của từng khu vực</b> trong API danh bạ (đã chốt — việc nhỏ, làm ở session repo Linh kiện). Không đổi gì bên DVBH, MISA. Thêm dữ liệu: phản ánh, nhật ký phản ánh, liên kết tài khoản ↔ mã KTV."),
         ("Bảo mật", "KTV chỉ xem dữ liệu gắn mã KTV của mình, GS chỉ KTV khu vực mình — chặn ở máy chủ, không chỉ ẩn giao diện. Mọi thay đổi có log không xoá được. Không hiện tên / SĐT khách. Email danh bạ sai / trùng ⇒ không tự cấp quyền."),
         ("Chi phí", "Không phát sinh dịch vụ ngoài (đăng nhập Google, gửi mail dùng hạ tầng đang có). 1 người làm + 2 KTV thử thật + 1 Nhập liệu thử xử lý."),
         ("Thời gian", "~7,5 ngày làm việc sau khi duyệt + có khoá EO: 1 vai KTV + chặn quyền · 1 vai GS (khu vực) + Kế toán · 1,5 màn KTV / GS · 1,5 màn Phản hồi KTV (thẩm định, xử lý theo loại, tiền về) · "
@@ -339,7 +341,7 @@ BRD = {
                       "3 phản ánh cùng GS ⇒ EO chỉ 1 dòng “Thẩm định 3 phản ánh” · gom đợt 10 phiếu ⇒ người duyệt chỉ có 1 việc EO · bỏ tick 1 dòng ⇒ duyệt 9, dòng kia trả về · DVBH có log sửa ghi mã phiếu + mã đợt · "
                       "chưa duyệt thì tiền phải mua chưa đổi · ca quá hạn phản ánh ⇒ nút Báo sai mờ."),
     ],
-    "da_chot": {"ngay": "24/12 – 26/12/2026", "y": [
+    "da_chot": {"ngay": "24/12 – 30/12/2026", "y": [
         "<b>Cấp quyền KTV:</b> tự duyệt theo <b>danh sách ETX nhân sự</b> (tham khảo app Linh kiện) — không duyệt tay từng người; Gmail lạ mới chờ Quản trị gán.",
         "<b>KTV xem cả kỳ đang mở</b>, ghi rõ “tạm tính đến hôm nay”; kỳ đã chốt là số chính thức.",
         "<b>Phản ánh đúng ở kỳ đã chốt:</b> điều chỉnh ở kỳ đang mở bằng khoản điều chỉnh, không mở lại kỳ đã chốt.",
@@ -353,23 +355,13 @@ BRD = {
         "<b>Người xử lý</b> (26/12): <b>GS khu vực của KTV thẩm định</b>, <b>Quản trị app duyệt</b>; <b>mọi sửa DT, kể cả văn phòng tự sửa ở Ca DT có vấn đề, đều qua đợt duyệt EO</b>.",
         "<b>Giám đốc duyệt thêm</b> (26/12): đợt có tổng tiền phải mua thay đổi (trị tuyệt đối) <b>trên 20.000.000đ</b> ⇒ 1 việc EO cho Giám đốc cho cả đợt.",
         "<b>Lịch gom đợt</b> (26/12, B): app tự gom <b>16:00 thứ Sáu hằng tuần</b> và <b>ngày 25</b> (trước chốt kỳ); Nhập liệu vẫn bấm gom thêm khi gấp.",
+        "<b>6 vai trò</b> (30/12): Quản trị · Nhập liệu · Chỉ xem + <b>Kế toán</b> (xem tổng + sửa tiền về) · <b>GS</b> (như KTV cho toàn bộ KTV khu vực) · <b>KTV</b> (đơn + tiền về của mình, báo tiền về sai / thiếu / thừa, báo sai DT).",
+        "<b>Lưu log mọi thay đổi</b> (30/12): người, vai trò, lúc, trước ⇒ sau, lý do; không xoá được.",
+        "<b>Kế toán sửa tiền về</b> (30/12, A): sửa trực tiếp, có hiệu lực ngay, bắt buộc lý do + log; import MISA lại vẫn ghi đè (file kế toán là gốc).",
+        "<b>GS gửi phản ánh thay KTV</b> (30/12): được, ghi rõ “GS … gửi thay KTV …”, KTV thấy trong mục Phản ánh của mình.",
+        "<b>Khu vực GS</b> (30/12, A): tự động theo Gmail GS của khu vực bên app Linh kiện (app Linh kiện trả thêm qua API danh bạ); Quản trị gán tay làm dự phòng.",
+        "<b>Kế toán import file MISA</b> (30/12): được; Nhập liệu vẫn import như hiện nay.",
     ]},
-    "xin_chot": [
-        "<b>1. Kế toán sửa tiền về có cần duyệt không?</b>" +
-        '<div class="bang"><table><tr><th>A · Sửa trực tiếp, có log</th><th>B · Qua đợt duyệt EO như sửa DT</th></tr>'
-        '<tr><td>Kế toán sửa là app tính ngay (như Nhập liệu đang sửa phiếu thu hiện nay); mọi lần sửa có log số trước / sau, lý do bắt buộc. Import MISA lại vẫn ghi đè (file kế toán là gốc).</td>'
-        '<td>Sửa tiền về thành đề nghị, gom vào tờ trình đợt cùng sửa DT, Quản trị duyệt.</td></tr>'
-        '<tr><td>Kế toán là nguồn số tiền về nên không cần người khác duyệt; nhanh.</td><td>Thêm 1 lớp kiểm, nhưng chậm và Quản trị duyệt việc của kế toán.</td></tr></table></div>'
-        "Em đề xuất <b>A</b>. Chị chọn A hay B?",
-        "<b>2. GS có được gửi phản ánh thay KTV khu vực không?</b> Em đề xuất <b>Có</b> — nhiều KTV ít vào app; phản ánh ghi rõ “GS … gửi thay KTV …”, KTV vẫn thấy trong mục Phản ánh của mình. Chị đồng ý?",
-        "<b>3. Khu vực phụ trách của GS lấy từ đâu?</b>" +
-        '<div class="bang"><table><tr><th>A · Tự động theo app Linh kiện</th><th>B · Quản trị gán tay</th></tr>'
-        '<tr><td>App Linh kiện đã có Gmail GS của từng khu vực; trả thêm qua API danh bạ ⇒ GS đăng nhập là thấy đúng khu vực, đổi GS bên Linh kiện là đổi theo.</td>'
-        '<td>Quản trị chọn khu vực cho từng GS ở Tài khoản & phân quyền.</td></tr>'
-        '<tr><td>Một nguồn, không phải nhập lại; cần sửa nhỏ app Linh kiện.</td><td>Không phụ thuộc app khác, nhưng dễ lệch khi đổi GS.</td></tr></table></div>'
-        "Em đề xuất <b>A</b> (B làm dự phòng khi GS chưa có trên app Linh kiện). Chị chọn A hay B?",
-        "<b>4. Kế toán có được Import file MISA (đang do Nhập liệu làm) không?</b> Em đề xuất <b>Có</b> — kế toán là người có file MISA; Nhập liệu vẫn import được như hiện nay. Chị đồng ý?",
-    ],
-    "ban_cu": ['<a href="cong-ktv-v10.html">bản 10</a> (HTML, 26/12/2026 — chưa có vai trò GS / Kế toán)', '<a href="cong-ktv-v9.html">bản 9</a> (HTML, 26/12/2026 — chờ chốt 4 câu)', '<a href="cong-ktv-v8.html">bản 8</a> (HTML, 26/12/2026 — việc EO từng phiếu)', '<a href="cong-ktv-v7.html">bản 7</a> (HTML, 24/12/2026 — trước khi Giám đốc trả về)', '<a href="cong-ktv-v6.html">bản 6</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
+    "ban_cu": ['<a href="cong-ktv-v11.html">bản 11</a> (HTML, 30/12/2026 — chờ chốt 4 câu vai trò)', '<a href="cong-ktv-v10.html">bản 10</a> (HTML, 26/12/2026 — chưa có vai trò GS / Kế toán)', '<a href="cong-ktv-v9.html">bản 9</a> (HTML, 26/12/2026 — chờ chốt 4 câu)', '<a href="cong-ktv-v8.html">bản 8</a> (HTML, 26/12/2026 — việc EO từng phiếu)', '<a href="cong-ktv-v7.html">bản 7</a> (HTML, 24/12/2026 — trước khi Giám đốc trả về)', '<a href="cong-ktv-v6.html">bản 6</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v5.html">bản 5</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v4.html">bản 4</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v3.html">bản 3</a> (HTML, 24/12/2026)', '<a href="cong-ktv-v2.html">bản 2</a> (HTML, 23/12/2026)',
                'bản 1 (dạng chữ, 23/12/2026 — file de_xuat_may/BRD_Cong_KTV_xem_so_lieu_va_phan_anh.md, xem lịch sử Git commit bcbae55)'],
 }

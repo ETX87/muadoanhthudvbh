@@ -1,5 +1,14 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 30/12/2026 — TDH-059 · BRD "Cổng KTV" bản 12: chốt đủ 4 câu vai trò — chờ mã MAY + khoá EO
+
+**Yêu cầu (nguyên văn):** "Đồng ý cả 4".
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 11 giữ ở `thiet-ke/cong-ktv-v11.html`): Đã chốt (30/12) — 6 vai trò, lưu log mọi thay đổi, Kế toán sửa tiền về trực tiếp
+(bắt buộc lý do + log, import MISA vẫn ghi đè), GS gửi phản ánh thay KTV, khu vực GS tự động theo Gmail GS khu vực bên app Linh kiện (Quản trị gán tay dự phòng),
+Kế toán import MISA. Bỏ mục "Còn cần chốt". Nhãn "Đã chốt đủ (6 vai trò + log mọi thay đổi) · chờ mã MAY + khoá EO". Chưa sửa code.
+Việc liên quan app khác: app Linh kiện trả thêm Gmail GS khu vực qua API danh bạ — làm ở session repo Linh kiện khi triển khai.
+
 ## 30/12/2026 — TDH-059 · BRD "Cổng KTV" bản 11: thêm vai trò GS · Kế toán · KTV báo tiền về · log mọi thay đổi
 
 **Yêu cầu (nguyên văn):** "Thêm vai trò GS (tương tự ktv nhưng cho toàn bộ ktv khu vực), view, KTV (xem được các đơn, tiền về của bản thân - báo tiền về sai,
