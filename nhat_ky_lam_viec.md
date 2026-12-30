@@ -1,5 +1,16 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV — chưa deploy
+
+**Yêu cầu (nguyên văn):** "bổ sung thêm mục quản lý danh sách người đăng nhập, thời gian đăng nhập gần nhất theo từng tài khoản. thêm nút đồng bộ thủ công danh sách tài khoản từ bên app linh kiện sang. => hiện tại ktv đăng nhập làm sao hệ thống xác định
+được danh sách ca nào của ktv? => hiện thêm mục quản lý tài khoản => ấn vào sẽ có danh sách các ca trong kỳ của ktv, danh sách tiền trong kỳ của họ, bảng tóm tắt các kỳ doanh thu, lịch sử, các chi phí. có thể ấn vào để mở nhanh từng kỳ để kiểm tra, đánh giá, tìm kiếm"
+
+**Đã làm:** menu **Tài khoản** (Quản lý tài khoản · Lịch sử đăng nhập); nút ↻ Đồng bộ ngay; màn **Hồ sơ KTV** 5 tab; không có migration.
+**Sửa kèm:** (1) GS nằm trong danh bạ Linh kiện sẽ bị tự gắn thành KTV khi đăng nhập ⇒ nay chờ Quản trị gán khu vực; (2) đổi Gmail / thêm mã bên Linh kiện trước đây không cập nhật vào tài khoản đã có ⇒ nay cập nhật khi đồng bộ;
+(3) danh bạ trả về rỗng trước đây sẽ xoá sạch danh bạ (khoá oan mọi KTV) ⇒ nay giữ bản cũ và báo lỗi.
+**Kiểm thử (bản sao dữ liệu thật + app Linh kiện giả lập):** 15 / 15 tình huống API (hồ sơ 8 KTV × 2 kỳ khớp Tổng hợp, KTV bị chặn, đổi Gmail, thêm mã, đồng bộ 2 lần không đổi) + GS chờ duyệt + danh bạ rỗng bị chặn; trình duyệt máy tính + 375px; typecheck + build.
+Chưa thử đồng bộ với app Linh kiện thật.
+
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 · Triển khai Cổng KTV theo BRD bản 12 (đang làm — kế hoạch chia phần; mục trước ghi nhầm ngày 31/12)
 
 **Yêu cầu (nguyên văn):** "dùng mã này triển khai đi" (TDH-059 trên Mây: Đang làm, Giao việc EO 3TNV-2601401). Phạm vi: đúng BRD `thiet-ke/cong-ktv.html` bản 12.

@@ -59,14 +59,19 @@ export function duocGoi(vaiTro: string | null | undefined, method: string, duong
 
 const docMang = (s: string | null | undefined): string[] => { try { const a = JSON.parse(s ?? "[]"); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } };
 
+/** Nguoi trong danh ba Linh kien la GS (ban sao FE: pages/TaiKhoan.tsx) */
+export const laGsDanhBa = (x: { ma_ktv: string; ten: string | null }) => /^GS(\d|MN|MB)/i.test(x.ma_ktv) || /^GS\s/i.test((x.ten ?? "").trim());
+
 /**
  * KTV tu gan theo danh ba Linh kien (da chot: tu duyet theo danh sach ETX nhan su qua app Linh kien): Gmail khop lk_danh_ba.email + ma dang lam
  * => vai KTV, id_ktv = cac ma do. Chi ap cho tai khoan CHUA co vai tro (khong doi vai van phong). Tra ve user da cap nhat hoac null.
  */
 export async function tuGanKtv(db: D1Database, u: AppUser): Promise<AppUser | null> {
   if (u.vai_tro) return null;
-  const ma = (await db.prepare("SELECT ma_ktv FROM lk_danh_ba WHERE LOWER(email) = ? AND dang_lam = 1 ORDER BY ma_ktv").bind(u.email.toLowerCase()).all<{ ma_ktv: string }>()).results.map((x) => x.ma_ktv);
-  if (!ma.length) return null;
+  const dong = (await db.prepare("SELECT ma_ktv, ten FROM lk_danh_ba WHERE LOWER(email) = ? AND dang_lam = 1 ORDER BY ma_ktv").bind(u.email.toLowerCase()).all<{ ma_ktv: string; ten: string | null }>()).results;
+  // GS nam chung danh ba Linh kien (ma GS01, ten "GS MN3 ...") va app do ghi vai KTV => KHONG tu gan KTV, cho Quan tri gan vai GS + khu vuc
+  if (!dong.length || dong.some(laGsDanhBa)) return null;
+  const ma = dong.map((x) => x.ma_ktv);
   const luc = nowVN(), idKtv = JSON.stringify(ma);
   await db.batch([
     db.prepare("UPDATE users SET vai_tro = 'KTV', trang_thai_duyet = 'Da duyet', id_ktv = ?, gan_tu_dong = 1, duyet_boi = 'tu-dong (danh ba Linh kien)', duyet_luc = ? WHERE email = ?").bind(idKtv, luc, u.email),

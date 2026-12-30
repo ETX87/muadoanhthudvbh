@@ -101,6 +101,14 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   Bỏ: tự gom theo cron, `/gom`, `/duyet`, `/tu-choi` của đợt, nối App Nhiệm vụ. `/ca-van-de` trả `eo` mỗi ca, `/tong-hop` trả `eo` {chua_gui, cho_eo, khong_duyet}. `trang_thai` sổ EO: cho · da_duyet · tu_choi (EO không duyệt) · tra_ve (đã sửa lại) · huy.
   FE: `components/EoDt.tsx` (`EO_NHAN` khớp `EO_TT`, `NhanEo`, `NhacEo`), `pages/DotDuyet.tsx` (route giữ `/dot-duyet`), `taiExcelEo` (`lib/excelCanMua.ts`). Trạng thái PA P3 = "Chờ văn phòng xử lý".
 
+## Quản lý tài khoản + hồ sơ KTV (30/12/2026)
+
+- Yêu cầu (nguyên văn): "bổ sung thêm mục quản lý danh sách người đăng nhập, thời gian đăng nhập gần nhất theo từng tài khoản. thêm nút đồng bộ thủ công danh sách tài khoản từ bên app linh kiện sang … ấn vào sẽ có danh sách các ca trong kỳ của ktv,
+  danh sách tiền trong kỳ của họ, bảng tóm tắt các kỳ doanh thu, lịch sử, các chi phí. có thể ấn vào để mở nhanh từng kỳ".
+- Không có migration. `routes/hoSo.ts`: `GET /ho-so?ids=a|b` (danh bạ, danh mục, mã KT, mọi kỳ), `/ho-so/ky?ids&ky` (ca, tien_ve, khoan), `/ho-so/lich-su?ids` (nhat_ky, phan_anh, mail) — quyền "xem" văn phòng, GS / KTV bị `duocGoi` chặn.
+  `GET /tai-khoan` thêm `chua_vao`, `dong_bo`; `GET /tai-khoan/dang-nhap?email` (Quản trị, 1.000 dòng mới nhất). `POST /nhac-nho/dong-bo-linh-kien` (dùng chung với Nhắc nhở, Gửi mail) trả thêm `them`, `bot`, `tai_khoan_doi_ma`.
+- `laGsDanhBa` ở `middleware/session.ts`, bản sao `laGs` ở `pages/TaiKhoan.tsx`. FE: `pages/TaiKhoan.tsx`, `DangNhap.tsx`, `HoSoKtv.tsx`; nhóm menu "Tài khoản" trong `AppShell.tsx` (nhóm không còn mục nào được xem thì ẩn).
+
 ## Gửi mail nhân viên (2026-12-20)
 
 - Yêu cầu: "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chốt: 2 loại (báo cáo kỳ + nhắc đặt hàng) · email "kéo từ app đặt hàng" ·

@@ -9,6 +9,7 @@ import { docCaOdoo } from "../lib/odoo";
 import { dangKyMail } from "./mail";
 import { dangKyToi } from "./toi";
 import { dangKyDrive } from "./drive";
+import { dangKyHoSo } from "./hoSo";
 import { dangKyPhanHoi, kiemPaTienVe, ghiPaPhieu } from "./phanHoi";
 import { dangKyDotDuyet, demEo } from "./dotDuyet";
 import { theoDoiKyMo } from "../lib/theoDoi";
@@ -57,6 +58,7 @@ async function kiemTraSua(db: D1Database, ky: string, lyDo: unknown): Promise<{ 
 dangKyMail(r, ghiNhatKy);
 dangKyToi(r, ghiNhatKy);
 dangKyDrive(r, ghiNhatKy);
+dangKyHoSo(r);   // Ho so 1 KTV qua moi ky (chi doc)
 dangKyDotDuyet(r, ghiNhatKy);   // Dot duyet sua DT (TDH-059 phan 12)
 dangKyPhanHoi(r, ghiNhatKy);   // Phan hoi KTV - van phong + GS tham dinh (TDH-059)   // Google Drive luu anh phan anh (TDH-059)   // Cong KTV / GS (TDH-059)
 

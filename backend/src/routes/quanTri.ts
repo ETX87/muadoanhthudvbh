@@ -48,7 +48,23 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
               (SELECT MAX(luc) FROM login_log l WHERE l.email = u.email) AS dang_nhap_cuoi,
               (SELECT COUNT(*) FROM login_log l WHERE l.email = u.email) AS so_lan
        FROM users u ORDER BY CASE u.trang_thai_duyet WHEN 'Cho duyet' THEN 0 WHEN 'Da duyet' THEN 1 ELSE 2 END, u.email`).all();
-    return c.json({ rows: rs.results, vai_tro: VAI_TRO });
+    // KTV dang lam ben app Linh kien ma CHUA co tai khoan (chua dang nhap lan nao, hoac chua co Gmail) -> man Quan ly tai khoan thay du ca nguoi chua vao
+    const [chua, dbLuc] = await c.env.DB.batch<any>([
+      c.env.DB.prepare(`SELECT ma_ktv, ten, khu_vuc_ma, NULLIF(LOWER(TRIM(COALESCE(l.email, ''))), '') AS email FROM lk_danh_ba l
+        WHERE dang_lam = 1 AND NOT EXISTS (SELECT 1 FROM users u WHERE LOWER(u.email) = LOWER(l.email)) ORDER BY ma_ktv`),
+      c.env.DB.prepare("SELECT luc, nguoi, so_dong FROM lan_chay WHERE loai = 'dong_bo_linh_kien' ORDER BY id DESC LIMIT 1"),
+    ]);
+    return c.json({ rows: rs.results, vai_tro: VAI_TRO, chua_vao: chua.results, dong_bo: dbLuc.results[0] ?? null });
+  });
+  /** Lich su dang nhap: ?email= 1 tai khoan, bo trong = tat ca. Moi nhat truoc, toi da 1.000 dong */
+  r.get("/tai-khoan/dang-nhap", async (c) => {
+    const email = (c.req.query("email") ?? "").trim().toLowerCase();
+    const db = c.env.DB, w = email ? "WHERE LOWER(l.email) = ?" : "", gt = email ? [email] : [];
+    const [rs, t] = await db.batch<any>([
+      db.prepare(`SELECT l.id, l.email, l.luc, l.ip, l.user_agent, u.ten, u.vai_tro, u.id_ktv FROM login_log l LEFT JOIN users u ON u.email = l.email ${w} ORDER BY l.id DESC LIMIT 1000`).bind(...gt),
+      db.prepare(`SELECT COUNT(*) AS n FROM login_log l ${w}`).bind(...gt),
+    ]);
+    return c.json({ rows: rs.results, tong: t.results[0]?.n ?? 0 });
   });
   /** Danh ba de gan tay: ma KTV (ma, ten, khu vuc, email, dang lam) + danh sach khu vuc (so KTV dang lam) - TDH-059 phan 2 */
   r.get("/tai-khoan/danh-ba", async (c) => {
@@ -194,16 +210,32 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
       ten: x.ten ?? null, vai_tro_ktv: x.vai_tro_ktv ?? null, khu_vuc_ma: x.khu_vuc_ma ?? null, khu_vuc_ten: x.khu_vuc_ten ?? null, dang_lam: x.dang_lam ? 1 : 0,
       email: x.email ? String(x.email).trim().toLowerCase() : null }));
     const db = c.env.DB, luc = nowVN();
+    // Danh ba quyet dinh KTV nao vao duoc app: tra ve rong / mat qua nua Gmail => coi la loi ben kia, GIU danh ba cu (khong khoa oan ca loat KTV)
+    const cu = (await db.prepare("SELECT ma_ktv, LOWER(email) AS email, dang_lam FROM lk_danh_ba").all<{ ma_ktv: string; email: string | null; dang_lam: number }>()).results;
+    const coEmail = ds.filter((x) => x.email).length, cuEmail = cu.filter((x) => x.email).length;
+    if (!ds.length || (cuEmail > 20 && coEmail < cuEmail / 2)) return c.json({ error: "DANH_BA_BAT_THUONG", chi_tiet: `${ds.length} KTV, ${coEmail} có Gmail (đang có ${cu.length} KTV, ${cuEmail} có Gmail)` }, 409);
     const stmts: D1PreparedStatement[] = [db.prepare("DELETE FROM lk_danh_ba")];
     for (let i = 0; i < ds.length; i += 400) stmts.push(db.prepare(
       `INSERT OR REPLACE INTO lk_danh_ba (ma_ktv, ma_misa, ten, vai_tro_ktv, khu_vuc_ma, khu_vuc_ten, dang_lam, email, cap_nhat_luc)
        SELECT json_extract(value,'$.ma_ktv'), json_extract(value,'$.ma_misa'), json_extract(value,'$.ten'), json_extract(value,'$.vai_tro_ktv'),
               json_extract(value,'$.khu_vuc_ma'), json_extract(value,'$.khu_vuc_ten'), json_extract(value,'$.dang_lam'), json_extract(value,'$.email'), ? FROM json_each(?)`).bind(luc, JSON.stringify(ds.slice(i, i + 400))));
+    // Tai khoan KTV TU GAN: cap nhat lai ma KTV theo Gmail moi trong danh ba (them ma, doi Gmail). Tai khoan Quan tri gan tay (gan_tu_dong = 0) giu nguyen
+    const maTheoEmail = new Map<string, string[]>();
+    for (const x of ds) if (x.email && x.dang_lam) maTheoEmail.set(x.email, [...(maTheoEmail.get(x.email) ?? []), x.ma_ktv]);
+    const tk = (await db.prepare("SELECT email, id_ktv FROM users WHERE vai_tro = 'KTV' AND gan_tu_dong = 1").all<{ email: string; id_ktv: string | null }>()).results;
+    const doi = tk.map((u) => ({ email: u.email, truoc: docMang(u.id_ktv).sort(), sau: [...new Set(maTheoEmail.get(u.email.toLowerCase()) ?? [])].sort() })).filter((x) => x.truoc.join("|") !== x.sau.join("|"));
+    if (doi.length) stmts.push(
+      db.prepare("UPDATE users SET id_ktv = (SELECT json_extract(value, '$.sau') FROM json_each(?1) WHERE json_extract(value, '$.email') = users.email) WHERE gan_tu_dong = 1 AND email IN (SELECT json_extract(value, '$.email') FROM json_each(?1))").bind(JSON.stringify(doi)),
+      db.prepare(`INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, truoc, sau, ly_do, vai_tro)
+        SELECT ?1, ?2, 'Cập nhật mã KTV theo danh bạ', json_extract(value, '$.email'), json_object('id_ktv', json_extract(value, '$.truoc')), json_object('id_ktv', json_extract(value, '$.sau')), 'Đồng bộ danh bạ Linh kiện',
+          (SELECT vai_tro FROM users WHERE email = ?2) FROM json_each(?3)`).bind(luc, nguoi(c), JSON.stringify(doi)));
     await db.batch(stmts);
+    const cuMa = new Set(cu.map((x) => x.ma_ktv)), moiMa = new Set(ds.map((x) => x.ma_ktv));
+    const kq = { so_ktv: ds.length, co_email: coEmail, them: ds.filter((x) => !cuMa.has(x.ma_ktv)).length, bot: cu.filter((x) => !moiMa.has(x.ma_ktv)).length, tai_khoan_doi_ma: doi.length };
     await db.prepare("INSERT INTO lan_chay (loai, luc, nguoi, so_dong, ket_qua) VALUES ('dong_bo_linh_kien', ?, ?, ?, ?)")
-      .bind(luc, nguoi(c), ds.length, JSON.stringify({ co_ma_misa: ds.filter((x) => x.ma_misa).length, co_email: ds.filter((x) => x.email).length })).run();
-    await ghiNhatKy(db, nguoi(c), "Đồng bộ danh bạ Linh kiện", null, undefined, { so_ktv: ds.length, co_email: ds.filter((x) => x.email).length });
-    return c.json({ ok: true, so_ktv: ds.length, co_email: ds.filter((x) => x.email).length });
+      .bind(luc, nguoi(c), ds.length, JSON.stringify({ co_ma_misa: ds.filter((x) => x.ma_misa).length, ...kq })).run();
+    await ghiNhatKy(db, nguoi(c), "Đồng bộ danh bạ Linh kiện", null, undefined, kq);
+    return c.json({ ok: true, ...kq });
   });
 
   /** Ap dung goi y: them / sua KTV + ma ke toan theo du lieu Admin xac nhan tren man Nhac nho. */

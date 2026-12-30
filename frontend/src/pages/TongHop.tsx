@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi } from "../gd/Khoi";
@@ -118,7 +118,7 @@ function ChiTietKtv({ id, ky, den, onClose }: { id: string; ky: string; den: str
         <LuongTien ds={ds} />
         <div style={{ display: "flex", gap: 10, alignItems: "center", margin: "6px 0" }}>
           <b className={soCls(x.no_chot)} style={{ fontSize: 18 }}>{x.can_dat > 0 ? `Cần đặt hàng ${tien(x.can_dat)}` : x.no_chot < 0 ? `Mua dư ${tien(-x.no_chot)}` : "Đã đủ"}</b>
-          <span style={{ flex: 1 }} /><button className="lnk" onClick={() => setMo(!mo)}>{mo ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button>
+          <span style={{ flex: 1 }} /><Link className="lnk" to={`/ho-so?ids=${encodeURIComponent(id)}&ky=${ky}`}>Hồ sơ mọi kỳ</Link><button className="lnk" onClick={() => setMo(!mo)}>{mo ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button>
         </div>
         {mo && <>
           <BangDemo id="ktv-ca" lenTren={false} tieuDe="Ca DVBH" dong={q.data.ca} khoa={(r: any) => r.id} max={500} tenFile={`ca-${id}-${ky}`}

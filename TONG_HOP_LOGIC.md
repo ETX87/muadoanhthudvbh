@@ -37,13 +37,13 @@ Còn thiếu kỳ trước = **Nợ chốt của kỳ trước đã chốt trong
 chỉ được khi kỳ kế tiếp chưa chốt. Kỳ kế tiếp đã chốt → khoá hẳn (sai sót điều chỉnh ở kỳ đang mở).
 
 **Phân quyền** (6 vai trò, `middleware/session.ts` `duocGoi`): **Quản trị** (toàn quyền) · **Nhập liệu** (xem + đồng bộ, import, điều chỉnh ca, khoản tay) ·
-**Kế toán** (xem mọi màn + chỉ ghi được: thêm / sửa / xoá phiếu thu, import MISA — TDH-059) · **Chỉ xem** · **GS** và **KTV** (TDH-059, đang làm): CHỈ vào cổng KTV
+**Kế toán** (xem mọi màn + chỉ ghi được: thêm / sửa / xoá phiếu thu, import MISA — TDH-059) · **Chỉ xem** · **GS** và **KTV** (TDH-059): CHỈ vào cổng KTV
 (`/api/toi/*`) + danh sách kỳ, mọi màn văn phòng bị chặn ở máy chủ. Phạm vi dữ liệu (`phamViKtv`): KTV = các mã KTV gắn với tài khoản (`users.id_ktv`); GS = mọi
 KTV có khu vực (`lk_danh_ba.khu_vuc_ma`) thuộc khu vực phụ trách (`users.khu_vuc_gs`). **KTV tự gắn**: tài khoản chưa có vai trò mà Gmail khớp
 `lk_danh_ba.email` của mã đang làm ⇒ tự thành KTV (1 Gmail nhiều mã ⇒ gắn đủ), ghi nhật ký "Tự gắn vai KTV"; mã nghỉ / khoá bên app Linh kiện ⇒ mất quyền
 (lỗi `KTV_DA_KHOA`). Vai trò văn phòng không bị đổi thành KTV. **Nhật ký** ghi kèm vai trò người thao tác lúc ghi (`nhat_ky.vai_tro`).
 Vai văn phòng: mọi GET = xem; thao tác khác = nhập; danh mục / cấu hình / số dư / chốt kỳ / tài khoản / nhắc nhở (kéo, áp dụng) = quản trị.
-Tài khoản khác đăng nhập lần đầu = Chờ duyệt. **Gán tay** (Danh mục › Tài khoản & phân quyền): vai KTV bắt buộc chọn ≥ 1 mã KTV có trong danh bạ Linh kiện,
+Tài khoản khác đăng nhập lần đầu = Chờ duyệt. **Gán tay** (Tài khoản › Quản lý tài khoản): vai KTV bắt buộc chọn ≥ 1 mã KTV có trong danh bạ Linh kiện,
 vai GS bắt buộc chọn ≥ 1 khu vực có trong danh bạ (dự phòng khi app Linh kiện chưa trả Gmail GS); Quản trị sửa tay thì bỏ cờ "tự gắn".
 Nhật ký phân quyền ghi trước / sau gồm vai trò, trạng thái, mã KTV, khu vực.
 **Log mọi thay đổi** (TDH-059): mọi thao tác ghi đều vào nhật ký kèm vai trò — kể cả đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện,
@@ -72,6 +72,12 @@ KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn
 **Giao diện phản ánh** (cổng KTV / GS): màn Ca › chi tiết › "Báo sai ca này"; màn Phiếu thu › bấm phiếu (tiền về sai / thừa); mục **Phản ánh** (menu cổng) › "+ Phản ánh chung"
 (tiền về thiếu kèm ngày chuyển, sai trừ lương, khác; GS chọn KTV). Tấm gửi dùng chung `components/PhanAnh.tsx`: chọn loại, số đúng theo loại, nội dung bắt buộc, chọn / chụp
 ≤ 5 ảnh (tải từng ảnh trước khi gửi). Chi tiết phản ánh: luồng ngang Gửi → Thẩm định → Áp dụng → Trả lời (mốc đang chờ cam + hạn) + "▾ Xem chi tiết" (nhật ký), ảnh bấm mở to.
+
+**Quản lý tài khoản** (menu Tài khoản, chỉ Quản trị): danh sách = tài khoản đã có + KTV đang làm trong danh bạ Linh kiện chưa có tài khoản ("Chưa đăng nhập" / "Thiếu Gmail"), lần đăng nhập gần nhất,
+số lần; màn **Lịch sử đăng nhập** (lúc, thiết bị, IP). **App biết ca nào của KTV nào:** Gmail đăng nhập ⇒ mã KTV có Gmail đó trong danh bạ Linh kiện (`lk_danh_ba`) ⇒ ca DVBH có `id_ktv` đúng mã đó (không phân biệt hoa thường); 1 Gmail nhiều mã ⇒ thấy ca của mọi mã.
+**↻ Đồng bộ ngay** (Quản trị bấm tay): kéo lại danh bạ; tài khoản KTV **tự gắn** được cập nhật mã theo Gmail mới (đổi Gmail ⇒ Gmail cũ mất quyền), tài khoản gán tay giữ nguyên, có nhật ký. Danh bạ trả về rỗng / mất quá nửa Gmail ⇒ không ghi (`DANH_BA_BAT_THUONG`).
+**GS trong danh bạ** (mã GS01 / GSMN…, tên "GS …") không tự thành KTV: ở trạng thái Chờ duyệt, Quản trị gán vai GS + khu vực ("Cấp vai trò" điền sẵn khu vực).
+**Hồ sơ KTV** (`/ho-so`, mọi vai văn phòng, chỉ đọc; mở từ Quản lý tài khoản hoặc "Hồ sơ mọi kỳ" ở chi tiết KTV): 5 tab Các kỳ · Ca · Tiền về · Chi phí (trừ lương, cắt mã, điều chỉnh) · Lịch sử (sửa đổi, phản ánh, mail; Quản trị thấy thêm đăng nhập). Kỳ đã chốt = số chốt, kỳ mở = tính lại.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.

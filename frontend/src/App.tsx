@@ -13,6 +13,8 @@ import DanhMuc from "./pages/DanhMuc";
 import { ChotKy } from "./pages/ChotKy";
 import { NhatKy } from "./pages/NhatKy";
 import TaiKhoan from "./pages/TaiKhoan";
+import DangNhap from "./pages/DangNhap";
+import HoSoKtv from "./pages/HoSoKtv";
 import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
 import PhanHoiKtv from "./pages/PhanHoiKtv";
@@ -38,7 +40,7 @@ export default function App() {
   const u = me.data.user;
   if (u.trang_thai_duyet !== "Da duyet" || !VAI_TRO.includes(u.vai_tro as any)) {
     return <div className="dang-nhap"><div className="the"><h3>{u.trang_thai_duyet === "Khoa" ? "Tài khoản đã bị khoá" : "Đang chờ Quản trị duyệt"}</h3>
-      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. {location.pathname.startsWith("/toi") ? "Gmail này chưa khớp danh bạ KTV bên app Linh kiện. Hãy đăng nhập đúng Gmail nhận được mail, hoặc nhờ văn phòng gán mã KTV." : "Báo Quản trị app vào Danh mục › Tài khoản để cấp vai trò."}</div>
+      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. {location.pathname.startsWith("/toi") ? "Gmail này chưa khớp danh bạ KTV bên app Linh kiện. Hãy đăng nhập đúng Gmail nhận được mail, hoặc nhờ văn phòng gán mã KTV." : "Báo Quản trị app vào Tài khoản › Quản lý tài khoản để cấp vai trò."}</div>
       <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>{location.pathname.startsWith("/toi") ? "Đổi tài khoản Google" : "Đăng xuất"}</a></div></div>;
   }
   if (laCongKtv(u.vai_tro)) {
@@ -74,6 +76,8 @@ export default function App() {
         <Route path="/danh-muc/:bang" element={<DanhMuc />} />
         <Route path="/nhac-nho" element={<NhacNho />} />
         <Route path="/tai-khoan" element={<ChiQuanTri><TaiKhoan /></ChiQuanTri>} />
+        <Route path="/dang-nhap" element={<ChiQuanTri><DangNhap /></ChiQuanTri>} />
+        <Route path="/ho-so" element={<HoSoKtv />} />
         <Route path="*" element={<TongHop />} />
       </Routes>
     </AppShell></MeCtx.Provider>
