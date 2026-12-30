@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 31/12/2026 — 3TNV-2601401 · TDH-059 · Triển khai Cổng KTV theo BRD bản 12 (đang làm — kế hoạch chia phần)
+## 30/12/2026 — 3TNV-2601401 · TDH-059 · Triển khai Cổng KTV theo BRD bản 12 (đang làm — kế hoạch chia phần; mục trước ghi nhầm ngày 31/12)
 
 **Yêu cầu (nguyên văn):** "dùng mã này triển khai đi" (TDH-059 trên Mây: Đang làm, Giao việc EO 3TNV-2601401). Phạm vi: đúng BRD `thiet-ke/cong-ktv.html` bản 12.
 
@@ -15,25 +15,31 @@
   (13) nối App Nhiệm vụ EO (cần BOD cấp khoá) — 1 dòng thẩm định / người, 1 việc / đợt, Giám đốc khi đợt > 20 triệu.
 - **E. Hoàn thiện:** (14) mail thêm đường dẫn riêng "Xem chi tiết & phản ánh" · (15) Nhật ký lọc theo người / vai trò + lịch sử từng đối tượng · (16) thử người thật, deploy, hướng dẫn.
 
-**Phần 1 — xong (31/12):** migration `0011` (vai trò mới, liên kết tài khoản ↔ mã KTV, khu vực GS, vai trò trong nhật ký); phân quyền 6 vai trò + phạm vi dữ liệu GS / KTV
+**Phần 1 — xong (30/12):** migration `0011` (vai trò mới, liên kết tài khoản ↔ mã KTV, khu vực GS, vai trò trong nhật ký); phân quyền 6 vai trò + phạm vi dữ liệu GS / KTV
 chặn ở máy chủ; KTV mở app lần đầu tự gắn theo Gmail danh bạ Linh kiện (có log); Kế toán ghi được tiền về + import MISA; mọi dòng nhật ký có vai trò.
 Kiểm thử: typecheck + build; local 6 tài khoản thử (`@example.test`) × 7 đường đúng ma trận; đã xoá dữ liệu thử. Chưa deploy (deploy khi đủ các phần).
 
-**Phần 2 — xong (31/12):** màn Tài khoản & phân quyền: 6 vai trò, cột Phạm vi (mã KTV / khu vực GS) + Tự gắn; Quản trị gán tay mã KTV (1 Gmail nhiều mã) và khu vực GS
+**Phần 2 — xong (30/12):** màn Tài khoản & phân quyền: 6 vai trò, cột Phạm vi (mã KTV / khu vực GS) + Tự gắn; Quản trị gán tay mã KTV (1 Gmail nhiều mã) và khu vực GS
 bằng ô chọn nhiều có tìm (danh bạ Linh kiện); máy chủ kiểm mã / khu vực có thật; nhật ký phân quyền ghi trước / sau đủ phạm vi. Bổ sung lại câu phân quyền vai văn phòng
 trong TONG_HOP_LOGIC (bị mất ở phần 1). Kiểm thử: typecheck + build; local API (thiếu / sai khu vực, sai mã KTV ⇒ lỗi rõ; đúng ⇒ lưu + log) + mở form GS trên trình duyệt.
 
-**Phần 3 — xong (31/12):** Kế toán sửa / thêm / xoá phiếu thu ở màn Tiền về + import MISA (màn Đồng bộ & Import chỉ hiện mục MISA); sửa / thêm phiếu bắt buộc lý do
+**Phần 3 — xong (30/12):** Kế toán sửa / thêm / xoá phiếu thu ở màn Tiền về + import MISA (màn Đồng bộ & Import chỉ hiện mục MISA); sửa / thêm phiếu bắt buộc lý do
 (mọi vai trò); rà 32 thao tác ghi — bổ sung nhật ký luôn ghi cho đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện, gửi ngay mail.
 Kiểm thử: typecheck + build; local Kế toán: sửa / thêm không lý do ⇒ lỗi rõ, xoá khoản tay ⇒ 403; màn Nhập liệu chỉ còn mục MISA. Đã xoá dữ liệu thử.
 
-**Phần 4 — xong (31/12):** API cổng KTV / GS `routes/toi.ts` (phạm vi, tổng quan kỳ, ca, phiếu thu + khoản tay), chặn phạm vi ở máy chủ, kỳ đã chốt dùng số chốt.
+**Phần 4 — xong (30/12):** API cổng KTV / GS `routes/toi.ts` (phạm vi, tổng quan kỳ, ca, phiếu thu + khoản tay), chặn phạm vi ở máy chủ, kỳ đã chốt dùng số chốt.
 Kiểm thử: typecheck; local kỳ 11 — số KTV thấy khớp màn văn phòng (120 ca, 8.504.820 / 7.808.820); GS thấy đủ 2 KTV khu vực; KTV xem mã khác, GS xem khu vực khác,
 Admin gọi /toi đều bị chặn. Chưa thử kỳ đã chốt ở local. Đã xoá dữ liệu thử.
 
-**Phần 5 — xong (31/12):** giao diện Cổng KTV: menu riêng (Của tôi · Ca · Phiếu thu), 4 thẻ số + nhãn tạm tính / chính thức, GS có bảng KTV khu vực + ô chọn KTV;
+**Phần 5 — xong (30/12):** giao diện Cổng KTV: menu riêng (Của tôi · Ca · Phiếu thu), 4 thẻ số + nhãn tạm tính / chính thức, GS có bảng KTV khu vực + ô chọn KTV;
 màn văn phòng không hiện với vai này; ca DT LK = 0 ghi "Không có DT LK". Kiểm thử: typecheck + build; trình duyệt local KTV + GS máy tính, Ca trên điện thoại 375px
 (thẻ có ngày · tỉnh, không tràn ngang). Đã xoá dữ liệu thử.
+
+**Phần 7 — xong (30/12):** migration `0012_phan_anh` (phản ánh + nhật ký phản ánh); API gửi phản ánh theo ca (sai DT, không phải ca của tôi, có hoá đơn, B2B, khác),
+theo phiếu thu (tiền về sai / thừa), chung (tiền về thiếu, sai trừ lương, khác); GS gửi thay KTV; gửi lại cùng đối tượng = bổ sung; hạn phản ánh (kỳ mở / 5 ngày làm việc sau
+mail Báo cáo kỳ); hạn trả lời 2 ngày làm việc; xem danh sách + chi tiết có nhật ký. Ngày làm việc chỉ bỏ Chủ nhật (chưa có danh mục ngày lễ). Ảnh đính kèm chưa làm
+(cần nơi lưu ảnh — hỏi chủ hệ thống khi làm giao diện phần 8). Kiểm thử: typecheck; local 11 tình huống (gửi, bổ sung, ngoài phạm vi, phiếu thừa, thiếu tiền về, loại sai,
+nội dung rỗng, GS gửi thay, GS chưa chọn KTV, quá hạn ⇒ 409 hạn 07/12, chưa gửi báo cáo kỳ ⇒ vẫn được). Đã xoá dữ liệu thử, trả kỳ 11 local về như cũ.
 
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).

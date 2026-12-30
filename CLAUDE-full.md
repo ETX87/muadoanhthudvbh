@@ -38,28 +38,33 @@ khoá `LINHKIEN_API_KEY` (khoá đối tác id 6 "Mua doanh thu DVBH" bên app L
 Bỏ qua nhắc nhở (v0.005): `POST /nhac-nho/bo-qua` {rows:[{id,ten}], ly_do} · `POST /nhac-nho/bo-qua/khoi-phuc` {ids} (đường `/nhac-nho/` = quản trị),
 bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong bảng, trả thêm `bo_qua[]` (so_ca, so_tien của kỳ).
 
-## Cổng KTV — 3TNV-2601401 · TDH-059 (triển khai từ 31/12/2026, BRD `thiet-ke/cong-ktv.html` bản 12)
+## Cổng KTV — 3TNV-2601401 · TDH-059 (triển khai từ 30/12/2026, BRD `thiet-ke/cong-ktv.html` bản 12)
 
-- Phần 1 (31/12): migration `0011_vai_tro_ktv_gs.sql` — `users.id_ktv` (JSON mã KTV), `users.khu_vuc_gs` (JSON mã khu vực), `users.gan_tu_dong`, `nhat_ky.vai_tro`,
+- Phần 1 (30/12): migration `0011_vai_tro_ktv_gs.sql` — `users.id_ktv` (JSON mã KTV), `users.khu_vuc_gs` (JSON mã khu vực), `users.gan_tu_dong`, `nhat_ky.vai_tro`,
   index `lk_danh_ba(email)`, `(khu_vuc_ma)`. `session.ts`: `VAI_TRO` 6 vai, `duocGoi(vai, method, duong)` (GS / KTV chỉ `^/(toi(/|$)|ky$)`; `/toi/*` cấm vai văn phòng;
   Kế toán ghi chỉ `^/(tien-ve/(sua|them|xoa)|import/misa)$`), `tuGanKtv()` (gọi ở `daDuyet` + `/auth/me`), `phamViKtv(c)` (Set mã KTV chữ thường, null = tất cả).
   ghiNhatKy (api.ts, quanTri.ts) chèn `vai_tro` bằng truy vấn con theo email người ghi. `/auth/dev-login?email=` (CHỈ local) để thử vai trò.
   FE `quyen.tsx`: `TEN_VAI_TRO`, `laCongKtv`, `useQuyen().suaTienVe`; App: GS / KTV tạm thấy màn "Cổng KTV đang được xây dựng".
   Thử local: ma trận 7 đường × 6 tài khoản đúng (KTV / GS 403 ở màn văn phòng, Kế toán ghi được tiền về + MISA, Xem không ghi, email lạ + KTV nghỉ 403); KTV tự gắn ở lần /me đầu.
-- Phần 2 (31/12): `quanTri.ts` `phamViVaiTro(db, vai, idKtv, khuVuc)` (KTV cần mã có trong `lk_danh_ba` → `MA_KTV_KHONG_CO` / `CAN_MA_KTV`; GS cần khu vực có trong danh bạ →
+- Phần 2 (30/12): `quanTri.ts` `phamViVaiTro(db, vai, idKtv, khuVuc)` (KTV cần mã có trong `lk_danh_ba` → `MA_KTV_KHONG_CO` / `CAN_MA_KTV`; GS cần khu vực có trong danh bạ →
   `KHU_VUC_KHONG_CO` / `CAN_KHU_VUC`; vai khác xoá cả 2), `GET /tai-khoan/danh-ba` (mã KTV + khu vực có số KTV đang làm), POST / PUT `/tai-khoan` nhận `id_ktv[]`, `khu_vuc_gs[]`
   (PUT không gửi = giữ nếu cùng vai), sửa tay đặt `gan_tu_dong = 0`, nhật ký trước / sau đủ phạm vi. FE `TaiKhoan.tsx`: cột Phạm vi + Tự gắn, ô `ChonNhieu` mã KTV / khu vực.
-- Phần 3 (31/12): `/tien-ve/sua` + `/tien-ve/them` bắt buộc `ly_do` (`CAN_LY_DO_SUA_TIEN_VE`), ghi vào nhật ký. Nhật ký luôn ghi (không chỉ kỳ đã chốt): "Đồng bộ DVBH",
+- Phần 3 (30/12): `/tien-ve/sua` + `/tien-ve/them` bắt buộc `ly_do` (`CAN_LY_DO_SUA_TIEN_VE`), ghi vào nhật ký. Nhật ký luôn ghi (không chỉ kỳ đã chốt): "Đồng bộ DVBH",
   "Import ca DVBH (file)", "Import file MISA", "Đồng bộ danh bạ Linh kiện" (quanTri), "Gửi ngay mail đến hạn" (mail.ts, khi có gửi / lỗi). Rà 32 route ghi: đủ log.
   FE: `useQuyen().suaTienVe` mở sửa phiếu + thanh việc ở `TienVe.tsx` (ô Lý do bắt buộc trong tấm sửa); `NhapLieu.tsx` Kế toán chỉ thấy mục MISA; AppShell mục
   "Đồng bộ & Import" có `keToan: true`.
-- Phần 4 (31/12): `routes/toi.ts` `dangKyToi(r)` (đăng ký trong api.ts): `GET /toi/pham-vi` (danh sách KTV trong phạm vi), `/toi/tong-quan?ky&id_ktv`,
+- Phần 4 (30/12): `routes/toi.ts` `dangKyToi(r)` (đăng ký trong api.ts): `GET /toi/pham-vi` (danh sách KTV trong phạm vi), `/toi/tong-quan?ky&id_ktv`,
   `/toi/ca?ky&id_ktv`, `/toi/phieu-thu?ky&id_ktv` — `phamVi(c)` = `phamViKtv` ∩ lọc `id_ktv` (ngoài ⇒ 403 `NGOAI_PHAM_VI`; vai văn phòng ⇒ 403 ở middleware).
   Kỳ đã chốt lấy số `chot_ky_ktv`. Thử local kỳ 11: KTV huynt.mb 120 ca / phải mua 8.504.820 / cần đặt 7.808.820 = màn `/ktv/:id` văn phòng; GS MB2 2 KTV 226 ca;
   chặn: KTV xem mã khác, GS xem KTV khu vực khác, Admin gọi /toi. Chưa thử kỳ đã chốt ở local (local kỳ 11 đang mở).
-- Phần 5 (31/12): `pages/CongKtv.tsx` (`CuaToi`, `CaCuaToi`, `PhieuThuCuaToi`, hook `usePhamVi` = `/toi/pham-vi` + `?ktv=` URL + ô `ChonNhieu` cho GS ở `truoc` thanh trên);
+- Phần 5 (30/12): `pages/CongKtv.tsx` (`CuaToi`, `CaCuaToi`, `PhieuThuCuaToi`, hook `usePhamVi` = `/toi/pham-vi` + `?ktv=` URL + ô `ChonNhieu` cho GS ở `truoc` thanh trên);
   App.tsx: GS / KTV render AppShell với routes `/toi*`, `*` ⇒ `/toi`. AppShell: `NAV_KTV`, `MENU` theo `laCongKtv`, tắt `useNhacNho(false)` + tìm nhanh cho vai cổng.
   `nhanCa()`: ly_do hoặc "Phải mua" (can_mua > 0) / "Không có DT LK". Thử local: KTV huynt.mb kỳ 11 thẻ số khớp; GS MB2 bảng 2 KTV 226 ca; 375px không tràn ngang.
+- Phần 7 (30/12): migration `0012_phan_anh.sql` (`phan_anh`: ky, id_ktv, loai, id_ca / so_ct+dong, so_dung JSON, noi_dung, trang_thai P1–P5, nguoi_gui, vai_tro_gui, gui_thay,
+  gui_luc, han_tra_loi, tra_loi, ly_do_tu_choi, nguoi_xu_ly…; `phan_anh_log`). `toi.ts`: `LOAI_PA` (nhóm ca / phiếu / chung), `congNgayLamViec` (bỏ Chủ nhật),
+  `quaHanPhanAnh` (kỳ đã chốt + đã có mail `bao_cao_ky` da_gui cho KTV ⇒ hạn = MIN(gui_luc) + 5 ngày làm việc), `POST /toi/phan-anh` (phạm vi; sai_dt trên ca B2B / có HĐ ⇒
+  `SAI_DT_KHONG_DOI_TIEN_MUA`; phiếu: id_ktv qua `ma_ke_toan`; chung: `id_ktv` bắt buộc khi phạm vi > 1; trùng đối tượng đang mở ⇒ bổ sung), `GET /toi/phan-anh`,
+  `GET /toi/phan-anh/:id` (+ log). `dangKyToi(r, ghiNhatKy)`.
 
 ## Gửi mail nhân viên (2026-12-20)
 

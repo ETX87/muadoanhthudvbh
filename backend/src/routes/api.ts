@@ -48,7 +48,7 @@ async function kiemTraSua(db: D1Database, ky: string, lyDo: unknown): Promise<{ 
 }
 
 dangKyMail(r, ghiNhatKy);
-dangKyToi(r);   // Cong KTV / GS (TDH-059)
+dangKyToi(r, ghiNhatKy);   // Cong KTV / GS (TDH-059)
 
 // ---------- Ky ----------
 r.get("/ky", async (c) => {

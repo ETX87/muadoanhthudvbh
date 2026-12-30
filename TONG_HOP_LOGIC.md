@@ -55,6 +55,11 @@ Ca: mã ca, ngày, nơi, DT, tiền phải mua, lý do không mua. Phiếu thu: 
 **Giao diện cổng** (`pages/CongKtv.tsx`): GS / KTV chỉ thấy menu **Cổng KTV** (Của tôi · Ca · Phiếu thu); mọi đường khác chuyển về `/toi`. Của tôi: 4 thẻ số (còn thiếu
 kỳ trước, phải mua, đã mua, cần đặt) + nhãn "Tạm tính đến hôm nay" / "Số chính thức (đã chốt)"; KTV thấy bảng chi tiết như mail, GS thấy bảng KTV khu vực (bấm 1 dòng ⇒ Ca
 của KTV đó). GS chọn KTV (chọn nhiều) trên thanh trên, giữ qua các màn (`?ktv=`). Không có số liệu ⇒ "Bạn không có ca nào". Ca DT LK = 0 ghi "Không có DT LK".
+**Phản ánh** (TDH-059, `phan_anh` + `phan_anh_log`): theo ca (sai DT · không phải ca của tôi · có hoá đơn · B2B · khác), theo phiếu thu (tiền về sai · thừa), chung
+(tiền về thiếu · sai trừ lương · khác). KTV gửi cho mình; GS gửi thay KTV khu vực (ghi "GS gửi thay"). Đối tượng phải trong phạm vi. **Hạn phản ánh**: kỳ đang mở được;
+kỳ đã chốt được tới hết 5 ngày làm việc kể từ lần đầu gửi mail Báo cáo kỳ cho KTV đó (chưa gửi ⇒ vẫn được); quá hạn ⇒ `QUA_HAN_PHAN_ANH`. Sai DT trên ca B2B /
+có hoá đơn không nhận (không đổi tiền mua). Cùng đối tượng + loại đang mở ⇒ gửi lại là **bổ sung** vào phản ánh cũ. Trạng thái P1 Mới → P2 Đang thẩm định →
+P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả lời = 2 ngày làm việc. Ngày làm việc hiện chỉ bỏ Chủ nhật.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
