@@ -10,6 +10,8 @@ Trong kho chưa ghi mã `MAY-` nào của việc này nên ghi theo mã 3TNV / T
 **Kiểm thử (bản sao dữ liệu thật, file thật 11 ca):** 20 / 20 tình huống (8 ca kỳ 11 ⇒ khoản −2.117.880 ở kỳ 12, 3 ca chờ; 3 người bấm cùng lúc chỉ 1 lần ghi; nhập lại không trừ 2 lần; KTV khác không đổi; đồng bộ lại không mất; chặn chốt lại kỳ 11;
 vai Chỉ xem / Kế toán không ghi được); trình duyệt máy tính + 375px. Kỳ 11 tính lại bằng mã mới so số đã chốt: 373 KTV, 0 lệch. `doi_chieu_202611.py` không chạy được vì file MISA gốc T11 không còn trên máy.
 **Hiểu theo:** ghi chú "Tính công ca" trong file = vẫn tính công cho KTV, chỉ không phải mua linh kiện (chờ chủ hệ thống xác nhận nếu khác).
+**Deploy:** v0.028, commit `9f4b060`, Worker `ab79ef08-e69b-4f84-a6a6-65e452a90dcf`; sao lưu D1 trước deploy (33 MB, để ở máy, đã nạp thử lại đủ); migration 0019 chạy sạch, số ca / khoản / mail không đổi. Bản thật: trang mở được, API chưa đăng nhập đều 401, cron chạy.
+Không nhập 11 ca, không gửi mail. Chưa kiểm màn sau đăng nhập. Quay lui: Worker `1778c4bb` (v0.027).
 
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV · v0.027
 
