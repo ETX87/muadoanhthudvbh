@@ -52,8 +52,13 @@ chi tiết có luồng ngang + nhật ký + ảnh), tấm gửi dùng chung có 
 "Sai doanh thu" (DT LK đúng 1.200.000) ⇒ hiện PA ở mục Phản ánh, chi tiết luồng: Gửi xong · Thẩm định đang chờ (hạn 01/01/2027) · nhật ký; điện thoại 375px không tràn.
 Chưa thử tải ảnh thật (cần kết nối Drive thật — phần 16). Đã xoá dữ liệu thử.
 
-**Phần 9 — đang làm (30/12):** đã viết API `/phan-hoi` (đếm, danh sách, chi tiết, tiếp nhận, thẩm định đúng / sai, trả lời, từ chối — Quản trị) + GS thẩm định trong cổng,
-màn "Phản hồi KTV" (số chờ trên menu, tick tiếp nhận, chi tiết có luồng ngang). Typecheck + build qua; chưa thử local.
+**Phần 9 — xong (30/12):** menu văn phòng **Phản hồi KTV** (Quản trị / Nhập liệu / Kế toán / Chỉ xem xem; số phản ánh mới trên menu): bảng theo kỳ (cột Quá hạn),
+tick nhiều dòng ⇒ Tiếp nhận (P1 → P2); chi tiết có luồng ngang Gửi → Thẩm định → Duyệt → Trả lời + chi tiết ca / phiếu + số KTV báo + ảnh; Thẩm định đúng (⇒ P3 chờ duyệt) /
+không đúng (⇒ P5, bắt buộc ghi chú), Trả lời KTV & đóng (⇒ P4), Từ chối chỉ Quản trị (bắt buộc lý do). GS thẩm định ngay trong cổng (chỉ KTV khu vực mình). Mọi bước ghi
+`phan_anh_log` + nhật ký (người, vai trò). Kiểm thử local 17 tình huống API: tiếp nhận 2 PA, thẩm định đúng / sai, thẩm định lại PA đã đóng ⇒ 409, trả lời thiếu ⇒ 400,
+Nhập liệu từ chối ⇒ 403 (tiếp nhận được), GS ngoài khu vực ⇒ 404, GS / KTV gọi `/phan-hoi` ⇒ 403, GS khu vực thẩm định ⇒ P3, Quản trị từ chối thiếu lý do ⇒ 400 rồi được;
+KTV gửi trùng loại đang mở ⇒ bổ sung, gửi lại sau khi đóng ⇒ PA mới. Trình duyệt: số "1" trên menu, chọn kỳ 12, mở PA, ghi chú + "Thẩm định: đúng" ⇒ Chờ duyệt, số menu về 0.
+Đã xoá dữ liệu thử. Lưu ý: màn mở mặc định kỳ đang xem, số trên menu đếm mọi kỳ.
 
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).

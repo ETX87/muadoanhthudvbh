@@ -60,6 +60,9 @@ của KTV đó). GS chọn KTV (chọn nhiều) trên thanh trên, giữ qua cá
 kỳ đã chốt được tới hết 5 ngày làm việc kể từ lần đầu gửi mail Báo cáo kỳ cho KTV đó (chưa gửi ⇒ vẫn được); quá hạn ⇒ `QUA_HAN_PHAN_ANH`. Sai DT trên ca B2B /
 có hoá đơn không nhận (không đổi tiền mua). Cùng đối tượng + loại đang mở ⇒ gửi lại là **bổ sung** vào phản ánh cũ. Trạng thái P1 Mới → P2 Đang thẩm định →
 P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả lời = 2 ngày làm việc. Ngày làm việc hiện chỉ bỏ Chủ nhật.
+**Xử lý phản ánh** (menu văn phòng "Phản hồi KTV", số trên menu = PA mới P1 mọi kỳ): Tiếp nhận P1 → P2 (tick nhiều); Thẩm định đúng ⇒ P3 (chờ Quản trị duyệt, kèm số đề nghị),
+không đúng ⇒ P5 (bắt buộc ghi chú); Trả lời KTV & đóng ⇒ P4 (bắt buộc câu trả lời, dùng cho loại không cần đổi số trong app); Từ chối chỉ Quản trị (bắt buộc lý do) ⇒ P5.
+Chỉ đổi được PA đang mở (P1–P3), khác ⇒ `TRANG_THAI_KHONG_HOP_LE`. GS thẩm định trong cổng, chỉ PA của KTV khu vực mình. Mỗi bước ghi `phan_anh_log` + nhật ký.
 **Ảnh kèm phản ánh** (cùng cách app Linh kiện, không dùng R2): lưu Google Drive của 1 tài khoản công ty Quản trị kết nối (Tài khoản & phân quyền › Kho ảnh Google Drive;
 quyền chỉ file app tạo, thư mục riêng, chia sẻ theo link). Tải từng ảnh `POST /api/toi/anh` (≤ 10 MB, kiểm nội dung đúng là ảnh JPG / PNG / WEBP / GIF / HEIC, không SVG;
 KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn; lỗi thì trả lượt). Phản ánh lưu tối đa 5 link (bổ sung gộp tối đa 10), chỉ nhận link Drive.

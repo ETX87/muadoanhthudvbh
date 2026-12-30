@@ -75,6 +75,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
 - Phần 8b (30/12): `components/PhanAnh.tsx` (`LOAI_PA` bản FE, `TT_PA`, `TamPhanAnh` — tải ảnh `fetch POST /api/toi/anh` body = File, Content-Type theo file; gửi `/toi/phan-anh`),
   `pages/CongKtv.tsx`: nút "Báo sai ca này" trong chi tiết ca, bấm phiếu thu mở tấm báo sai, `PhanAnhCuaToi` (`/toi/phan-anh`, BangDemo + ThanhViec "+ Phản ánh chung",
   `ChiTietPhanAnh` LuongMoc: Gửi luôn done, mốc chờ = Thẩm định (P1/P2) / Duyệt (P3) với hạn trả lời; log tải khi bấm "Xem chi tiết"). Menu NAV_KTV thêm "Phản ánh".
+- Phần 9 (30/12): `routes/phanHoi.ts` (`dangKyPhanHoi`): `GET /phan-hoi/dem` {moi, qua_han, dang_mo}, `GET /phan-hoi?ky`, `GET /phan-hoi/:id` (+ log, ca, phiếu),
+  `POST /phan-hoi/tiep-nhan {ids}`, `/phan-hoi/:id/tham-dinh {ket_luan: dung|sai, so_de_nghi?, ghi_chu}`, `/tra-loi {tra_loi}`, `/tu-choi {ly_do}` (middleware `CAN_QUAN_TRI`),
+  `POST /toi/phan-anh/:id/tham-dinh` (chỉ GS, `phamViKtv`). Hàm `chuyen()` ghi `phan_anh_log` + `nhat_ky` ("Phản ánh: …", đối tượng `PA-n · id_ktv`).
+  FE `pages/PhanHoiKtv.tsx` (route `/phan-hoi`, NAV nhóm "Phản hồi KTV" `dem: "phan_hoi"`), GS thẩm định trong `ChiTietPhanAnh` (CongKtv.tsx).
 
 ## Gửi mail nhân viên (2026-12-20)
 
