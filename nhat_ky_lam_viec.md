@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV — chưa deploy
+## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV · v0.027
 
 **Yêu cầu (nguyên văn):** "bổ sung thêm mục quản lý danh sách người đăng nhập, thời gian đăng nhập gần nhất theo từng tài khoản. thêm nút đồng bộ thủ công danh sách tài khoản từ bên app linh kiện sang. => hiện tại ktv đăng nhập làm sao hệ thống xác định
 được danh sách ca nào của ktv? => hiện thêm mục quản lý tài khoản => ấn vào sẽ có danh sách các ca trong kỳ của ktv, danh sách tiền trong kỳ của họ, bảng tóm tắt các kỳ doanh thu, lịch sử, các chi phí. có thể ấn vào để mở nhanh từng kỳ để kiểm tra, đánh giá, tìm kiếm"
