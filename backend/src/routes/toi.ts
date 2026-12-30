@@ -138,7 +138,7 @@ export function dangKyToi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const db = c.env.DB, u = c.get("user");
     let ky = "", idKtv = "", doiTuong = "";
     if (loai.nhom === "ca") {
-      const ca = await db.prepare(`SELECT c.id, c.id_ktv, COALESCE(d.chuyen_ky, c.ky) AS ky, c.la_b2b, c.xuat_hd, COALESCE(d.van_can_mua, 0) AS van_can_mua
+      const ca = await db.prepare(`SELECT c.id, c.id_ktv, COALESCE(d.chuyen_ky, c.ky) AS ky, c.la_b2b, CASE WHEN c.xuat_hd = 1 OR EXISTS (SELECT 1 FROM ca_hoa_don h WHERE h.id_ca = c.id) THEN 1 ELSE 0 END AS xuat_hd, COALESCE(d.van_can_mua, 0) AS van_can_mua
         FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id WHERE c.id = ?`).bind(String(b.id_ca ?? "").trim()).first<any>();
       if (!ca) return c.json({ error: "KHONG_TIM_THAY_CA" }, 404);
       if (!pv.has(String(ca.id_ktv).toLowerCase())) return c.json({ error: "NGOAI_PHAM_VI" }, 403);

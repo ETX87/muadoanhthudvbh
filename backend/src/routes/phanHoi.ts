@@ -133,7 +133,7 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     const [log, ca, phieu, maKt] = await Promise.all([
       db.prepare("SELECT luc, nguoi, vai_tro, hanh_dong, truoc, sau, ghi_chu FROM phan_anh_log WHERE phan_anh_id = ? ORDER BY id").bind(pa.id).all(),
-      pa.id_ca ? db.prepare(`SELECT c.id, c.id_ktv, c.ky, c.hoan_thanh, c.tinh, c.huyen, c.dt_sp, c.dt_lk, c.dt_dv, c.la_b2b, c.xuat_hd, s.trang_thai AS sua_tt, s.dt_lk AS sua_lk, s.dt_sp AS sua_sp, s.dt_dv AS sua_dv
+      pa.id_ca ? db.prepare(`SELECT c.id, c.id_ktv, c.ky, c.hoan_thanh, c.tinh, c.huyen, c.dt_sp, c.dt_lk, c.dt_dv, c.la_b2b, CASE WHEN c.xuat_hd = 1 OR EXISTS (SELECT 1 FROM ca_hoa_don h WHERE h.id_ca = c.id) THEN 1 ELSE 0 END AS xuat_hd, s.trang_thai AS sua_tt, s.dt_lk AS sua_lk, s.dt_sp AS sua_sp, s.dt_dv AS sua_dv
         FROM ca_dvbh c LEFT JOIN ca_sua_dt s ON s.id_ca = c.id WHERE c.id = ?`).bind(pa.id_ca).first() : null,
       // du cot de Ke toan sua phieu ngay trong chi tiet (phan 10) - thieu cot se bi ghi rong khi luu
       pa.so_ct ? db.prepare("SELECT * FROM tien_ve WHERE so_ct = ? AND dong = ?").bind(pa.so_ct, pa.dong ?? 1).first() : null,

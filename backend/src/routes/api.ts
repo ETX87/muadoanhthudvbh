@@ -10,6 +10,7 @@ import { dangKyMail } from "./mail";
 import { dangKyToi } from "./toi";
 import { dangKyDrive } from "./drive";
 import { dangKyHoSo } from "./hoSo";
+import { dangKyCaHoaDon } from "./caHoaDon";
 import { dangKyPhanHoi, kiemPaTienVe, ghiPaPhieu } from "./phanHoi";
 import { dangKyDotDuyet, demEo } from "./dotDuyet";
 import { theoDoiKyMo } from "../lib/theoDoi";
@@ -21,7 +22,7 @@ r.use("*", verifySessionMiddleware, daDuyet);
 // Sau moi thao tac GHI thanh cong co the doi so cua KTV -> ghi nhan KTV nao doi, luc nao (cot "Cap nhat gan nhat" o man gui mail). Loi o day chi log.
 r.use("*", async (c, next) => {
   await next();
-  if (c.req.method === "GET" || c.res.status >= 400 || /^\/api\/(mail|gmail|tai-khoan|dot-duyet|ca-van-de\/gui-dvbh)/.test(new URL(c.req.url).pathname)) return;
+  if (c.req.method === "GET" || c.res.status >= 400 || /^\/api\/(mail|gmail|tai-khoan|dot-duyet|ca-van-de\/gui-dvbh|ca-hoa-don\/xem-truoc)/.test(new URL(c.req.url).pathname)) return;
   try { await theoDoiKyMo(c.env.DB); } catch (e) { console.error("theo doi thay doi", e); }
 });
 dangKyQuanTri(r);
@@ -58,6 +59,7 @@ async function kiemTraSua(db: D1Database, ky: string, lyDo: unknown): Promise<{ 
 dangKyMail(r, ghiNhatKy);
 dangKyToi(r, ghiNhatKy);
 dangKyDrive(r, ghiNhatKy);
+dangKyCaHoaDon(r, ghiNhatKy);   // Ca xuat hoa don nhap tay / Excel
 dangKyHoSo(r);   // Ho so 1 KTV qua moi ky (chi doc)
 dangKyDotDuyet(r, ghiNhatKy);   // Dot duyet sua DT (TDH-059 phan 12)
 dangKyPhanHoi(r, ghiNhatKy);   // Phan hoi KTV - van phong + GS tham dinh (TDH-059)   // Google Drive luu anh phan anh (TDH-059)   // Cong KTV / GS (TDH-059)
@@ -700,6 +702,9 @@ r.post("/chot-ky", async (c) => {
   // TDH-059 phan 12b: chot lai ky da co khoan dieu chinh (tu phan anh, ghi o ky sau) => sai lech do bi tinh 2 lan. Muon chot lai: xoa khoan do o Khoan tay truoc
   if (kt.daChot) {
     const kh = (await db.prepare("SELECT DISTINCT d.id FROM khoan_khac k JOIN de_nghi_dt d ON d.id = k.de_nghi_id WHERE d.ky = ? LIMIT 10").bind(b.ky).all<{ id: number }>()).results;
+    // ca hoa don cua ky nay da tru bang khoan o ky sau: chot lai co the tinh lai ca do => tru 2 lan
+    const hd = (await db.prepare("SELECT h.id_ca FROM ca_hoa_don h JOIN khoan_khac k ON k.ca_hoa_don = h.id_ca WHERE h.cach = 'khoan' AND h.ky = ? LIMIT 10").bind(b.ky).all<{ id_ca: string }>()).results;
+    if (hd.length) return c.json({ error: "KY_CO_KHOAN_DIEU_CHINH", chi_tiet: `Ca xuất hoá đơn: ${hd.map((x) => x.id_ca).join(", ")}` }, 409);
     if (kh.length) return c.json({ error: "KY_CO_KHOAN_DIEU_CHINH", chi_tiet: kh.map((x) => maSdt(x.id)).join(", ") }, 409);
   }
   const kq = await tinhKy(db, b.ky, null);

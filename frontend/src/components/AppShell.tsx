@@ -25,6 +25,7 @@ export const NAV: MucGoc[] = [
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
     { to: "/nhap", label: "Đồng bộ & Import", icon: "upload", quyen: "nhap", keToan: true },
     { to: "/khoan-tay", label: "Trừ lương & khoản tay", icon: "clipboard" },
+    { to: "/ca-hoa-don", label: "Ca xuất hoá đơn", icon: "file" },
     { to: "/chot-ky", label: "Chốt kỳ", icon: "check" },
     // 28/12/2026 (chu he thong "cac tab top chuyen thanh menu nhanh thay vi day len top"): 4 tab cua man Gui mail = 4 nhanh
     { to: "/gui-mail", label: "Gửi mail nhân viên", icon: "send", nhanh: [
@@ -144,7 +145,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               {c2An && <button className="icb c2t" onClick={() => { localStorage.setItem("c2-an", "0"); setC2An(false); }} title="Mở cột menu">»</button>}
               {tren?.back && <button className="icb" onClick={tren.back} aria-label="Quay lại">‹</button>}
               <div className="ttl" title={tieuDe}>{tieuDe}{tren?.phu && <small>{tren.phu}</small>}</div>
-              {!["/nhat-ky", "/dot-duyet", "/tai-khoan", "/dang-nhap"].includes(loc.pathname) && <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/ho-so" || loc.pathname === "/khoan-tay"} />}
+              {!["/nhat-ky", "/dot-duyet", "/tai-khoan", "/dang-nhap", "/ca-hoa-don"].includes(loc.pathname) && <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/ho-so" || loc.pathname === "/khoan-tay"} />}
               {tren?.truoc}
               {tren?.tabs && (
                 <div className="tabs">{tren.tabs.map((t) => (

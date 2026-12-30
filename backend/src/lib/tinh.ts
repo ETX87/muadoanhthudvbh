@@ -88,8 +88,9 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
   const denTv = den && den < khoangTv[1] ? den : khoangTv[1];
   const truoc = kyCong(ky, -1);
   const [caRs, vungRs, tvRs, maRs, ntRs, khRs, ktvRs, kyRs, sdRs, chotRs, bqRs] = await db.batch([
-    db.prepare(`SELECT c.*, d.van_can_mua, d.chuyen_ky, d.ghi_chu, s.trang_thai AS sua_tt, s.dt_sp AS sua_sp, s.dt_lk AS sua_lk, s.dt_dv AS sua_dv
+    db.prepare(`SELECT c.*, d.van_can_mua, d.chuyen_ky, d.ghi_chu, s.trang_thai AS sua_tt, s.dt_sp AS sua_sp, s.dt_lk AS sua_lk, s.dt_dv AS sua_dv, h.id_ca AS hd_app
                 FROM ca_dvbh c LEFT JOIN ca_dieu_chinh d ON d.id_ca = c.id LEFT JOIN ca_sua_dt s ON s.id_ca = c.id
+                  LEFT JOIN ca_hoa_don h ON h.id_ca = c.id AND h.cach = 'danh_dau'
                 WHERE COALESCE(d.chuyen_ky, c.ky) = ? AND substr(c.hoan_thanh, 1, 10) <= ?`).bind(ky, den && den < khoangDt[1] ? den : "9999-12-31"),
     db.prepare("SELECT ghep FROM vung_khong_can_mua"),
     db.prepare("SELECT * FROM tien_ve WHERE ky = ? AND ngay_ht <= ? ORDER BY ngay_ht, so_ct, dong").bind(ky, denTv),
@@ -119,7 +120,7 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
     else if (c.la_b2b && !c.van_can_mua) ly_do = "B2B";
     else if (tinhKhong.has(tf)) ly_do = "Tỉnh không mua";
     else if (vung.has(khoaSoTen(`${tf} All`)) || vung.has(khoaSoTen(`${tf} ${hf}`))) ly_do = "Vùng không cần mua";
-    else if (c.xuat_hd) ly_do = "Có hóa đơn";
+    else if (c.xuat_hd || c.hd_app) ly_do = "Có hóa đơn";
     const ty_le = hnHcm.has(tf) ? cfg.ty_le_hn_hcm : cfg.ty_le_tinh;
     // DT da sua trong app (ca_sua_dt 'sua') thay so DVBH - giong sheet "FIX DT" Excel cu, giu qua cac lan dong bo
     const sua = c.sua_tt === "sua";
@@ -129,7 +130,7 @@ export async function tinhKy(db: D1Database, ky: string, den: string | null = nu
       id: c.id, ky, ky_goc: c.ky, id_ktv: c.id_ktv ?? "", ktv: c.ktv, khu_vuc: c.khu_vuc, tinh: c.tinh, huyen: c.huyen,
       tiep_nhan: c.tiep_nhan, hoan_thanh: c.hoan_thanh, dt_sp: sua ? Number(c.sua_sp) || 0 : goc_sp, dt_lk, dt_dv: sua ? Number(c.sua_dv) || 0 : goc_dv,
       goc_sp, goc_lk, goc_dv, sua_tt: c.sua_tt ?? null,
-      la_b2b: c.la_b2b, xuat_hd: c.xuat_hd, mo_ta_loi: c.mo_ta_loi ?? null, nhom_yeu_cau: c.nhom_yeu_cau ?? null, loai_yeu_cau: c.loai_yeu_cau ?? null, van_can_mua: c.van_can_mua ?? 0, chuyen_ky: c.chuyen_ky ?? null, ghi_chu: c.ghi_chu ?? null,
+      la_b2b: c.la_b2b, xuat_hd: c.xuat_hd || c.hd_app ? 1 : 0, mo_ta_loi: c.mo_ta_loi ?? null, nhom_yeu_cau: c.nhom_yeu_cau ?? null, loai_yeu_cau: c.loai_yeu_cau ?? null, van_can_mua: c.van_can_mua ?? 0, chuyen_ky: c.chuyen_ky ?? null, ghi_chu: c.ghi_chu ?? null,
       ly_do, ty_le, can_mua: ly_do ? 0 : r2(ty_le * dt_lk), tuan: dauTuan(c.hoan_thanh),
     };
   });

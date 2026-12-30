@@ -73,6 +73,12 @@ KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn
 (tiền về thiếu kèm ngày chuyển, sai trừ lương, khác; GS chọn KTV). Tấm gửi dùng chung `components/PhanAnh.tsx`: chọn loại, số đúng theo loại, nội dung bắt buộc, chọn / chụp
 ≤ 5 ảnh (tải từng ảnh trước khi gửi). Chi tiết phản ánh: luồng ngang Gửi → Thẩm định → Áp dụng → Trả lời (mốc đang chờ cam + hạn) + "▾ Xem chi tiết" (nhật ký), ảnh bấm mở to.
 
+**Ca xuất hoá đơn** (menu Nhập liệu › Ca xuất hoá đơn, bảng `ca_hoa_don`): ca có hoá đơn ⇒ KTV không phải mua linh kiện. Hai nguồn: (1) **tự kéo** — Kế toán chốt phiếu xuất có hoá đơn ở app Linh kiện → DVBH đánh dấu ca
+(trừ hoá đơn "xuất cho Trạm") → app nhận khi bấm Đồng bộ DVBH; (2) **nhập trong app** — Excel (cột Mã phiếu / Mã ca / ID ca; Xuất hoá đơn Có / Không; Số tiền; Ghi chú) hoặc dán mã ca, luôn xem trước rồi mới ghi (Nhập liệu / Quản trị).
+Nhập trong app: kỳ của ca **đang mở** ⇒ đánh dấu, tính lại ngay, đồng bộ DVBH lại không mất · kỳ **đã chốt** ⇒ số kỳ cũ giữ nguyên, ghi khoản điều chỉnh = − tiền phải mua của ca vào kỳ đang mở (1 ca chỉ trừ 1 lần; ca đã có khoản theo phản ánh thì bỏ qua) ·
+ca **chưa có trong app** ⇒ lưu chờ, ca về là tự áp dụng. Số tiền trong file chỉ để đối chiếu với DT linh kiện (lệch thì nhắc), không dùng để tính. Có khoản điều chỉnh giảm nhập tay của KTV đó ⇒ nhắc kiểm trùng.
+Bỏ đánh dấu: bắt buộc lý do; kỳ đang trừ đã chốt ⇒ không bỏ được (`HOA_DON_KY_DA_CHOT`). Chốt lại kỳ có ca đã trừ bằng khoản ⇒ `KY_CO_KHOAN_DIEU_CHINH`.
+
 **Quản lý tài khoản** (menu Tài khoản, chỉ Quản trị): danh sách = tài khoản đã có + KTV đang làm trong danh bạ Linh kiện chưa có tài khoản ("Chưa đăng nhập" / "Thiếu Gmail"), lần đăng nhập gần nhất,
 số lần; màn **Lịch sử đăng nhập** (lúc, thiết bị, IP). **App biết ca nào của KTV nào:** Gmail đăng nhập ⇒ mã KTV có Gmail đó trong danh bạ Linh kiện (`lk_danh_ba`) ⇒ ca DVBH có `id_ktv` đúng mã đó (không phân biệt hoa thường); 1 Gmail nhiều mã ⇒ thấy ca của mọi mã.
 **↻ Đồng bộ ngay** (Quản trị bấm tay): kéo lại danh bạ; tài khoản KTV **tự gắn** được cập nhật mã theo Gmail mới (đổi Gmail ⇒ Gmail cũ mất quyền), tài khoản gán tay giữ nguyên, có nhật ký. Danh bạ trả về rỗng / mất quá nửa Gmail ⇒ không ghi (`DANH_BA_BAT_THUONG`).

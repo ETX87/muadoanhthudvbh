@@ -1,5 +1,16 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhập ca xuất hoá đơn trong app — chưa deploy
+
+**Yêu cầu (nguyên văn):** "danh sách ca xuất hóa đơn tôi có thể nhập ở đâu được? đã auto kéo về từ linh kiện app chưa?" → "lên kế hoạch làm luôn không cân mã BRD vì đây vẫn là trong luồng mã MAY đang làm chưa xong (dùng mã may cũ đang có)".
+Trong kho chưa ghi mã `MAY-` nào của việc này nên ghi theo mã 3TNV / TDH đang có; chủ hệ thống bổ sung mã MAY nếu cần.
+
+**Hiện trạng trước khi làm:** tự kéo đã có (Linh kiện → DVBH → app khi bấm Đồng bộ), chỉ gồm đơn có chọn hoá đơn: 12 ca kỳ 11, 13 ca kỳ 12; app chưa có chỗ nhập.
+**Đã làm:** màn Nhập liệu › Ca xuất hoá đơn (Excel / dán mã ca, xem trước, ghi, bỏ đánh dấu); kỳ mở = đánh dấu, kỳ chốt = khoản điều chỉnh, ca chưa có = chờ; migration `0019`; cảnh báo ở mục tải file ca DVBH dự phòng.
+**Kiểm thử (bản sao dữ liệu thật, file thật 11 ca):** 20 / 20 tình huống (8 ca kỳ 11 ⇒ khoản −2.117.880 ở kỳ 12, 3 ca chờ; 3 người bấm cùng lúc chỉ 1 lần ghi; nhập lại không trừ 2 lần; KTV khác không đổi; đồng bộ lại không mất; chặn chốt lại kỳ 11;
+vai Chỉ xem / Kế toán không ghi được); trình duyệt máy tính + 375px. Kỳ 11 tính lại bằng mã mới so số đã chốt: 373 KTV, 0 lệch. `doi_chieu_202611.py` không chạy được vì file MISA gốc T11 không còn trên máy.
+**Hiểu theo:** ghi chú "Tính công ca" trong file = vẫn tính công cho KTV, chỉ không phải mua linh kiện (chờ chủ hệ thống xác nhận nếu khác).
+
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung cho Cổng KTV) · Quản lý tài khoản, đồng bộ danh bạ, hồ sơ KTV · v0.027
 
 **Yêu cầu (nguyên văn):** "bổ sung thêm mục quản lý danh sách người đăng nhập, thời gian đăng nhập gần nhất theo từng tài khoản. thêm nút đồng bộ thủ công danh sách tài khoản từ bên app linh kiện sang. => hiện tại ktv đăng nhập làm sao hệ thống xác định

@@ -101,6 +101,13 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   Bỏ: tự gom theo cron, `/gom`, `/duyet`, `/tu-choi` của đợt, nối App Nhiệm vụ. `/ca-van-de` trả `eo` mỗi ca, `/tong-hop` trả `eo` {chua_gui, cho_eo, khong_duyet}. `trang_thai` sổ EO: cho · da_duyet · tu_choi (EO không duyệt) · tra_ve (đã sửa lại) · huy.
   FE: `components/EoDt.tsx` (`EO_NHAN` khớp `EO_TT`, `NhanEo`, `NhacEo`), `pages/DotDuyet.tsx` (route giữ `/dot-duyet`), `taiExcelEo` (`lib/excelCanMua.ts`). Trạng thái PA P3 = "Chờ văn phòng xử lý".
 
+## Ca xuất hoá đơn nhập trong app (30/12/2026)
+
+- Yêu cầu (nguyên văn): "danh sách ca xuất hóa đơn tôi có thể nhập ở đâu được? đã auto kéo về từ linh kiện app chưa?" → "lên kế hoạch làm luôn không cân mã BRD vì đây vẫn là trong luồng mã MAY đang làm chưa xong".
+- Migration `0019`: `ca_hoa_don` (id_ca PK, cach danh_dau | khoan, ky, so_tien, tien_giam…), `khoan_khac.ca_hoa_don` + chỉ mục duy nhất. `routes/caHoaDon.ts`: `GET /ca-hoa-don`, `POST /ca-hoa-don/xem-truoc {rows}` (không ghi), `/ghi {rows, ten_file}`, `/xoa {ids, ly_do}`.
+  `tinhKy` LEFT JOIN `ca_hoa_don` cach = 'danh_dau' ⇒ `xuat_hd = 1`; cach 'khoan' KHÔNG đổi tinhKy (tránh trừ 2 lần). `toi.ts`, `phanHoi.ts` đọc cờ gộp; `ghiKhoanDieuChinh` chặn ca đã có khoản hoá đơn.
+- FE `pages/CaHoaDon.tsx`. Mục "Dự phòng: tải file Excel ca DVBH" thay TOÀN BỘ ca của kỳ ⇒ đã thêm cảnh báo đỏ, không dùng cho danh sách hoá đơn.
+
 ## Quản lý tài khoản + hồ sơ KTV (30/12/2026)
 
 - Yêu cầu (nguyên văn): "bổ sung thêm mục quản lý danh sách người đăng nhập, thời gian đăng nhập gần nhất theo từng tài khoản. thêm nút đồng bộ thủ công danh sách tài khoản từ bên app linh kiện sang … ấn vào sẽ có danh sách các ca trong kỳ của ktv,

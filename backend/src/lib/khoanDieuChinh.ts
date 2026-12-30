@@ -43,6 +43,8 @@ export async function ghiKhoanDieuChinh(db: D1Database, pa: any, so: Record<stri
     const cu = await db.prepare(`SELECT d.id FROM de_nghi_dt d JOIN phan_anh p ON p.id = d.pa_id WHERE ${nhom} AND EXISTS (SELECT 1 FROM khoan_khac k WHERE k.de_nghi_id = d.id) LIMIT 1`).bind(...bind).first<{ id: number }>();
     if (cu) return { loi: "DA_CO_KHOAN_DIEU_CHINH", ma: 409, chi_tiet: `SDT-${cu.id}` };
   }
+  // ca da tru bang danh sach Ca xuat hoa don (khoan rieng) => khong lap khoan thu 2
+  if (pa.id_ca && await db.prepare("SELECT 1 FROM khoan_khac WHERE ca_hoa_don = ?").bind(pa.id_ca).first()) return { loi: "DA_CO_KHOAN_DIEU_CHINH", ma: 409, chi_tiet: "Ca xuất hoá đơn" };
   const kq = await tinhKy(db, pa.ky, null);
   const tien = (k: string) => { const v = so[k]; const n = v == null || v === "" ? NaN : Number(v); return Number.isFinite(n) && n >= 0 ? n : NaN; };
   let khoan = 0, dt = { sp: 0, lk: 0, dv: 0 }, goc = { sp: 0, lk: 0, dv: 0 };

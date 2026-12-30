@@ -15,6 +15,7 @@ import { NhatKy } from "./pages/NhatKy";
 import TaiKhoan from "./pages/TaiKhoan";
 import DangNhap from "./pages/DangNhap";
 import HoSoKtv from "./pages/HoSoKtv";
+import CaHoaDon from "./pages/CaHoaDon";
 import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
 import PhanHoiKtv from "./pages/PhanHoiKtv";
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="/theo-tuan" element={<TheoTuan />} />
         <Route path="/ca" element={<CaDvbh />} />
         <Route path="/tien-ve" element={<TienVe />} />
+        <Route path="/ca-hoa-don" element={<CaHoaDon />} />
         <Route path="/khoan-tay" element={<KhoanTay />} />
         <Route path="/ca-van-de" element={<CaVanDe />} />
         <Route path="/nhap" element={<NhapLieu />} />
