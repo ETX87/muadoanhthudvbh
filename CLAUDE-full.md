@@ -53,6 +53,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   "Import ca DVBH (file)", "Import file MISA", "Đồng bộ danh bạ Linh kiện" (quanTri), "Gửi ngay mail đến hạn" (mail.ts, khi có gửi / lỗi). Rà 32 route ghi: đủ log.
   FE: `useQuyen().suaTienVe` mở sửa phiếu + thanh việc ở `TienVe.tsx` (ô Lý do bắt buộc trong tấm sửa); `NhapLieu.tsx` Kế toán chỉ thấy mục MISA; AppShell mục
   "Đồng bộ & Import" có `keToan: true`.
+- Phần 4 (31/12): `routes/toi.ts` `dangKyToi(r)` (đăng ký trong api.ts): `GET /toi/pham-vi` (danh sách KTV trong phạm vi), `/toi/tong-quan?ky&id_ktv`,
+  `/toi/ca?ky&id_ktv`, `/toi/phieu-thu?ky&id_ktv` — `phamVi(c)` = `phamViKtv` ∩ lọc `id_ktv` (ngoài ⇒ 403 `NGOAI_PHAM_VI`; vai văn phòng ⇒ 403 ở middleware).
+  Kỳ đã chốt lấy số `chot_ky_ktv`. Thử local kỳ 11: KTV huynt.mb 120 ca / phải mua 8.504.820 / cần đặt 7.808.820 = màn `/ktv/:id` văn phòng; GS MB2 2 KTV 226 ca;
+  chặn: KTV xem mã khác, GS xem KTV khu vực khác, Admin gọi /toi. Chưa thử kỳ đã chốt ở local (local kỳ 11 đang mở).
 
 ## Gửi mail nhân viên (2026-12-20)
 

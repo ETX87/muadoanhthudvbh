@@ -33,6 +33,8 @@ const THONG_DIEP: Record<string, string> = {
   ODOO_LOI: "Không đọc được ca từ API Odoo.",
   CHUA_CHON_NGUOI: "Chưa tick chọn người nào.",
   CAN_LY_DO_SUA_TIEN_VE: "Cần ghi lý do khi sửa / thêm phiếu thu.",
+  NGOAI_PHAM_VI: "Mã KTV này không thuộc phạm vi của bạn.",
+  CHI_DANH_CHO_GS_KTV: "Màn này chỉ dành cho GS / KTV.",
   CAN_MA_KTV: "Vai KTV cần chọn ít nhất 1 mã KTV.",
   MA_KTV_KHONG_CO: "Mã KTV không có trong danh bạ app Linh kiện",
   CAN_KHU_VUC: "Vai GS cần chọn ít nhất 1 khu vực phụ trách.",

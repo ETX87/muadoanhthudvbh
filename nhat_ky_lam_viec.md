@@ -27,6 +27,10 @@ trong TONG_HOP_LOGIC (bị mất ở phần 1). Kiểm thử: typecheck + build;
 (mọi vai trò); rà 32 thao tác ghi — bổ sung nhật ký luôn ghi cho đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện, gửi ngay mail.
 Kiểm thử: typecheck + build; local Kế toán: sửa / thêm không lý do ⇒ lỗi rõ, xoá khoản tay ⇒ 403; màn Nhập liệu chỉ còn mục MISA. Đã xoá dữ liệu thử.
 
+**Phần 4 — xong (31/12):** API cổng KTV / GS `routes/toi.ts` (phạm vi, tổng quan kỳ, ca, phiếu thu + khoản tay), chặn phạm vi ở máy chủ, kỳ đã chốt dùng số chốt.
+Kiểm thử: typecheck; local kỳ 11 — số KTV thấy khớp màn văn phòng (120 ca, 8.504.820 / 7.808.820); GS thấy đủ 2 KTV khu vực; KTV xem mã khác, GS xem khu vực khác,
+Admin gọi /toi đều bị chặn. Chưa thử kỳ đã chốt ở local. Đã xoá dữ liệu thử.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

@@ -7,6 +7,7 @@ import { cuoiTuan, homNayVN, khoangDoanhThu, kyCong, kyHopLe, kyTienVe, nowVN } 
 import { chuanCa, chuanNgay, ghiCaKy, guiSuaDtDvbh, keoCaDvbh, type CaVao } from "../lib/dvbh";
 import { docCaOdoo } from "../lib/odoo";
 import { dangKyMail } from "./mail";
+import { dangKyToi } from "./toi";
 import { theoDoiKyMo } from "../lib/theoDoi";
 
 type C = Context<{ Bindings: Env }>;
@@ -47,6 +48,7 @@ async function kiemTraSua(db: D1Database, ky: string, lyDo: unknown): Promise<{ 
 }
 
 dangKyMail(r, ghiNhatKy);
+dangKyToi(r);   // Cong KTV / GS (TDH-059)
 
 // ---------- Ky ----------
 r.get("/ky", async (c) => {

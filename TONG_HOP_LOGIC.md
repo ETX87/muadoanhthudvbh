@@ -49,6 +49,9 @@ Nhật ký phân quyền ghi trước / sau gồm vai trò, trạng thái, mã K
 **Log mọi thay đổi** (TDH-059): mọi thao tác ghi đều vào nhật ký kèm vai trò — kể cả đồng bộ DVBH, import ca DVBH, import MISA, đồng bộ danh bạ Linh kiện,
 gửi ngay mail đến hạn (trước đây chỉ ghi khi kỳ đã chốt / chỉ ở lịch sử chạy). **Sửa / thêm phiếu thu bắt buộc lý do** (mọi vai trò được sửa: Quản trị, Nhập liệu,
 Kế toán; lỗi `CAN_LY_DO_SUA_TIEN_VE`), xoá phiếu vẫn bắt buộc lý do. Kế toán: màn Tiền về sửa / thêm / xoá phiếu (kỳ đang mở), màn Đồng bộ & Import chỉ hiện mục MISA.
+**Số liệu cổng KTV / GS** (`routes/toi.ts`): chỉ trả dữ liệu trong phạm vi; lọc thêm `?id_ktv=a|b` phải nằm trong phạm vi (ngoài ⇒ `NGOAI_PHAM_VI`). Tổng quan kỳ:
+kỳ đang mở = tính lại (tạm tính đến hôm nay), kỳ đã chốt = số chính thức `chot_ky_ktv` (khớp mail Báo cáo kỳ); mỗi KTV 1 dòng + tổng (GS = cả khu vực).
+Ca: mã ca, ngày, nơi, DT, tiền phải mua, lý do không mua. Phiếu thu: mọi phiếu gắn mã KTV (loại "mua" mới tính đã mua) + khoản tay của KTV.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
