@@ -17,9 +17,9 @@ const NHOM = ["Tỉnh MN", "Tỉnh MB", "CTV 24h", "BH HCM", "BH HN", "Dịch v�
 /** goi y nhom tu khu vuc ben Linh kien (MB* -> Tinh MB, MN* -> Tinh MN) - Admin van chon lai */
 const nhomGoiY = (kv?: string | null) => (kv?.startsWith("MB") ? "Tỉnh MB" : kv?.startsWith("MN") ? "Tỉnh MN" : "");
 
-export function useNhacNho() {
+export function useNhacNho(bat = true) {
   const { ky } = useKy();
-  return useQuery({ queryKey: ["nhac-nho", ky], queryFn: () => api.get<NhacNhoRes>(`/nhac-nho?ky=${ky}`), enabled: !!ky, staleTime: 120_000 });
+  return useQuery({ queryKey: ["nhac-nho", ky], queryFn: () => api.get<NhacNhoRes>(`/nhac-nho?ky=${ky}`), enabled: !!ky && bat, staleTime: 120_000 });
 }
 
 export default function NhacNho() {

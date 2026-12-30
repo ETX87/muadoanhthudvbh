@@ -57,6 +57,9 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `/toi/ca?ky&id_ktv`, `/toi/phieu-thu?ky&id_ktv` — `phamVi(c)` = `phamViKtv` ∩ lọc `id_ktv` (ngoài ⇒ 403 `NGOAI_PHAM_VI`; vai văn phòng ⇒ 403 ở middleware).
   Kỳ đã chốt lấy số `chot_ky_ktv`. Thử local kỳ 11: KTV huynt.mb 120 ca / phải mua 8.504.820 / cần đặt 7.808.820 = màn `/ktv/:id` văn phòng; GS MB2 2 KTV 226 ca;
   chặn: KTV xem mã khác, GS xem KTV khu vực khác, Admin gọi /toi. Chưa thử kỳ đã chốt ở local (local kỳ 11 đang mở).
+- Phần 5 (31/12): `pages/CongKtv.tsx` (`CuaToi`, `CaCuaToi`, `PhieuThuCuaToi`, hook `usePhamVi` = `/toi/pham-vi` + `?ktv=` URL + ô `ChonNhieu` cho GS ở `truoc` thanh trên);
+  App.tsx: GS / KTV render AppShell với routes `/toi*`, `*` ⇒ `/toi`. AppShell: `NAV_KTV`, `MENU` theo `laCongKtv`, tắt `useNhacNho(false)` + tìm nhanh cho vai cổng.
+  `nhanCa()`: ly_do hoặc "Phải mua" (can_mua > 0) / "Không có DT LK". Thử local: KTV huynt.mb kỳ 11 thẻ số khớp; GS MB2 bảng 2 KTV 226 ca; 375px không tràn ngang.
 
 ## Gửi mail nhân viên (2026-12-20)
 

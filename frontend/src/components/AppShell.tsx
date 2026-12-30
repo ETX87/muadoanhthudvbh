@@ -6,7 +6,7 @@ import { I } from "../lib/icons";
 import { KhungCtx, TamTruot, type CauHinhTren } from "../gd/ThanhTren";
 import { APP_VERSION } from "../version";
 import { ChonKy, useKy } from "../lib/ky";
-import { coQuyen, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quyen";
+import { coQuyen, laCongKtv, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quyen";
 import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
@@ -44,6 +44,15 @@ export const NAV: MucGoc[] = [
   ] },
 ];
 
+/** Menu cong KTV / GS (TDH-059): chi 1 nhom - may chu chan moi man van phong voi vai tro nay */
+export const NAV_KTV: MucGoc[] = [
+  { to: "/toi", label: "Cổng KTV", icon: "user", con: [
+    { to: "/toi", label: "Của tôi", icon: "trend" },
+    { to: "/toi/ca", label: "Ca", icon: "list" },
+    { to: "/toi/phieu-thu", label: "Phiếu thu", icon: "file" },
+  ] },
+];
+
 /** muc + cac nhanh cua no, theo thu tu hien */
 const trai = (con: MucCon[]) => con.flatMap((c) => [c, ...(c.nhanh ?? [])]);
 const chuDau = (n: string) => n.split(/[ .@]/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
@@ -66,12 +75,14 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const qs = ky ? `?ky=${ky}${den ? `&den=${den}` : ""}` : "";
   const ctx = useMemo(() => ({ datTren: setTren, q, datQ: setQ, datDock, toast }), [q, datDock, toast]);
 
+  const congKtv = laCongKtv(me.vai_tro);
+  const MENU = congKtv ? NAV_KTV : NAV;
   const conOn = (to: string) => loc.pathname === to;
-  const goc = NAV.find((n) => trai(n.con).some((c) => conOn(c.to))) ?? NAV[0];
+  const goc = MENU.find((n) => trai(n.con).some((c) => conOn(c.to))) ?? MENU[0];
   const mucDang = trai(goc.con).find((c) => conOn(c.to));
   const tieuDe = tren?.tieuDe ?? mucDang?.label ?? "Mua doanh thu DVBH";
   const ten = me.ten ?? me.email;
-  const nn = useNhacNho();
+  const nn = useNhacNho(!congKtv);
   const soNhac = (nn.data?.viec ?? []).filter((v) => v.muc_do !== "thap").length;
   // so mail loi: doc lai du lieu man Gui mail da tai (enabled: false = khong goi them API)
   const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: { trang_thai: string }[] }>(`/mail?ky=${ky}`), enabled: false });
@@ -80,7 +91,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen) || (!!c.keToan && me.vai_tro === "Ke toan");
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
-    enabled: tnMo && q.trim().length >= 2, staleTime: 30_000 });
+    enabled: !congKtv && tnMo && q.trim().length >= 2, staleTime: 30_000 });
   const moKq = (l: string, x: any) => {
     setTnMo(false);
     if (l === "KTV" || l === "Mã kế toán") { setQ(""); nav(`/${qs}${qs ? "&" : "?"}ktv=${encodeURIComponent(x.id_ktv)}`); }
@@ -103,7 +114,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
 
           <nav className="nav" aria-label="Menu chính">
             <img className="logo" src="/icon-192.png" alt="Mua doanh thu DVBH" title="Mua doanh thu DVBH" style={{ cursor: "pointer" }} onClick={() => nav(`/${qs}`)} />
-            {NAV.map((n) => { const Icon = I[n.icon]; const v = n.con.filter(hien).reduce((s, c) => s + demMuc(c), 0); return (
+            {MENU.map((n) => { const Icon = I[n.icon]; const v = n.con.filter(hien).reduce((s, c) => s + demMuc(c), 0); return (
               <Link key={n.to} to={n.to + qs} className={n === goc ? "on" : ""} title={n.label}><Icon />{n.label}{v > 0 && <span className="bd">{v > 99 ? "99+" : v}</span>}</Link>); })}
             <div className="sp" />
             <a role="button" title={ten} onClick={() => setTam("taikhoan")}><span className="av">{chuDau(ten)}</span>{ten.split(/[ @]/)[0]}</a>
@@ -132,7 +143,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               <NutTaiLai />
               <button className="rl gt" title="Cách tính" onClick={() => setTam("giaithich")}>? Cách tính</button>
               <label className="srch" style={{ position: "relative" }}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-                <input placeholder="Tìm KTV / mã KT / mã ca / số CT…" value={q} onChange={(e) => { setQ(e.target.value); setTnMo(true); }}
+                <input placeholder={congKtv ? "Tìm mã ca / số CT…" : "Tìm KTV / mã KT / mã ca / số CT…"} value={q} onChange={(e) => { setQ(e.target.value); setTnMo(true); }}
                   onFocus={() => setTnMo(true)} onBlur={() => setTimeout(() => setTnMo(false), 200)} onKeyDown={(e) => { if (e.key === "Escape") setTnMo(false); }} />
                 {tnMo && q.trim().length >= 2 && tim.data && (
                   <div className="pop" style={{ position: "absolute", top: 38, right: 0, width: 360, maxHeight: 420, overflow: "auto", zIndex: 80, background: "#fff", borderRadius: 14, boxShadow: "var(--shadow-lg)", padding: 8 }}>
@@ -158,7 +169,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
         {tam === "luoi" && <>
           <div className="scrim open" onClick={() => setTam(null)} />
           <div className="sheet open" role="dialog" aria-label="Chuyển mục"><div className="grab" /><h5>Chuyển mục</h5>
-            <div className="mgrid">{NAV.flatMap((n) => trai(n.con)).filter((c) => !c.nhanh && hien(c)).map((c) => { const CI = I[c.icon]; return (
+            <div className="mgrid">{MENU.flatMap((n) => trai(n.con)).filter((c) => !c.nhanh && hien(c)).map((c) => { const CI = I[c.icon]; return (
               <Link key={c.to} to={c.to + qs} className={conOn(c.to) ? "on" : ""}><span className="ic"><CI /></span>{c.label}</Link>); })}</div>
           </div>
         </>}

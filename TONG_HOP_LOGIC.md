@@ -52,6 +52,9 @@ Kế toán; lỗi `CAN_LY_DO_SUA_TIEN_VE`), xoá phiếu vẫn bắt buộc lý 
 **Số liệu cổng KTV / GS** (`routes/toi.ts`): chỉ trả dữ liệu trong phạm vi; lọc thêm `?id_ktv=a|b` phải nằm trong phạm vi (ngoài ⇒ `NGOAI_PHAM_VI`). Tổng quan kỳ:
 kỳ đang mở = tính lại (tạm tính đến hôm nay), kỳ đã chốt = số chính thức `chot_ky_ktv` (khớp mail Báo cáo kỳ); mỗi KTV 1 dòng + tổng (GS = cả khu vực).
 Ca: mã ca, ngày, nơi, DT, tiền phải mua, lý do không mua. Phiếu thu: mọi phiếu gắn mã KTV (loại "mua" mới tính đã mua) + khoản tay của KTV.
+**Giao diện cổng** (`pages/CongKtv.tsx`): GS / KTV chỉ thấy menu **Cổng KTV** (Của tôi · Ca · Phiếu thu); mọi đường khác chuyển về `/toi`. Của tôi: 4 thẻ số (còn thiếu
+kỳ trước, phải mua, đã mua, cần đặt) + nhãn "Tạm tính đến hôm nay" / "Số chính thức (đã chốt)"; KTV thấy bảng chi tiết như mail, GS thấy bảng KTV khu vực (bấm 1 dòng ⇒ Ca
+của KTV đó). GS chọn KTV (chọn nhiều) trên thanh trên, giữ qua các màn (`?ktv=`). Không có số liệu ⇒ "Bạn không có ca nào". Ca DT LK = 0 ghi "Không có DT LK".
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
