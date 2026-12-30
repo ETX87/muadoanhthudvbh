@@ -1,6 +1,6 @@
 # NHẬT KÝ LÀM VIỆC
 
-## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhập ca xuất hoá đơn trong app — chưa deploy
+## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhập ca xuất hoá đơn trong app · v0.028
 
 **Yêu cầu (nguyên văn):** "danh sách ca xuất hóa đơn tôi có thể nhập ở đâu được? đã auto kéo về từ linh kiện app chưa?" → "lên kế hoạch làm luôn không cân mã BRD vì đây vẫn là trong luồng mã MAY đang làm chưa xong (dùng mã may cũ đang có)".
 Trong kho chưa ghi mã `MAY-` nào của việc này nên ghi theo mã 3TNV / TDH đang có; chủ hệ thống bổ sung mã MAY nếu cần.
