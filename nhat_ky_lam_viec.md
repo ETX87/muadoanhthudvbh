@@ -1,5 +1,23 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 31/12/2026 — 3TNV-2601401 · TDH-059 · Triển khai Cổng KTV theo BRD bản 12 (đang làm — kế hoạch chia phần)
+
+**Yêu cầu (nguyên văn):** "dùng mã này triển khai đi" (TDH-059 trên Mây: Đang làm, Giao việc EO 3TNV-2601401). Phạm vi: đúng BRD `thiet-ke/cong-ktv.html` bản 12.
+
+**Chia phần (mỗi phần 30–45 phút, xong phần nào commit + dừng báo phần đó):**
+- **A. Nền vai trò & log:** (1) migration vai trò mới Kế toán / GS / KTV, liên kết tài khoản ↔ mã KTV, khu vực GS, cột vai trò trong nhật ký; phân quyền + phạm vi dữ liệu
+  phía máy chủ; KTV đăng nhập tự gắn theo Gmail danh bạ Linh kiện · (2) màn Tài khoản: vai trò mới, gán tay mã KTV / khu vực GS · (3) Kế toán: quyền tiền về + import MISA,
+  lý do bắt buộc khi sửa tiền về, mọi thao tác ghi ghi kèm vai trò.
+- **B. Màn KTV / GS:** (4) API "của tôi" (tổng quan kỳ, ca, phiếu thu) có phạm vi · (5) giao diện Cổng KTV máy tính + điện thoại · (6) GS: bảng tổng khu vực + chọn KTV.
+- **C. Phản ánh:** (7) bảng phản ánh + nhật ký, API gửi (theo ca, theo phiếu thu, chung), hạn phản ánh · (8) giao diện gửi + Phản ánh của tôi (GS gửi thay) ·
+  (9) menu Phản hồi KTV (tiếp nhận, GS thẩm định, từ chối, trả lời) · (10) Kế toán xử lý phản ánh tiền về.
+- **D. Đợt duyệt sửa DT:** (11) sửa DT thành đề nghị chờ duyệt · (12) gom đợt (nút + lịch T6 16:00 / ngày 25) + tờ trình đợt (tick, trả về, từ chối, khoản điều chỉnh, ghi DVBH) ·
+  (13) nối App Nhiệm vụ EO (cần BOD cấp khoá) — 1 dòng thẩm định / người, 1 việc / đợt, Giám đốc khi đợt > 20 triệu.
+- **E. Hoàn thiện:** (14) mail thêm đường dẫn riêng "Xem chi tiết & phản ánh" · (15) Nhật ký lọc theo người / vai trò + lịch sử từng đối tượng · (16) thử người thật, deploy, hướng dẫn.
+
+**Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
+trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
+
 ## 30/12/2026 — TDH-059 · BRD "Cổng KTV" bản 12: chốt đủ 4 câu vai trò — chờ mã MAY + khoá EO
 
 **Yêu cầu (nguyên văn):** "Đồng ý cả 4".
