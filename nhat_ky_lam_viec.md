@@ -90,6 +90,13 @@ Nhập liệu duyệt ⇒ 403; trả về thiếu lý do ⇒ 400; duyệt SDT-1 
 `CHUA_CO_KHOA_DVBH` (máy local không có khoá), đợt "xong"; duyệt lại ⇒ 409; thẩm định lại PA-17 ⇒ gom ĐD-2612-02 ⇒ từ chối thiếu lý do 400, có lý do ⇒ PA-17 P5 + lý do.
 Trình duyệt: tờ trình luồng 4 mốc, bảng trạng thái dòng. Đã xoá dữ liệu thử. Còn 12b: khoản điều chỉnh kỳ đã chốt + lịch tự gom.
 
+**Phần 12b — xong (30/12):** (1) **Khoản điều chỉnh** cho phản ánh đúng của kỳ ĐÃ CHỐT (migration `0016`): thẩm định đúng ⇒ app tự tính số, chờ duyệt trong đợt; duyệt ⇒ ghi
+Khoản tay "Điều chỉnh" vào kỳ đang mở, số chốt kỳ cũ giữ nguyên, DT đúng vẫn gửi DVBH. Đủ 8 loại phản ánh, có ô "Mã KTV đúng" (nhận khoản ngược dấu). (2) **Tự gom** 16:00 thứ Sáu +
+ngày 25 bằng cron mỗi phút sẵn có (không thêm tài nguyên). (3) Nút **Gửi lại DVBH** ở tờ trình. Vá lỗ hổng 12a: đề nghị văn phòng có kỳ bị chốt lúc chờ duyệt trước đây trả về hàng chờ
+rồi gom lại mãi ⇒ nay thành khoản điều chỉnh. Thêm chặn tính 2 lần: 1 ca / phiếu chỉ 1 khoản; chốt lại kỳ đã có khoản điều chỉnh ⇒ chặn tới khi xoá khoản đó; 2 người duyệt cùng lúc
+không sinh trùng. Kiểm thử trên BẢN SAO D1 local, DVBH giả: 33 / 33 đúng (giờ gom, mỗi ngày 1 đợt, 7 loại phản ánh kỳ đã chốt, duyệt 6 trả về 1, tổng điều chỉnh kỳ 12 khớp, gửi DVBH lỗi
+rồi gửi lại, duyệt đồng thời); trình duyệt xem tờ trình + chi tiết PA kỳ đã chốt. Chưa thử: DVBH thật, cron trên Cloudflare. Còn hở: đợt > 20 triệu mới gắn cờ, CHƯA chặn chờ Giám đốc (phần 13).
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

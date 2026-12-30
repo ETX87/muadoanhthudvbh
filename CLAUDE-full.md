@@ -91,6 +91,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `GET /dot-duyet` {cho_gom, rows}, `GET /dot-duyet/:id` {dot, rows}, `POST /dot-duyet/gom`, `POST /dot-duyet/:id/duyet {ids, ly_do_tra_ve}`, `POST /dot-duyet/:id/tu-choi {ids, ly_do}`
   (2 đường cuối trong `CAN_QUAN_TRI`). Duyệt: `ca_sua_dt` ghi chú `SDT-n · ĐD-…: …`, gửi `guiSuaDtDvbh` ngay, `gui_dvbh_nguoi` = `email (ĐD-…)`; `dot_duyet.ket_qua` JSON.
   Mã lỗi `KHONG_CO_DE_NGHI_CHO_GOM`, `DOT_DA_XU_LY`, `CAN_LY_DO_TRA_VE`, `KHONG_CO_DONG_CHO`. FE `pages/DotDuyet.tsx` (route `/dot-duyet`, NAV "Đợt duyệt sửa DT").
+- Phần 12b (30/12): migration `0016` (`de_nghi_dt.loai` sua_dt|khoan, `khoan_so`, `khoan_ktv_dung`, `khoan_ky`, `gui_goc`, `gui_dvbh_luc`; `khoan_khac.de_nghi_id` + chỉ mục duy nhất).
+  `lib/khoanDieuChinh.ts` (`taoDeNghiKhoan`, `kyMoSau`, `chuanIdKtv`, `kyDaChot`); `thamDinh` rẽ nhánh theo kỳ của PA. `dotDuyet.ts`: `laGioTuGom` / `tuGomTheoLich` (gọi trong `scheduled` ở
+  `index.ts`), `guiDvbhDot`, `POST /dot-duyet/:id/gui-dvbh`. Khoản ghi bằng `INSERT … WHERE EXISTS (đề nghị còn 'cho')`. `/chot-ky` chặn chốt lại khi còn khoản điều chỉnh.
+  Mã lỗi `DA_CO_KHOAN_DIEU_CHINH`, `KHOAN_BANG_0`, `CAN_SO_DE_NGHI`, `KTV_DUNG_SAI`, `KHONG_CON_CA_CHUA_GHI`, `KY_CO_KHOAN_DIEU_CHINH`. `so_de_nghi.id_ktv_dung` = KTV đúng.
 
 ## Gửi mail nhân viên (2026-12-20)
 

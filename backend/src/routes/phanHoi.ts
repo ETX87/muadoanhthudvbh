@@ -11,6 +11,7 @@ import { nowVN, kyHopLe } from "../lib/ky";
 import { phamViKtv } from "../middleware/session";
 import { LOAI_PA, PA_MO } from "./toi";
 import { docCaTinh, taoDeNghiDt, huyDeNghiDt, maSdt } from "../lib/deNghiDt";
+import { kyDaChot, taoDeNghiKhoan, LOAI_CO_KHOAN } from "../lib/khoanDieuChinh";
 
 type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
@@ -63,14 +64,20 @@ async function thamDinh(c: C, ghiNhatKy: GhiNhatKy, pa: any) {
   if (!ghi) return c.json({ error: "CAN_GHI_CHU" }, 400);
   if (b.ket_luan === "sai") { await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ghi }, "Thẩm định: không đúng → từ chối", ghi); return c.json({ ok: true, trang_thai: "P5" }); }
   const so = b.so_de_nghi && typeof b.so_de_nghi === "object" ? JSON.stringify(Object.fromEntries(Object.entries(b.so_de_nghi).slice(0, 10).map(([k, v]) => [k.slice(0, 30), typeof v === "number" ? v : String(v).slice(0, 100)]))) : null;
-  // Phan 11: "Sai doanh thu" dung => DE NGHI SUA DT cho duyet (SDT-n gan PA). Ky da chot => khong lap de nghi (khoan dieu chinh o dot duyet - phan 12)
+  // Phan 11: "Sai doanh thu" dung => DE NGHI SUA DT cho duyet (SDT-n gan PA). Ky DA CHOT (phan 12b) => DE NGHI KHOAN DIEU CHINH o ky dang mo
   let sdt: string | null = null;
-  if (pa.loai === "sai_dt") {
+  const gop = { ...(JSON.parse(pa.so_dung ?? "{}") ?? {}), ...(so ? JSON.parse(so) : {}) } as Record<string, unknown>;
+  if (LOAI_CO_KHOAN.includes(pa.loai) && (await kyDaChot(c.env.DB, pa.ky))) {
+    const u = c.get("user");
+    const k = await taoDeNghiKhoan(c.env.DB, pa, gop, `PA-${pa.id}: ${ghi}`.slice(0, 500), u);
+    if ("loi" in k) return c.json({ error: k.loi, chi_tiet: k.chi_tiet }, k.ma);
+    sdt = maSdt(k.id);
+    await ghiNhatKy(c.env.DB, { nguoi: u.email, hanh_dong: "Đề nghị khoản điều chỉnh (chờ duyệt)", doi_tuong: `${pa.id_ktv} · ${sdt} · PA-${pa.id}`, ky: pa.ky, sau: { khoan: k.so, loai: pa.loai }, ly_do: ghi });
+  } else if (pa.loai === "sai_dt") {
     const ca = pa.id_ca ? await docCaTinh(c.env.DB, pa.id_ca) : null;
     if (!ca) return c.json({ error: "KHONG_TIM_THAY_CA" }, 404);
-    const kyMo = (await c.env.DB.prepare("SELECT trang_thai FROM ky WHERE ky = ?").bind(ca.ky).first<{ trang_thai: string }>())?.trang_thai !== "da_chot";
-    if (kyMo) {
-      const so2 = { ...(JSON.parse(pa.so_dung ?? "{}") ?? {}), ...(so ? JSON.parse(so) : {}) } as Record<string, unknown>;
+    if (!(await kyDaChot(c.env.DB, ca.ky))) {
+      const so2 = gop;
       const lay = (k: string, mac: unknown) => { const n = Number(so2[k] ?? mac); return Number.isFinite(n) && n >= 0 ? n : NaN; };
       const moi = { sp: lay("dt_sp", ca.dt_sp), lk: lay("dt_lk", ca.dt_lk), dv: lay("dt_dv", ca.dt_dv) };
       if ([moi.sp, moi.lk, moi.dv].some(Number.isNaN)) return c.json({ error: "SO_TIEN_SAI" }, 400);
@@ -113,7 +120,7 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
         WHERE LOWER(m.id_ktv) = LOWER(?) ORDER BY m.ma_kt LIMIT 1`).bind(pa.id_ktv).first(),
     ]);
     const deNghi = await db.prepare("SELECT * FROM de_nghi_dt WHERE pa_id = ? ORDER BY id DESC").bind(pa.id).all();
-    return c.json({ phan_anh: pa, log: log.results, ca, phieu, ma_kt: maKt, de_nghi: deNghi.results });
+    return c.json({ phan_anh: pa, log: log.results, ca, phieu, ma_kt: maKt, de_nghi: deNghi.results, ky_da_chot: await kyDaChot(db, pa.ky) });
   });
   /** Tiep nhan hang loat: P1 -> P2 */
   r.post("/phan-hoi/tiep-nhan", async (c) => {

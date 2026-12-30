@@ -4,11 +4,14 @@
  * - Duyet (Quan tri, middleware CAN_QUAN_TRI): dong tick => ghi ca_sua_dt 'sua' (LUC NAY app moi tinh so moi) + gui DVBH + dong phan anh P4;
  *   dong bo tick => TRA VE (ly do): phan anh ve P2 tham dinh lai, de nghi van phong ve hang cho dot sau.
  * - Tu choi dong (ly do) => de nghi 'tu_choi', phan anh P5.
+ * - KY DA CHOT (phan 12b): khong ghi ca_sua_dt; ghi KHOAN DIEU CHINH vao ky dang mo (khoan_khac.de_nghi_id), DT dung van gui DVBH.
+ * - Lich tu gom (cron moi phut san co): 16:00 thu Sau + 16:00 ngay 25 — tuGomTheoLich.
  * - Tong |tien phai mua doi| > 20.000.000d => can_gd (viec Giam doc tren EO — phan 13). Moi buoc ghi nhat ky (+ nhat ky phan anh).
  */
 import type { Hono, Context } from "hono";
 import type { Env } from "../types";
 import { nowVN } from "../lib/ky";
+import { chuanIdKtv, kyMoSau } from "../lib/khoanDieuChinh";
 import { tinhKy } from "../lib/tinh";
 import { guiSuaDtDvbh } from "../lib/dvbh";
 import { maSdt } from "../lib/deNghiDt";
@@ -41,31 +44,66 @@ async function capNhatDot(db: D1Database, id: number) {
 }
 
 /** Gom moi de nghi cho thanh 1 dot. Dung chung cho nut Gom (tay) va lich (phan 12b). Tra null neu khong co gi de gom. */
-export async function gomDot(env: Env, nguoi: string, cach: "tay" | "lich") {
+export async function gomDot(env: Env, nguoi: string, cach: "tay" | "lich", luc = nowVN()) {
   const db = env.DB;
   const ds = (await db.prepare("SELECT * FROM de_nghi_dt WHERE trang_thai = 'cho' AND dot IS NULL ORDER BY id").all<any>()).results;
   if (!ds.length) return null;
   // tien phai mua doi = ty le x (DT LK de nghi - DT LK dang tinh); ca khong can mua (B2B, vung khong mua, co HD...) = 0
   const caMap = new Map<string, { ty_le: number; ly_do: string; dt_lk: number }>();
-  for (const ky of new Set(ds.map((d) => d.ky as string))) {
+  for (const ky of new Set(ds.filter((d) => d.loai !== "khoan").map((d) => d.ky as string))) {
     const kq = await tinhKy(db, ky, null);
     for (const x of kq.ca) caMap.set(x.id, { ty_le: x.ty_le, ly_do: x.ly_do, dt_lk: x.dt_lk });
   }
-  const luc = nowVN(), yymm = luc.slice(2, 4) + luc.slice(5, 7);
+  const yymm = luc.slice(2, 4) + luc.slice(5, 7);
   const so = ((await db.prepare("SELECT COUNT(*) AS n FROM dot_duyet WHERE ma LIKE ?").bind(`ĐD-${yymm}-%`).first<{ n: number }>())?.n ?? 0) + 1;
   const ma = `ĐD-${yymm}-${String(so).padStart(2, "0")}`;
   let tang = 0, giam = 0;
   const stmts: D1PreparedStatement[] = [];
   for (const d of ds) {
     const ca = caMap.get(d.id_ca);
-    const doi = ca && !ca.ly_do ? Math.round(ca.ty_le * (Number(d.dt_lk) - ca.dt_lk)) : 0;
+    const doi = d.loai === "khoan" ? Number(d.khoan_so) || 0 : ca && !ca.ly_do ? Math.round(ca.ty_le * (Number(d.dt_lk) - ca.dt_lk)) : 0;
     if (doi > 0) tang += doi; else giam += doi;
+    if (d.khoan_ktv_dung) { if (doi > 0) giam -= doi; else tang -= doi; }   // KTV dung nhan khoan nguoc dau
     stmts.push(db.prepare("UPDATE de_nghi_dt SET dot = ?, tien_doi = ? WHERE id = ?").bind(ma, doi, d.id));
   }
   stmts.push(db.prepare(`INSERT INTO dot_duyet (ma, so_phieu, tien_tang, tien_giam, can_gd, nguoi_gom, gom_luc, cach_gom, han_duyet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(ma, ds.length, tang, giam, tang - giam > NGUONG_GD ? 1 : 0, nguoi, luc, cach, congNgayLamViec(luc, 2)));
   await db.batch(stmts);
   return { ma, so_phieu: ds.length, tien_tang: tang, tien_giam: giam, can_gd: tang - giam > NGUONG_GD };
+}
+
+/** Dung phut tu gom: 16:00-16:59 thu Sau hoac ngay 25 (gio VN). Cua so 1 gio de cron lo vai phut van gom. */
+export function laGioTuGom(luc: string) {
+  return luc.slice(11, 13) === "16" && (luc.slice(8, 10) === "25" || new Date(`${luc.slice(0, 10)}T00:00:00Z`).getUTCDay() === 5);
+}
+/** Cron goi moi phut: moi ngay gom toi da 1 dot tu dong, chi lay khi co de nghi tu truoc 16:00 (de nghi sau gio gom cho dot sau). */
+export async function tuGomTheoLich(env: Env, luc = nowVN()) {
+  if (!laGioTuGom(luc)) return null;
+  const db = env.DB, ngay = luc.slice(0, 10);
+  if (await db.prepare("SELECT 1 FROM dot_duyet WHERE cach_gom = 'lich' AND substr(gom_luc, 1, 10) = ?").bind(ngay).first()) return null;
+  if (!(await db.prepare("SELECT 1 FROM de_nghi_dt WHERE trang_thai = 'cho' AND dot IS NULL AND luc <= ? LIMIT 1").bind(`${ngay} 16:00:00`).first())) return null;
+  const kq = await gomDot(env, "Tự gom theo lịch", "lich", luc);
+  if (kq) await db.prepare("INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, sau) VALUES (?, 'Tự gom theo lịch', 'Gom đợt duyệt sửa DT', ?, ?)").bind(luc, kq.ma, JSON.stringify(kq)).run();
+  return kq;
+}
+
+/** Gui DVBH moi dong DA DUYET cua dot chua ghi (ca ky mo + ky da chot). Dung khi duyet va nut "Gui lai DVBH". */
+async function guiDvbhDot(env: Env, ma: string, nguoi: string): Promise<Record<string, unknown>> {
+  const db = env.DB;
+  const ds = (await db.prepare(`SELECT * FROM de_nghi_dt WHERE dot = ? AND trang_thai = 'da_duyet' AND gui_dvbh_luc IS NULL AND id_ca <> ''
+    AND (dt_sp <> goc_sp OR dt_lk <> goc_lk OR dt_dv <> goc_dv)`).bind(ma).all<any>()).results;
+  if (!ds.length) return { so_ca: 0 };
+  try {
+    const kq = await guiSuaDtDvbh(env, ds.map((d) => { const g = JSON.parse(d.gui_goc ?? "{}"); return { id: d.id_ca, dt_san_pham: d.dt_sp, dt_linh_kien: d.dt_lk, dt_dich_vu: d.dt_dv,
+      goc_san_pham: g.sp ?? 0, goc_linh_kien: g.lk ?? 0, goc_dich_vu: g.dv ?? 0, ly_do: `Mua LK: ${maSdt(d.id)} · ${ma}${d.ghi_chu ? `: ${d.ghi_chu}` : ""}`.slice(0, 500), nguoi: d.nguoi_xu_ly ?? nguoi }; }));
+    const xong = JSON.stringify([...kq.da_ghi, ...kq.khong_doi]), luc = nowVN();
+    await db.batch([
+      db.prepare("UPDATE de_nghi_dt SET gui_dvbh_luc = ? WHERE dot = ? AND trang_thai = 'da_duyet' AND id_ca IN (SELECT value FROM json_each(?))").bind(luc, ma, xong),
+      db.prepare("UPDATE ca_sua_dt SET gui_dvbh_luc = ?, gui_dvbh_nguoi = ? WHERE trang_thai = 'sua' AND id_ca IN (SELECT value FROM json_each(?))").bind(luc, `${nguoi} (${ma})`, xong),
+    ]);
+    const daXong = kq.da_ghi.length + kq.khong_doi.length;
+    return { so_ca: ds.length, da_ghi: kq.da_ghi.length, khong_doi: kq.khong_doi.length, chua_ghi: ds.length - daXong };
+  } catch (e) { return { so_ca: ds.length, loi: String((e as Error).message) }; }
 }
 
 export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
@@ -107,46 +145,64 @@ export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy)
     const duyet = ds.filter((d) => chon.has(d.id)), traVe = ds.filter((d) => !chon.has(d.id));
     const lyDo = String(b.ly_do_tra_ve ?? "").trim();
     if (traVe.length && !lyDo) return c.json({ error: "CAN_LY_DO_TRA_VE", so: traVe.length }, 400);
-    // ca thuoc ky da chot luc duyet: khong ghi ca_sua_dt (khoan dieu chinh — phan 12b) => tra ve
+    // Ky da chot (gom ca de nghi sua DT ma ky vua chot trong luc cho) => khoan dieu chinh o ky dang mo, KHONG ghi ca_sua_dt (chot lai se tinh 2 lan)
     const kyChot = new Set((await db.prepare("SELECT ky FROM ky WHERE trang_thai = 'da_chot'").all<{ ky: string }>()).results.map((x) => x.ky));
-    const ghi = duyet.filter((d) => !kyChot.has(d.ky)), chot = duyet.filter((d) => kyChot.has(d.ky));
-    const luc = nowVN(), stmts: D1PreparedStatement[] = [];
-    for (const d of ghi) {
-      const ca = await db.prepare("SELECT dt_sp, dt_lk, dt_dv FROM ca_dvbh WHERE id = ?").bind(d.id_ca).first<any>();
-      stmts.push(
-        db.prepare(`INSERT OR REPLACE INTO ca_sua_dt (id_ca, trang_thai, dt_sp, dt_lk, dt_dv, goc_sp, goc_lk, goc_dv, ghi_chu, nguoi, luc, gui_dvbh_luc, gui_dvbh_nguoi)
-          VALUES (?, 'sua', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)`).bind(d.id_ca, d.dt_sp, d.dt_lk, d.dt_dv, Number(ca?.dt_sp) || 0, Number(ca?.dt_lk) || 0, Number(ca?.dt_dv) || 0,
-          `${maSdt(d.id)} · ${dot.ma}${d.ghi_chu ? `: ${d.ghi_chu}` : ""}`.slice(0, 500), u.email, luc),
-        db.prepare("UPDATE de_nghi_dt SET trang_thai = 'da_duyet', nguoi_xu_ly = ?, xu_ly_luc = ? WHERE id = ?").bind(u.email, luc, d.id));
+    const luc = nowVN(), stmts: D1PreparedStatement[] = [], loi = new Map<number, string>(), khoanCua = new Map<number, { ky: string; so: number }>();
+    for (const d of duyet) {
+      const ca = d.id_ca ? await db.prepare("SELECT dt_sp, dt_lk, dt_dv FROM ca_dvbh WHERE id = ?").bind(d.id_ca).first<any>() : null;
+      const g = { sp: Number(ca?.dt_sp) || 0, lk: Number(ca?.dt_lk) || 0, dv: Number(ca?.dt_dv) || 0 };
+      const ghiChu = `${maSdt(d.id)} · ${dot.ma}${d.ghi_chu ? `: ${d.ghi_chu}` : ""}`.slice(0, 500);
+      if (d.loai === "khoan" || kyChot.has(d.ky)) {
+        const so = d.loai === "khoan" ? Number(d.khoan_so) || 0 : Number(d.tien_doi) || 0, kyGhi = await kyMoSau(db, d.ky);
+        const idKtv = await chuanIdKtv(db, d.id_ktv);
+        if (so && !idKtv) { loi.set(d.id, `KTV ${d.id_ktv ?? ""} chưa có trong danh mục`); continue; }
+        // chi ghi khi de nghi con 'cho' (2 nguoi bam cung luc khong sinh trung khoan)
+        const them = (ktv: string, n: number) => stmts.push(db.prepare(`INSERT INTO khoan_khac (loai, ky, id_ktv, so_tien, ngay, ghi_chu, tao_boi, tao_luc, de_nghi_id)
+          SELECT 'dieu_chinh', ?, ?, ?, NULL, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM de_nghi_dt WHERE id = ? AND trang_thai = 'cho')`).bind(kyGhi, ktv, n, ghiChu, u.email, luc, d.id, d.id));
+        if (so) { them(idKtv!, so); if (d.khoan_ktv_dung) them(d.khoan_ktv_dung, -so); khoanCua.set(d.id, { ky: kyGhi, so }); }
+        stmts.push(db.prepare("UPDATE de_nghi_dt SET khoan_so = ?, khoan_ky = ? WHERE id = ? AND trang_thai = 'cho'").bind(so, so ? kyGhi : null, d.id));
+      } else {
+        stmts.push(db.prepare(`INSERT OR REPLACE INTO ca_sua_dt (id_ca, trang_thai, dt_sp, dt_lk, dt_dv, goc_sp, goc_lk, goc_dv, ghi_chu, nguoi, luc, gui_dvbh_luc, gui_dvbh_nguoi)
+          VALUES (?, 'sua', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)`).bind(d.id_ca, d.dt_sp, d.dt_lk, d.dt_dv, g.sp, g.lk, g.dv, ghiChu, u.email, luc));
+      }
+      stmts.push(db.prepare("UPDATE de_nghi_dt SET trang_thai = 'da_duyet', nguoi_xu_ly = ?, xu_ly_luc = ?, gui_goc = ? WHERE id = ? AND trang_thai = 'cho'").bind(u.email, luc, JSON.stringify(g), d.id));
     }
-    for (const d of [...traVe, ...chot]) {
-      const lyD = chot.includes(d) ? "Kỳ của ca đã chốt — làm khoản điều chỉnh" : lyDo;
+    const ghi = duyet.filter((d) => !loi.has(d.id)), veLai = [...traVe, ...duyet.filter((d) => loi.has(d.id))];
+    const lyDoVe = (d: any) => loi.get(d.id) ?? lyDo;
+    for (const d of veLai) {
       // PA => tra ve tham dinh lai (de nghi 'tra_ve'); van phong => ve hang cho dot sau (giu 'cho', bo dot)
-      stmts.push(d.pa_id ? db.prepare("UPDATE de_nghi_dt SET trang_thai = 'tra_ve', nguoi_xu_ly = ?, xu_ly_luc = ?, ly_do_xu_ly = ? WHERE id = ?").bind(u.email, luc, lyD, d.id)
-        : db.prepare("UPDATE de_nghi_dt SET dot = NULL, tien_doi = NULL, ly_do_xu_ly = ? WHERE id = ?").bind(`Trả về từ ${dot.ma}: ${lyD}`, d.id));
+      stmts.push(d.pa_id ? db.prepare("UPDATE de_nghi_dt SET trang_thai = 'tra_ve', nguoi_xu_ly = ?, xu_ly_luc = ?, ly_do_xu_ly = ? WHERE id = ?").bind(u.email, luc, lyDoVe(d), d.id)
+        : db.prepare("UPDATE de_nghi_dt SET dot = NULL, tien_doi = NULL, ly_do_xu_ly = ? WHERE id = ?").bind(`Trả về từ ${dot.ma}: ${lyDoVe(d)}`, d.id));
     }
     if (stmts.length) await db.batch(stmts);
-    for (const d of ghi) if (d.pa_id) await paBuoc(db, d.pa_id, u, "P4", `Duyệt sửa DT (${dot.ma})`, `${maSdt(d.id)} · ca ${d.id_ca}: DT LK ${d.goc_lk} → ${d.dt_lk}`,
-      { tra_loi: `Đã duyệt sửa doanh thu ca ${d.id_ca}: DT linh kiện ${Number(d.goc_lk).toLocaleString("vi-VN")} → ${Number(d.dt_lk).toLocaleString("vi-VN")} (${dot.ma}).` });
-    for (const d of [...traVe, ...chot]) if (d.pa_id) await paBuoc(db, d.pa_id, u, "P2", `Trả về thẩm định lại (${dot.ma})`, chot.includes(d) ? "Kỳ của ca đã chốt" : lyDo);
-
-    // Gui DVBH ngay cho ca vua duyet (cong Gui DS sua DT dang chay). Loi => giu "Da duyet · chua ghi DVBH", gui lai o man Ca DT co van de.
-    let dvbh: Record<string, unknown> = { so_ca: 0 };
-    if (ghi.length) {
-      const sua = (await db.prepare("SELECT * FROM ca_sua_dt WHERE trang_thai = 'sua' AND id_ca IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ghi.map((d) => d.id_ca))).all<any>()).results;
-      try {
-        const kq = await guiSuaDtDvbh(c.env, sua.map((s) => ({ id: s.id_ca, dt_san_pham: s.dt_sp ?? 0, dt_linh_kien: s.dt_lk ?? 0, dt_dich_vu: s.dt_dv ?? 0,
-          goc_san_pham: s.goc_sp ?? 0, goc_linh_kien: s.goc_lk ?? 0, goc_dich_vu: s.goc_dv ?? 0, ly_do: `Mua LK: ${s.ghi_chu ?? ""}`, nguoi: u.email })));
-        const xong = [...kq.da_ghi, ...kq.khong_doi];
-        if (xong.length) await db.prepare("UPDATE ca_sua_dt SET gui_dvbh_luc = ?, gui_dvbh_nguoi = ? WHERE id_ca IN (SELECT value FROM json_each(?))").bind(nowVN(), `${u.email} (${dot.ma})`, JSON.stringify(xong)).run();
-        dvbh = { so_ca: sua.length, da_ghi: kq.da_ghi.length, khong_doi: kq.khong_doi.length, chua_ghi: sua.length - xong.length };
-      } catch (e) { dvbh = { so_ca: sua.length, loi: String((e as Error).message) }; }
+    const vn = (n: unknown) => Number(n).toLocaleString("vi-VN");
+    for (const d of ghi) if (d.pa_id) {
+      const k = khoanCua.get(d.id), mo = d.id_ca ? ` ca ${d.id_ca}` : d.pa_id ? ` phản ánh PA-${d.pa_id}` : "";
+      const tl = k ? `Đã duyệt khoản điều chỉnh${mo} (kỳ ${d.ky.slice(4)}/${d.ky.slice(0, 4)} đã chốt): tiền phải mua kỳ ${k.ky.slice(4)}/${k.ky.slice(0, 4)} ${k.so > 0 ? "tăng" : "giảm"} ${vn(Math.abs(k.so))} (${dot.ma}).`
+        : `Đã duyệt sửa doanh thu ca ${d.id_ca}: DT linh kiện ${vn(d.goc_lk)} → ${vn(d.dt_lk)} (${dot.ma}).`;
+      await paBuoc(db, d.pa_id, u, "P4", `${k ? "Duyệt khoản điều chỉnh" : "Duyệt sửa DT"} (${dot.ma})`, `${maSdt(d.id)}: ${k ? `${vn(k.so)} vào kỳ ${k.ky}` : `DT LK ${d.goc_lk} → ${d.dt_lk}`}`, { tra_loi: tl });
     }
-    const ketQua = { duyet: ghi.map((d) => maSdt(d.id)), tra_ve: traVe.map((d) => maSdt(d.id)), ky_chot: chot.map((d) => maSdt(d.id)), ly_do_tra_ve: lyDo || undefined, dvbh };
+    for (const d of veLai) if (d.pa_id) await paBuoc(db, d.pa_id, u, "P2", `Trả về thẩm định lại (${dot.ma})`, lyDoVe(d));
+
+    // Gui DVBH ngay cho ca vua duyet. Loi => "Da duyet · chua ghi DVBH", bam "Gui lai DVBH" o to trinh.
+    const dvbh = ghi.length ? await guiDvbhDot(c.env, dot.ma, u.email) : { so_ca: 0 };
+    const ketQua = { duyet: ghi.map((d) => maSdt(d.id)), tra_ve: veLai.map((d) => maSdt(d.id)), loi: [...loi].map(([id, l]) => `${maSdt(id)}: ${l}`),
+      khoan: [...khoanCua].map(([id, k]) => ({ sdt: maSdt(id), ...k })), ly_do_tra_ve: lyDo || undefined, dvbh };
     await db.prepare("UPDATE dot_duyet SET nguoi_duyet = ?, duyet_luc = ?, ket_qua = ? WHERE id = ?").bind(u.email, luc, JSON.stringify(ketQua), dot.id).run();
     await capNhatDot(db, dot.id);
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Duyệt đợt sửa DT", doi_tuong: dot.ma, sau: ketQua, ly_do: lyDo || null });
     return c.json({ ok: true, ...ketQua });
+  });
+
+  /** Gui lai DVBH cac dong da duyet chua ghi */
+  r.post("/dot-duyet/:id/gui-dvbh", async (c) => {
+    const db = c.env.DB, u = c.get("user"), dot = await docDot(db, Number(c.req.param("id")));
+    if (!dot) return c.json({ error: "KHONG_TIM_THAY" }, 404);
+    const dvbh = await guiDvbhDot(c.env, dot.ma, u.email);
+    if (!dvbh.so_ca) return c.json({ error: "KHONG_CON_CA_CHUA_GHI" }, 400);
+    await db.prepare("UPDATE dot_duyet SET ket_qua = ? WHERE id = ?").bind(JSON.stringify({ ...JSON.parse(dot.ket_qua ?? "{}"), dvbh }), dot.id).run();
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Gửi lại DVBH (đợt sửa DT)", doi_tuong: dot.ma, sau: dvbh });
+    return c.json({ ok: true, dvbh });
   });
 
   /** Tu choi cac dong (ly do bat buoc) => de nghi 'tu_choi', PA P5 */

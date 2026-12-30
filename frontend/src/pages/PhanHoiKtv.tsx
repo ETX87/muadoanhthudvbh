@@ -88,7 +88,7 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
   const qc = useQueryClient();
   const { suaTienVe } = useQuyen();
   const [tamPhieu, setTamPhieu] = useState<"sua" | "them" | null>(null);
-  const q = useQuery({ queryKey: ["phan-hoi-ct", id], queryFn: () => api.get<{ phan_anh: PaRow; log: any[]; ca: any; phieu: Phieu | null; ma_kt: { ma_kt: string; ten: string | null } | null; de_nghi: any[] }>(`/phan-hoi/${id}`) });
+  const q = useQuery({ queryKey: ["phan-hoi-ct", id], queryFn: () => api.get<{ phan_anh: PaRow; log: any[]; ca: any; phieu: Phieu | null; ma_kt: { ma_kt: string; ten: string | null } | null; de_nghi: any[]; ky_da_chot: boolean }>(`/phan-hoi/${id}`) });
   // Sai DT (phan 11): tham dinh dung = DE NGHI sua DT 3 so (SP / LK / DV) cho duyet - dien san so dang tinh, LK = so KTV bao
   const [dt, setDt] = useState<{ sp: string; lk: string; dv: string } | null>(null);
   const r = q.data?.phan_anh ?? hang, ca = q.data?.ca, phieu = q.data?.phieu;
@@ -98,6 +98,9 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
   const f0 = (n: unknown) => (n == null || n === "" ? "" : Number(n).toLocaleString("vi-VN"));
   const caSo = ca ? { sp: ca.sua_tt === "sua" ? ca.sua_sp : ca.dt_sp, lk: ca.sua_tt === "sua" ? ca.sua_lk : ca.dt_lk, dv: ca.sua_tt === "sua" ? ca.sua_dv : ca.dt_dv } : null;
   const dtF = dt ?? (caSo ? { sp: f0(caSo.sp), lk: f0(sdg.dt_lk ?? caSo.lk), dv: f0(caSo.dv) } : null);
+  // Ky da chot (phan 12b): tham dinh dung = khoan dieu chinh o ky dang mo; ca / phieu cua nguoi khac thi co the ghi KTV dung (nhan khoan nguoc dau)
+  const kyChot = !!q.data?.ky_da_chot, lamKhoan = kyChot && !["khac", "khac_ca"].includes(r.loai), coKtvDung = lamKhoan && ["khong_phai_ca_toi", "tien_ve_thua"].includes(r.loai);
+  const [ktvDung, setKtvDung] = useState("");
   const soN = (x: string) => Number(x.replace(/[^\d]/g, "") || 0);
   const daLuuPhieu = (moTa: string) => { setGhi((g) => g.trim() ? g : moTa); qc.invalidateQueries({ queryKey: ["phan-hoi-ct", id] }); qc.invalidateQueries({ queryKey: ["phan-hoi"] }); };
   const keySo = r.loai === "sai_dt" ? "dt_lk" : r.loai === "sai_tru_luong" ? "tru_luong" : "so_tien";
@@ -108,7 +111,7 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
         {quanTri && conMo && <button className="btn" style={{ color: "var(--coral-600, #d70015)" }} onClick={() => ghi.trim() ? lam(`/phan-hoi/${r.id}/tu-choi`, { ly_do: ghi }, "Đã từ chối") : toast("Ghi lý do từ chối vào ô Ghi chú / trả lời")}>Từ chối…</button>}
         <span style={{ flex: 1 }} />
         {nhap && mo && <button className="btn" onClick={() => ghi.trim() ? lam(`/phan-hoi/${r.id}/tham-dinh`, { ket_luan: "sai", ghi_chu: ghi }, "Đã ghi: không đúng → từ chối") : toast("Ghi nhận xét thẩm định")}>Thẩm định: không đúng</button>}
-        {nhap && mo && <button className="btn" onClick={() => ghi.trim() ? lam(`/phan-hoi/${r.id}/tham-dinh`, { ket_luan: "dung", ghi_chu: ghi, so_de_nghi: r.loai === "sai_dt" && dtF ? { dt_sp: soN(dtF.sp), dt_lk: soN(dtF.lk), dt_dv: soN(dtF.dv) } : soDn ? { [keySo]: Number(soDn.replace(/[^\d]/g, "")) } : undefined }, r.loai === "sai_dt" ? "Đã lập đề nghị sửa DT — chờ duyệt đợt" : "Đã thẩm định đúng → chờ duyệt") : toast("Ghi nhận xét thẩm định")}>Thẩm định: đúng</button>}
+        {nhap && mo && <button className="btn" onClick={() => ghi.trim() ? lam(`/phan-hoi/${r.id}/tham-dinh`, { ket_luan: "dung", ghi_chu: ghi, so_de_nghi: r.loai === "sai_dt" && dtF ? { dt_sp: soN(dtF.sp), dt_lk: soN(dtF.lk), dt_dv: soN(dtF.dv) } : coKtvDung && ktvDung.trim() ? { id_ktv_dung: ktvDung.trim() } : soDn ? { [keySo]: Number(soDn.replace(/[^\d]/g, "")) } : undefined }, lamKhoan ? "Đã lập khoản điều chỉnh — chờ duyệt đợt" : r.loai === "sai_dt" ? "Đã lập đề nghị sửa DT — chờ duyệt đợt" : "Đã thẩm định đúng → chờ duyệt") : toast("Ghi nhận xét thẩm định")}>Thẩm định: đúng</button>}
         {nhap && conMo && <button className="btn pri" onClick={() => ghi.trim() ? lam(`/phan-hoi/${r.id}/tra-loi`, { tra_loi: ghi }, "Đã trả lời KTV & đóng") : toast("Ghi câu trả lời")}>Trả lời KTV &amp; đóng</button>}
       </div>}>
       <LuongMoc ds={luongPa(r)} />
@@ -133,6 +136,9 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
           <input inputMode="numeric" style={{ textAlign: "right" }} value={dtF[k]} onChange={(e) => { const d = e.target.value.replace(/[^\d]/g, ""); setDt({ ...dtF, [k]: d ? Number(d).toLocaleString("vi-VN") : "" }); }} /></label>)}
         {mo && ["tien_ve_sai", "tien_ve_thieu", "sai_tru_luong"].includes(r.loai) && <label>Số đề nghị sau thẩm định (để trống = theo số KTV báo)
           <input inputMode="numeric" style={{ textAlign: "right" }} value={soDn} onChange={(e) => { const d = e.target.value.replace(/[^\d]/g, ""); setSoDn(d ? Number(d).toLocaleString("vi-VN") : ""); }} /></label>}
+        {mo && coKtvDung && <label>Mã KTV đúng (nếu biết — nhận khoản ngược dấu)
+          <input value={ktvDung} onChange={(e) => setKtvDung(e.target.value)} placeholder="Vd: toannv.mb" /></label>}
+        {mo && lamKhoan && <p className="ghichu" style={{ gridColumn: "1 / -1", margin: 0, color: "var(--cam, #ff9500)" }}>{kyNhan(r.ky)} đã chốt — “Thẩm định: đúng” sẽ lập <b>khoản điều chỉnh</b> ở kỳ đang mở (app tự tính số), chờ Quản trị duyệt trong đợt.</p>}
         <label style={{ gridColumn: "1 / -1" }}>Ghi chú thẩm định / câu trả lời KTV / lý do từ chối<textarea value={ghi} onChange={(e) => setGhi(e.target.value)}
           placeholder="Vd: Đúng theo phiếu sửa chữa — đề nghị DT LK 1.200.000" /></label>
       </div>}
@@ -154,8 +160,10 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
           ten_nv: q.data?.ma_kt?.ten ?? "", dien_giai: `KTV ${r.id_ktv} báo thiếu (PA-${r.id}): ${r.noi_dung}`.slice(0, 250) } : undefined} />}
       {!!q.data?.de_nghi?.length && <div className="ghichu" style={{ marginTop: 10 }}>{q.data.de_nghi.map((d) => <div key={d.id}>
         <b>SDT-{d.id}</b> · {({ cho: "⏳ Chờ duyệt", da_duyet: "✓ Đã duyệt", tra_ve: "↩ Trả về", tu_choi: "✕ Từ chối", huy: "Đã huỷ" } as Record<string, string>)[d.trang_thai] ?? d.trang_thai}
-        · ca {d.id_ca}: SP {tien(d.goc_sp)} → {tien(d.dt_sp)} · LK {tien(d.goc_lk)} → <b>{tien(d.dt_lk)}</b> · DV {tien(d.goc_dv)} → {tien(d.dt_dv)} · {d.nguoi}{d.ly_do_xu_ly ? ` — ${d.ly_do_xu_ly}` : ""}</div>)}</div>}
-      {r.trang_thai === "P3" && <p className="ghichu">Đã thẩm định đúng — chờ <b>đợt duyệt</b> của Quản trị (gom đợt trình duyệt: bản tới). Sửa DT / khoản điều chỉnh chỉ có hiệu lực sau khi duyệt.</p>}
+        {d.loai === "khoan" || d.khoan_ky ? <> · khoản điều chỉnh <b>{Number(d.khoan_so) > 0 ? "+" : "−"}{tien(Math.abs(Number(d.khoan_so)))}</b>{d.khoan_ky ? ` vào ${kyNhan(d.khoan_ky)}` : ""}{d.khoan_ktv_dung ? ` · ${d.khoan_ktv_dung} nhận ngược dấu` : ""}</> : null}
+        {d.id_ca ? <> · ca {d.id_ca}: SP {tien(d.goc_sp)} → {tien(d.dt_sp)} · LK {tien(d.goc_lk)} → <b>{tien(d.dt_lk)}</b> · DV {tien(d.goc_dv)} → {tien(d.dt_dv)}</> : null} · {d.nguoi}{d.ly_do_xu_ly ? ` — ${d.ly_do_xu_ly}` : ""}</div>)}</div>}
+      {r.trang_thai === "P3" && !q.data?.de_nghi?.some((d) => d.trang_thai === "cho") && <p className="ghichu">Đã thẩm định đúng — loại này không có đề nghị sửa số; xử lý xong thì trả lời KTV &amp; đóng.</p>}
+      {r.trang_thai === "P3" && q.data?.de_nghi?.some((d) => d.trang_thai === "cho") && <p className="ghichu">Đã thẩm định đúng — chờ <b>đợt duyệt</b> của Quản trị (menu Đợt duyệt sửa DT). Sửa DT / khoản điều chỉnh chỉ có hiệu lực sau khi duyệt.</p>}
       {ct && <div className="ghichu" style={{ marginTop: 12 }}><b>Nhật ký</b>
         {(q.data?.log ?? []).map((l, i) => <div key={i}>{gio(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.vai_tro ? ` (${l.vai_tro})` : ""}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
       </div>}

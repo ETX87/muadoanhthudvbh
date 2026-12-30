@@ -163,7 +163,7 @@ r.get("/ca-van-de", async (c) => {
   const ky = c.req.query("ky");
   if (!kyHopLe(ky)) return c.json({ error: "KY_SAI" }, 400);
   const [kq, canMua, dnRs] = await Promise.all([tinhKy(c.env.DB, ky, null), dsKtvCanMua(c.env.DB),
-    c.env.DB.prepare("SELECT * FROM de_nghi_dt WHERE trang_thai = 'cho' AND ky = ?").bind(ky).all<any>()]);
+    c.env.DB.prepare("SELECT * FROM de_nghi_dt WHERE trang_thai = 'cho' AND loai = 'sua_dt' AND ky = ?").bind(ky).all<any>()]);
   // de nghi sua DT dang cho duyet (phan 11) - ca co de nghi luon hien (ke ca ngoai DS "co van de", vd tu phan anh KTV)
   const deNghi = new Map<string, any>(dnRs.results.map((d) => [d.id_ca, d]));
   const tatCa = kq.ca.map((x) => ({ x, vd: vanDeCa(x) }));
@@ -687,6 +687,11 @@ r.post("/chot-ky", async (c) => {
   if (!coDuTruoc && truoc?.trang_thai !== "da_chot") return c.json({ error: "KY_TRUOC_CHUA_CHOT" }, 409);
   const kt = await kiemTraSua(db, b.ky, b.ly_do);
   if (!kt.ok) return c.json({ error: kt.loi }, 409);
+  // TDH-059 phan 12b: chot lai ky da co khoan dieu chinh (tu phan anh, ghi o ky sau) => sai lech do bi tinh 2 lan. Muon chot lai: xoa khoan do o Khoan tay truoc
+  if (kt.daChot) {
+    const kh = (await db.prepare("SELECT DISTINCT d.id FROM khoan_khac k JOIN de_nghi_dt d ON d.id = k.de_nghi_id WHERE d.ky = ? LIMIT 10").bind(b.ky).all<{ id: number }>()).results;
+    if (kh.length) return c.json({ error: "KY_CO_KHOAN_DIEU_CHINH", chi_tiet: kh.map((x) => maSdt(x.id)).join(", ") }, 409);
+  }
   const kq = await tinhKy(db, b.ky, null);
   const luc = nowVN(), ai = nguoi(c);
   const cu = kt.daChot ? (await db.prepare("SELECT SUM(no_chot) AS no, SUM(can_dat) AS dat FROM chot_ky_ktv WHERE ky = ?").bind(b.ky).first()) : null;

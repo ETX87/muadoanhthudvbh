@@ -10,11 +10,14 @@ app.onError((err, c) => { console.error(err); return c.json({ error: "INTERNAL_E
 app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 
 import { xuLyHangDoi } from "./lib/gmail";
+import { tuGomTheoLich } from "./routes/dotDuyet";
 
 // Cron moi phut: gui mail den han trong hang doi (routes/mail.ts, lib/gmail.ts)
 export default {
   fetch: app.fetch,
   async scheduled(_e: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(xuLyHangDoi(env).then((k) => { if (k.gui || k.loi) console.log("hang doi mail", JSON.stringify(k)); }).catch((e) => console.error("cron mail", e)));
+    // TDH-059 phan 12b: tu gom dot duyet sua DT 16:00 thu Sau + ngay 25
+    ctx.waitUntil(tuGomTheoLich(env).then((k) => { if (k) console.log("tu gom dot", k.ma, k.so_phieu); }).catch((e) => console.error("cron gom dot", e)));
   },
 };

@@ -94,8 +94,15 @@ SP / DV = số đang tính); kỳ của ca đã chốt ⇒ không lập đề ng
 **Đợt duyệt sửa DT** (menu Phản hồi KTV › Đợt duyệt sửa DT, bảng `dot_duyet`): Nhập liệu / Quản trị gom mọi đề nghị đang chờ chưa vào đợt ⇒ 1 tờ trình `ĐD-<yymm>-<nn>`,
 hạn duyệt 2 ngày làm việc; mỗi dòng tính tiền phải mua đổi = tỷ lệ (HN/HCM hoặc tỉnh) × (DT LK đề nghị − DT LK đang tính), ca không cần mua = 0; tổng tăng + |giảm|
 > 20.000.000đ ⇒ đợt cần thêm Giám đốc duyệt. **Quản trị** duyệt: dòng tick ⇒ ghi `ca_sua_dt` 'sua' (từ đây app tính số mới) + gửi DVBH qua cổng Gửi DS sửa DT + phản ánh
-P4 kèm câu trả lời; dòng bỏ tick ⇒ trả về (bắt buộc lý do — phản ánh về P2 thẩm định lại, đề nghị văn phòng về hàng chờ đợt sau); ca thuộc kỳ đã chốt lúc duyệt ⇒ tự trả về.
-Từ chối dòng (bắt buộc lý do) ⇒ phản ánh P5. Hết dòng chờ ⇒ đợt "xong". Gửi DVBH lỗi ⇒ ca giữ "Đã sửa · chưa gửi", gửi lại ở màn Ca DT có vấn đề.
+P4 kèm câu trả lời; dòng bỏ tick ⇒ trả về (bắt buộc lý do — phản ánh về P2 thẩm định lại, đề nghị văn phòng về hàng chờ đợt sau); ca / phiếu thuộc kỳ đã chốt ⇒ khoản điều chỉnh (dưới).
+Từ chối dòng (bắt buộc lý do) ⇒ phản ánh P5. Hết dòng chờ ⇒ đợt "xong". Gửi DVBH lỗi ⇒ bấm "Gửi lại DVBH" ở tờ trình
+(ca kỳ đang mở gửi lại được cả ở màn Ca DT có vấn đề). Cờ "cần Giám đốc" hiện chỉ báo, chưa chặn hiệu lực (phần 13). **Tự gom**: cron mỗi phút, 16:00–16:59 thứ Sáu và ngày 25, tối đa
+1 đợt tự động / ngày, chỉ khi có đề nghị lập trước 16:00.
+**Khoản điều chỉnh kỳ đã chốt** (`lib/khoanDieuChinh.ts`): phản ánh thẩm định đúng mà kỳ đã chốt ⇒ đề nghị loại `khoan`, duyệt trong đợt ⇒ ghi `khoan_khac` 'dieu_chinh' vào kỳ đang mở gần nhất
+(dương = phải mua thêm). Sai DT = tỷ lệ × (DT LK đúng − đã tính); B2B / có hoá đơn / không phải ca của tôi = − tiền phải mua của ca; tiền về thiếu = − số thiếu; tiền về thừa = + tiền phiếu
+đã tính; tiền về sai = đã tính − đúng; sai trừ lương = đã nhập − đúng. KTV đúng (ca / phiếu của người khác, nếu biết) nhận khoản ngược dấu. Đề nghị sửa DT mà kỳ bị chốt trong lúc chờ duyệt
+cũng thành khoản (số tính lúc gom). Không ghi `ca_sua_dt`, số chốt kỳ cũ giữ nguyên. Chống tính 2 lần: 1 ca / phiếu / kỳ trừ lương chỉ 1 khoản còn hiệu lực; chốt lại kỳ đang có khoản điều
+chỉnh ⇒ `KY_CO_KHOAN_DIEU_CHINH` (xoá khoản ở Khoản tay trước). Khoản tính ra 0đ ⇒ không lập, trả lời & đóng.
 DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import
 Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", giữ bản CRM gốc). Gửi kèm số DVBH lúc sửa (`goc_*`): DVBH thấy số hiện tại khác → **không ghi đè**
