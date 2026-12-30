@@ -80,6 +80,16 @@ huỷ SDT của PA, ca 1 huỷ SDT-2; từ chối PA ⇒ SDT-3 huỷ; Xác nhậ
 đang tính 200.000) ⇒ thẩm định đúng ⇒ màn Ca DT có vấn đề thẻ "chờ duyệt: 1", tấm ca ở mốc Duyệt, dòng ⏳ SDT-4 (từ PA-16). Phát hiện + sửa: văn phòng lập lại đề nghị
 trên ca có đề nghị từ PA làm mất liên kết PA ⇒ đề nghị mới giữ `pa_id` (kiểm: SDT-5 pa_id 16). Đã xoá dữ liệu thử.
 
+**Phần 12a — xong (30/12):** đợt duyệt sửa DT (BRD bước 5). Migration `0015` bảng `dot_duyet` + cột `de_nghi_dt.tien_doi`. Menu Phản hồi KTV › **Đợt duyệt sửa DT**:
+Nhập liệu / Quản trị "Gom đợt trình duyệt (N)" ⇒ tờ trình `ĐD-<yymm>-<nn>` (tiền phải mua đổi = tỷ lệ × chênh DT LK, ca không cần mua = 0; tổng |đổi| > 20 triệu ⇒ cờ cần
+Giám đốc; hạn duyệt 2 ngày làm việc). Quản trị mở tờ trình: luồng Gom → Duyệt → Ghi DVBH → Trả lời KTV, bảng đề nghị mặc định tick; "Duyệt N dòng ⇒ ghi DVBH" — dòng tick ghi
+`ca_sua_dt` 'sua' (lúc này mới đổi số tính) + gửi DVBH ngay + phản ánh P4 kèm câu trả lời; dòng bỏ tick = trả về (bắt buộc lý do: phản ánh về P2, đề nghị văn phòng về hàng
+chờ đợt sau); ca thuộc kỳ đã chốt tự trả về; "Từ chối dòng đã tick" (lý do) ⇒ phản ánh P5. DVBH lỗi ⇒ báo rõ, ca giữ "Đã sửa · chưa gửi" (gửi lại ở Ca DT có vấn đề).
+Kiểm thử local: gom rỗng ⇒ 400; 1 đề nghị văn phòng (857.000 ⇒ 500.000) + 1 từ PA-17 (250.000 ⇒ 100.000) ⇒ Nhập liệu gom ĐD-2612-01, giảm 281.385 (= 198.135 + 83.250);
+Nhập liệu duyệt ⇒ 403; trả về thiếu lý do ⇒ 400; duyệt SDT-1 + trả về SDT-2 ⇒ ca 1 tính DT LK 500.000, cần mua 475.635 ⇒ 277.500, PA-17 về P2, DVBH báo
+`CHUA_CO_KHOA_DVBH` (máy local không có khoá), đợt "xong"; duyệt lại ⇒ 409; thẩm định lại PA-17 ⇒ gom ĐD-2612-02 ⇒ từ chối thiếu lý do 400, có lý do ⇒ PA-17 P5 + lý do.
+Trình duyệt: tờ trình luồng 4 mốc, bảng trạng thái dòng. Đã xoá dữ liệu thử. Còn 12b: khoản điều chỉnh kỳ đã chốt + lịch tự gom.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

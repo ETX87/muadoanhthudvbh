@@ -87,6 +87,10 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   giữ `pa_id` cũ khi văn phòng lập lại, `huyDeNghiDt` theo ca (chỉ văn phòng) / theo PA, `maSdt`). `/ca-van-de/xu-ly` 'sua' ⇒ đề nghị (trả `de_nghi`), 'dung' / 'bo' bỏ qua
   ca 'sua' (`bo_qua_da_sua`) + huỷ đề nghị văn phòng; `/ca-van-de` trả `de_nghi` (đang chờ) mỗi ca. `thamDinh` sai_dt + kỳ mở ⇒ tạo đề nghị từ `so_dung` ∪ `so_de_nghi`
   (`dt_sp/dt_lk/dt_dv`); `tra-loi` / `tu-choi` huỷ đề nghị của PA; `GET /phan-hoi/:id` trả `de_nghi[]`. FE `CaVanDe.tsx` (TT 'de_nghi'), `PhanHoiKtv.tsx` 3 ô DT.
+- Phần 12a (30/12): migration `0015_dot_duyet.sql`; `routes/dotDuyet.ts` (`dangKyDotDuyet`, `gomDot(env, nguoi, "tay"|"lich")` export cho lịch 12b, `NGUONG_GD`):
+  `GET /dot-duyet` {cho_gom, rows}, `GET /dot-duyet/:id` {dot, rows}, `POST /dot-duyet/gom`, `POST /dot-duyet/:id/duyet {ids, ly_do_tra_ve}`, `POST /dot-duyet/:id/tu-choi {ids, ly_do}`
+  (2 đường cuối trong `CAN_QUAN_TRI`). Duyệt: `ca_sua_dt` ghi chú `SDT-n · ĐD-…: …`, gửi `guiSuaDtDvbh` ngay, `gui_dvbh_nguoi` = `email (ĐD-…)`; `dot_duyet.ket_qua` JSON.
+  Mã lỗi `KHONG_CO_DE_NGHI_CHO_GOM`, `DOT_DA_XU_LY`, `CAN_LY_DO_TRA_VE`, `KHONG_CO_DONG_CHO`. FE `pages/DotDuyet.tsx` (route `/dot-duyet`, NAV "Đợt duyệt sửa DT").
 
 ## Gửi mail nhân viên (2026-12-20)
 

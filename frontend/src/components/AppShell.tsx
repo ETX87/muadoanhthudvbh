@@ -45,6 +45,7 @@ export const NAV: MucGoc[] = [
   // Phan hoi KTV (TDH-059 phan 9): phan anh cua KTV / GS gui tu cong KTV — so do = moi + qua han
   { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", con: [
     { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", dem: "phan_hoi" },
+    { to: "/dot-duyet", label: "Đợt duyệt sửa DT", icon: "clipboard" },   // phan 12
   ] },
 ];
 

@@ -91,6 +91,11 @@ Mỗi ca tối đa 1 đề nghị đang chờ (lập lại = đề nghị cũ ch
 luôn hiện trên màn (kể cả không "có vấn đề"), trạng thái "Đề nghị sửa · chờ duyệt". Xác nhận đúng / Bỏ xử lý: huỷ đề nghị văn phòng đang chờ; **bỏ qua ca đã sửa**
 (đổi số ca đã sửa phải qua đề nghị). Phản ánh "Sai doanh thu" thẩm định đúng (văn phòng hoặc GS) ⇒ tự lập đề nghị gắn PA (3 số SP / LK / DV, mặc định LK = số KTV báo,
 SP / DV = số đang tính); kỳ của ca đã chốt ⇒ không lập đề nghị (khoản điều chỉnh ở đợt duyệt). PA bị từ chối / trả lời & đóng ⇒ huỷ đề nghị đang chờ của PA.
+**Đợt duyệt sửa DT** (menu Phản hồi KTV › Đợt duyệt sửa DT, bảng `dot_duyet`): Nhập liệu / Quản trị gom mọi đề nghị đang chờ chưa vào đợt ⇒ 1 tờ trình `ĐD-<yymm>-<nn>`,
+hạn duyệt 2 ngày làm việc; mỗi dòng tính tiền phải mua đổi = tỷ lệ (HN/HCM hoặc tỉnh) × (DT LK đề nghị − DT LK đang tính), ca không cần mua = 0; tổng tăng + |giảm|
+> 20.000.000đ ⇒ đợt cần thêm Giám đốc duyệt. **Quản trị** duyệt: dòng tick ⇒ ghi `ca_sua_dt` 'sua' (từ đây app tính số mới) + gửi DVBH qua cổng Gửi DS sửa DT + phản ánh
+P4 kèm câu trả lời; dòng bỏ tick ⇒ trả về (bắt buộc lý do — phản ánh về P2 thẩm định lại, đề nghị văn phòng về hàng chờ đợt sau); ca thuộc kỳ đã chốt lúc duyệt ⇒ tự trả về.
+Từ chối dòng (bắt buộc lý do) ⇒ phản ánh P5. Hết dòng chờ ⇒ đợt "xong". Gửi DVBH lỗi ⇒ ca giữ "Đã sửa · chưa gửi", gửi lại ở màn Ca DT có vấn đề.
 DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import
 Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", giữ bản CRM gốc). Gửi kèm số DVBH lúc sửa (`goc_*`): DVBH thấy số hiện tại khác → **không ghi đè**
