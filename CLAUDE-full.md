@@ -65,6 +65,13 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `quaHanPhanAnh` (kỳ đã chốt + đã có mail `bao_cao_ky` da_gui cho KTV ⇒ hạn = MIN(gui_luc) + 5 ngày làm việc), `POST /toi/phan-anh` (phạm vi; sai_dt trên ca B2B / có HĐ ⇒
   `SAI_DT_KHONG_DOI_TIEN_MUA`; phiếu: id_ktv qua `ma_ke_toan`; chung: `id_ktv` bắt buộc khi phạm vi > 1; trùng đối tượng đang mở ⇒ bổ sung), `GET /toi/phan-anh`,
   `GET /toi/phan-anh/:id` (+ log). `dangKyToi(r, ghiNhatKy)`.
+- Phần 8a (30/12): ảnh Google Drive chép từ app Linh kiện — migration `0013_anh_drive.sql` (`google_drive_oauth`, `anh_upload_ngay`, `phan_anh.anh`), `lib/googleDrive.ts`
+  (`uploadPublicImage`, multipart/related thủ công, permission anyone-reader, link `drive.google.com/thumbnail?id=…&sz=w1000`), `lib/anhUpload.ts` (`nhanAnhTaiLen`,
+  `laAnhThat` chữ ký đầu file, `laUrlAnhDrive`, hạn mức nguyên tử INSERT … ON CONFLICT … WHERE so_luong < ? RETURNING), `routes/drive.ts` (`/drive/trang-thai`,
+  `/drive/ket-noi`, `/drive/callback` — Admin; scope `drive.file openid email`; redirect `${origin}/api/drive/callback`), `POST /toi/anh`, `/toi/phan-anh` nhận `anh[]`.
+  FE TaiKhoan: thẻ "Kho ảnh Google Drive". **Đăng nhập dùng chung OAuth Client app Linh kiện** (chốt): hiện app này dùng client KHÁC (so mã băm khoá trong kho);
+  đổi khi deploy (phần 16): (1) thêm vào OAuth Client Linh kiện 3 redirect `…/api/auth/callback`, `…/api/gmail/callback`, `…/api/drive/callback`; (2) `dat-khoa
+  muadoanhthudvbh GOOGLE_CLIENT_ID / SECRET` = giá trị của Linh kiện; (3) Quản trị kết nối lại hộp thư Gmail (refresh token gắn client cũ) + kết nối Drive.
 
 ## Gửi mail nhân viên (2026-12-20)
 

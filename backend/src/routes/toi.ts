@@ -10,6 +10,7 @@ import type { Env } from "../types";
 import { phamViKtv } from "../middleware/session";
 import { kyHopLe, khoangDoanhThu, khoangTienVe, nowVN } from "../lib/ky";
 import { tinhKy, type DongKtv } from "../lib/tinh";
+import { laUrlAnhDrive, nhanAnhTaiLen } from "../lib/anhUpload";
 
 type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
@@ -125,7 +126,9 @@ export function dangKyToi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
    * Pham vi chan o may chu; han phan anh theo quaHanPhanAnh; 1 phan anh dang mo / doi tuong => gui lai = BO SUNG vao phan anh cu.
    */
   r.post("/toi/phan-anh", async (c) => {
-    const b = await c.req.json<{ loai: string; id_ca?: string; so_ct?: string; dong?: number; id_ktv?: string; ky?: string; so_dung?: Record<string, unknown>; noi_dung?: string }>();
+    const b = await c.req.json<{ loai: string; id_ca?: string; so_ct?: string; dong?: number; id_ktv?: string; ky?: string; so_dung?: Record<string, unknown>; noi_dung?: string; anh?: unknown[] }>();
+    // anh: CHI link Drive do /toi/anh tra ve, toi da 5
+    const anhMoi = (Array.isArray(b.anh) ? b.anh : []).filter(laUrlAnhDrive).slice(0, 5);
     const loai = LOAI_PA[b.loai];
     if (!loai) return c.json({ error: "LOAI_SAI" }, 400);
     const noiDung = String(b.noi_dung ?? "").trim().slice(0, 2000);
@@ -161,30 +164,39 @@ export function dangKyToi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
     const soDung = b.so_dung && typeof b.so_dung === "object" ? JSON.stringify(Object.fromEntries(Object.entries(b.so_dung).slice(0, 10).map(([k, v]) => [k.slice(0, 30), typeof v === "number" ? v : String(v).slice(0, 100)]))) : null;
     const luc = nowVN(), guiThay = u.vai_tro === "GS" ? 1 : 0;
     // da co phan anh DANG MO cung doi tuong + cung loai => bo sung (khong tao trung)
-    const cu = await db.prepare(`SELECT id, noi_dung, trang_thai FROM phan_anh WHERE id_ktv = ? AND loai = ? AND trang_thai IN ('P1','P2','P3')
+    const cu = await db.prepare(`SELECT id, noi_dung, trang_thai, anh FROM phan_anh WHERE id_ktv = ? AND loai = ? AND trang_thai IN ('P1','P2','P3')
         AND COALESCE(id_ca,'') = ? AND COALESCE(so_ct,'') = ? AND COALESCE(dong,0) = ? AND ky = ? ORDER BY id DESC LIMIT 1`)
       .bind(idKtv, b.loai, loai.nhom === "ca" ? String(b.id_ca).trim() : "", loai.nhom === "phieu" ? String(b.so_ct).trim() : "", loai.nhom === "phieu" ? Number(b.dong) || 1 : 0, ky).first<any>();
     let id: number;
     if (cu) {
       id = cu.id;
       const moi = `${cu.noi_dung}\n[Bổ sung ${luc.slice(8, 10)}/${luc.slice(5, 7)} ${luc.slice(11, 16)} · ${u.email}] ${noiDung}`;
+      const anhCu: string[] = (() => { try { return JSON.parse(cu.anh ?? "[]"); } catch { return []; } })();
+      const anhGop = [...new Set([...anhCu, ...anhMoi])].slice(0, 10);
       await db.batch([
-        db.prepare("UPDATE phan_anh SET noi_dung = ?, so_dung = COALESCE(?, so_dung), cap_nhat_luc = ? WHERE id = ?").bind(moi, soDung, luc, id),
+        db.prepare("UPDATE phan_anh SET noi_dung = ?, so_dung = COALESCE(?, so_dung), anh = ?, cap_nhat_luc = ? WHERE id = ?").bind(moi, soDung, anhGop.length ? JSON.stringify(anhGop) : null, luc, id),
         db.prepare("INSERT INTO phan_anh_log (phan_anh_id, luc, nguoi, vai_tro, hanh_dong, sau, ghi_chu) VALUES (?, ?, ?, ?, 'Bổ sung', ?, ?)").bind(id, luc, u.email, u.vai_tro, soDung, noiDung),
       ]);
     } else {
       const han = congNgayLamViec(luc, 2);
-      const rs = await db.prepare(`INSERT INTO phan_anh (ky, id_ktv, loai, id_ca, so_ct, dong, so_dung, noi_dung, nguoi_gui, vai_tro_gui, gui_thay, gui_luc, han_tra_loi, cap_nhat_luc)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`)
+      const rs = await db.prepare(`INSERT INTO phan_anh (ky, id_ktv, loai, id_ca, so_ct, dong, so_dung, noi_dung, nguoi_gui, vai_tro_gui, gui_thay, gui_luc, han_tra_loi, cap_nhat_luc, anh)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`)
         .bind(ky, idKtv, b.loai, loai.nhom === "ca" ? String(b.id_ca).trim() : null, loai.nhom === "phieu" ? String(b.so_ct).trim() : null,
-          loai.nhom === "phieu" ? Number(b.dong) || 1 : null, soDung, noiDung, u.email, u.vai_tro, guiThay, luc, han, luc).first<{ id: number }>();
+          loai.nhom === "phieu" ? Number(b.dong) || 1 : null, soDung, noiDung, u.email, u.vai_tro, guiThay, luc, han, luc, anhMoi.length ? JSON.stringify(anhMoi) : null).first<{ id: number }>();
       id = rs!.id;
       await db.prepare("INSERT INTO phan_anh_log (phan_anh_id, luc, nguoi, vai_tro, hanh_dong, sau, ghi_chu) VALUES (?, ?, ?, ?, ?, ?, ?)")
         .bind(id, luc, u.email, u.vai_tro, guiThay ? "Gửi (GS gửi thay KTV)" : "Gửi", soDung, noiDung).run();
     }
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: cu ? "Bổ sung phản ánh" : "Gửi phản ánh", doi_tuong: `PA-${id} · ${idKtv} · ${doiTuong}`, ky,
-      sau: { loai: b.loai, so_dung: soDung ? JSON.parse(soDung) : null, gui_thay: !!guiThay }, ly_do: noiDung });
+      sau: { loai: b.loai, so_dung: soDung ? JSON.parse(soDung) : null, gui_thay: !!guiThay, so_anh: anhMoi.length }, ly_do: noiDung });
     return c.json({ ok: true, id, bo_sung: !!cu });
+  });
+
+  /** Tai 1 anh kem phan anh (body = binary anh). Tra { url } (link Drive cong khai theo link) de gui kem POST /toi/phan-anh. */
+  r.post("/toi/anh", async (c) => {
+    const kq = await nhanAnhTaiLen(c, (ext) => `pa-${c.get("user").email.split("@")[0]}-${Date.now()}.${ext}`);
+    if (kq instanceof Response) return kq;
+    return c.json({ ok: true, url: kq.url });
   });
 
   /** Danh sach phan anh trong pham vi (?ky tuy chon, ?id_ktv loc them) */

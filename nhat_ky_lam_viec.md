@@ -9,7 +9,7 @@
   phía máy chủ; KTV đăng nhập tự gắn theo Gmail danh bạ Linh kiện · (2) màn Tài khoản: vai trò mới, gán tay mã KTV / khu vực GS · (3) Kế toán: quyền tiền về + import MISA,
   lý do bắt buộc khi sửa tiền về, mọi thao tác ghi ghi kèm vai trò.
 - **B. Màn KTV / GS:** (4) API "của tôi" (tổng quan kỳ, ca, phiếu thu) có phạm vi · (5) giao diện Cổng KTV máy tính + điện thoại · (6) GS: bảng tổng khu vực + chọn KTV.
-- **C. Phản ánh:** (7) bảng phản ánh + nhật ký, API gửi (theo ca, theo phiếu thu, chung), hạn phản ánh · (8) giao diện gửi + Phản ánh của tôi (GS gửi thay) ·
+- **C. Phản ánh:** (7) bảng phản ánh + nhật ký, API gửi (theo ca, theo phiếu thu, chung), hạn phản ánh · (8a) ảnh Google Drive · (8b) giao diện gửi kèm ảnh + Phản ánh của tôi (GS gửi thay) ·
   (9) menu Phản hồi KTV (tiếp nhận, GS thẩm định, từ chối, trả lời) · (10) Kế toán xử lý phản ánh tiền về.
 - **D. Đợt duyệt sửa DT:** (11) sửa DT thành đề nghị chờ duyệt · (12) gom đợt (nút + lịch T6 16:00 / ngày 25) + tờ trình đợt (tick, trả về, từ chối, khoản điều chỉnh, ghi DVBH) ·
   (13) nối App Nhiệm vụ EO (cần BOD cấp khoá) — 1 dòng thẩm định / người, 1 việc / đợt, Giám đốc khi đợt > 20 triệu.
@@ -40,6 +40,12 @@ theo phiếu thu (tiền về sai / thừa), chung (tiền về thiếu, sai tr�
 mail Báo cáo kỳ); hạn trả lời 2 ngày làm việc; xem danh sách + chi tiết có nhật ký. Ngày làm việc chỉ bỏ Chủ nhật (chưa có danh mục ngày lễ). Ảnh đính kèm chưa làm
 (cần nơi lưu ảnh — hỏi chủ hệ thống khi làm giao diện phần 8). Kiểm thử: typecheck; local 11 tình huống (gửi, bổ sung, ngoài phạm vi, phiếu thừa, thiếu tiền về, loại sai,
 nội dung rỗng, GS gửi thay, GS chưa chọn KTV, quá hạn ⇒ 409 hạn 07/12, chưa gửi báo cáo kỳ ⇒ vẫn được). Đã xoá dữ liệu thử, trả kỳ 11 local về như cũ.
+
+**Phần 8a — xong (30/12):** yêu cầu (nguyên văn) "có kèm ảnh, tham khảo cách thêm ảnh ở app linh kiện => dùng chung màn Oauth đăng nhập bên linh kiện app".
+Ảnh lưu Google Drive như app Linh kiện (không tạo tài nguyên Cloudflare mới): migration `0013`, Quản trị kết nối Drive ở Tài khoản & phân quyền, API tải ảnh (kiểm đúng là
+ảnh, ≤ 10 MB, hạn mức / ngày), phản ánh nhận tối đa 5 link Drive. Đăng nhập dùng chung OAuth app Linh kiện: kiểm thấy app này đang dùng client khác ⇒ chuyển khi deploy
+(cần thêm 3 đường dẫn trả về vào OAuth Client Linh kiện + kết nối lại Gmail). Kiểm thử: typecheck + build; local: KTV không kết nối Drive được, file giả / SVG bị từ chối,
+PNG thật khi chưa kết nối ⇒ báo rõ + trả lượt, link ảnh ngoài / javascript: bị loại. Chưa thử tải ảnh thật lên Drive (cần OAuth thật). Đã xoá dữ liệu thử.
 
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).

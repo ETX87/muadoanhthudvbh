@@ -60,6 +60,9 @@ của KTV đó). GS chọn KTV (chọn nhiều) trên thanh trên, giữ qua cá
 kỳ đã chốt được tới hết 5 ngày làm việc kể từ lần đầu gửi mail Báo cáo kỳ cho KTV đó (chưa gửi ⇒ vẫn được); quá hạn ⇒ `QUA_HAN_PHAN_ANH`. Sai DT trên ca B2B /
 có hoá đơn không nhận (không đổi tiền mua). Cùng đối tượng + loại đang mở ⇒ gửi lại là **bổ sung** vào phản ánh cũ. Trạng thái P1 Mới → P2 Đang thẩm định →
 P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả lời = 2 ngày làm việc. Ngày làm việc hiện chỉ bỏ Chủ nhật.
+**Ảnh kèm phản ánh** (cùng cách app Linh kiện, không dùng R2): lưu Google Drive của 1 tài khoản công ty Quản trị kết nối (Tài khoản & phân quyền › Kho ảnh Google Drive;
+quyền chỉ file app tạo, thư mục riêng, chia sẻ theo link). Tải từng ảnh `POST /api/toi/anh` (≤ 10 MB, kiểm nội dung đúng là ảnh JPG / PNG / WEBP / GIF / HEIC, không SVG;
+KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn; lỗi thì trả lượt). Phản ánh lưu tối đa 5 link (bổ sung gộp tối đa 10), chỉ nhận link Drive.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.

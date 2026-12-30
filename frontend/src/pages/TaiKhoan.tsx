@@ -23,6 +23,8 @@ export default function TaiKhoan() {
   const toast = useToast();
   const [sua, setSua] = useState<null | { moi: boolean; gt: Form }>(null);
   const moSua = (moi: boolean, gt: Partial<TK>) => setSua({ moi, gt: { ...gt, ds_ktv: mang(gt.id_ktv), ds_kv: mang(gt.khu_vuc_gs) } });
+  // Kho anh Google Drive (TDH-059 phan 8a): Quan tri ket noi 1 lan - anh KTV dinh kem phan anh luu o day
+  const drive = useQuery({ queryKey: ["drive-tt"], queryFn: () => api.get<{ ket_noi: boolean; can_ket_noi_lai?: boolean; google_email?: string; ket_noi_boi?: string; ket_noi_luc?: string }>("/drive/trang-thai") });
   const db = useQuery({ queryKey: ["tai-khoan-danh-ba"], queryFn: () => api.get<DanhBa>("/tai-khoan/danh-ba"), enabled: !!sua, staleTime: 10 * 60_000 });
   const q = useQuery({ queryKey: ["tai-khoan"], queryFn: () => api.get<{ rows: TK[] }>("/tai-khoan") });
   const choDuyet = (q.data?.rows ?? []).filter((x) => x.trang_thai_duyet === "Cho duyet").length;
@@ -48,6 +50,14 @@ export default function TaiKhoan() {
         <b> GS</b>: cổng KTV cho mọi KTV khu vực phụ trách. <b>KTV</b>: cổng KTV của mình — Gmail khớp danh bạ app Linh kiện thì <b>tự vào</b> (cột “Tự gắn”).
         Người khác đăng nhập Google lần đầu ở trạng thái <b>Chờ duyệt</b> cho tới khi Quản trị cấp vai trò. Mọi thay đổi ghi nhật ký.
       </p>
+      <div className="card" style={{ padding: "10px 14px", margin: "0 0 10px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <b>Kho ảnh Google Drive</b>
+        {drive.data?.ket_noi ? <span className="badge b-ok">Đã kết nối · {drive.data.google_email}</span>
+          : <span className="badge b-warn">{drive.data?.can_ket_noi_lai ? "Cần kết nối lại" : "Chưa kết nối"}</span>}
+        <span className="muted" style={{ fontSize: 12.5 }}>Ảnh KTV / GS đính kèm phản ánh lưu ở thư mục riêng của app, chia sẻ theo link.</span>
+        <span style={{ flex: 1 }} />
+        <a className="btn" href="/api/drive/ket-noi">{drive.data?.ket_noi ? "Kết nối lại" : "Kết nối Google Drive"}</a>
+      </div>
       <BangDemo id="tai-khoan" dong={q.data?.rows ?? []} tieuDe="Tài khoản" khoa={(r) => r.email} bam={(r) => moSua(false, r)}
         cot={[
           { k: "email", l: "Email", t: "text", m: "title", r: (r) => <>{r.email}{r.email === me?.email && <span className="muted"> (bạn)</span>}</> },
