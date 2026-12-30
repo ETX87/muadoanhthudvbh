@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi } from "../gd/Khoi";
 import { TamTruot, useThanhTren } from "../gd/ThanhTren";
+import { NhacEo, type DemEo } from "../components/EoDt";
 import { ThanhViec } from "../components/ThanhViec";
 import { MaCaDvbh } from "../components/MoCaDvbh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
@@ -20,7 +21,7 @@ export interface DongKtv {
 interface TongHopRes {
   ky: string; trang_thai: string; khoang_dt: [string, string]; khoang_tv: [string, string]; nguon_du_kt: string;
   ktv: DongKtv[]; so_ca: number; dem_ca: Record<string, number>; dem_tien_ve: Record<string, { n: number; tien: number }>;
-  lan_chay: { loai: string; luc: string }[];
+  lan_chay: { loai: string; luc: string }[]; eo?: DemEo;
 }
 const soCls = (n: number) => (n > 0 ? "so-duong" : n < 0 ? "so-am" : "");
 const NGUON_DU: Record<string, string> = { nhap_tay: "nhập tay (Excel chốt kỳ trước)", chot_ky_truoc: "chốt kỳ trước trong app", khong_co: "chưa có — coi là 0" };
@@ -76,6 +77,7 @@ export default function TongHop() {
         </div>
         <div className="muted" style={{ fontSize: 12.5, margin: "0 2px 10px" }}>
           {kyNhan(ky)} · Đồng bộ DVBH gần nhất: {lanCuoi("dong_bo") ?? lanCuoi("import_dvbh") ?? "chưa"} · Import MISA gần nhất: {lanCuoi("import_misa") ?? "chưa"}
+          {!!d?.eo && !!(d.eo.chua_gui + d.eo.cho_eo + d.eo.khong_duyet) && <> · <NhacEo d={d.eo} /></>}
           {soCao > 0 && <> · <a className="lnk" style={{ color: "var(--coral-600)" }} onClick={() => nav(`/nhac-nho?${thamSo(ky, den)}`)}>⚠ {soCao} dữ liệu chưa khai báo đủ — xem Nhắc nhở</a></>}
           {(tv.chua_ma?.n ?? 0) > 0 && <> · <a className="lnk" onClick={() => nav(`/tien-ve?${thamSo(ky, den)}`)}>⚠ {tv.chua_ma!.n} phiếu mua LK chưa có mã kế toán</a></>}
         </div>

@@ -231,7 +231,7 @@ export function PhanAnhCuaToi() {
   const luong = (r: PhanAnhRow): MocLuong[] => {
     // moc dang cho: P1 / P2 = Tham dinh (B2), P3 = Duyet (B3), P4 / P5 = xong het; moc Gui luon da qua
     const i = r.trang_thai === "P3" ? 2 : r.trang_thai === "P4" || r.trang_thai === "P5" ? 4 : 1;
-    const ten = ["Gửi", "Thẩm định", "Duyệt", r.trang_thai === "P5" ? "Từ chối" : "Trả lời"];
+    const ten = ["Gửi", "Thẩm định", "Áp dụng", r.trang_thai === "P5" ? "Từ chối" : "Trả lời"];
     return ten.map((l, j) => ({ k: `B${j + 1}`, l, tt: j < i ? "done" : j === i ? "cur" : "",
       ngay: j === 0 ? gioNgan(r.gui_luc) : j === 3 && r.xu_ly_luc ? gioNgan(r.xu_ly_luc) : j === i && r.han_tra_loi ? ngayDu(r.han_tra_loi) : undefined,
       tip: j === 0 ? `Gửi ${gioNgan(r.gui_luc)} · ${r.nguoi_gui}` : j === i && r.han_tra_loi ? `Hạn văn phòng trả lời ${ngayDu(r.han_tra_loi)}` : undefined }));
@@ -259,7 +259,7 @@ function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong:
   const gsThamDinh = me?.vai_tro === "GS" && ["P1", "P2"].includes(r.trang_thai);
   const thamDinh = async (ket_luan: "dung" | "sai") => {
     if (!ghiTd.trim()) return toast("Ghi nhận xét thẩm định");
-    try { await api.post(`/toi/phan-anh/${r.id}/tham-dinh`, { ket_luan, ghi_chu: ghiTd }); toast(ket_luan === "dung" ? "Đã thẩm định đúng → chờ duyệt" : "Đã ghi không đúng → từ chối");
+    try { await api.post(`/toi/phan-anh/${r.id}/tham-dinh`, { ket_luan, ghi_chu: ghiTd }); toast(ket_luan === "dung" ? "Đã xác nhận đúng → văn phòng sẽ áp dụng" : "Đã ghi không đúng → từ chối");
       qc.invalidateQueries({ queryKey: ["toi-pa"] }); onClose(); } catch (e) { toast(loiVN(e)); }
   };
   const log = useQuery({ queryKey: ["toi-pa-ct", r.id], queryFn: () => api.get<{ log: { luc: string; nguoi: string; vai_tro: string | null; hanh_dong: string; ghi_chu: string | null }[] }>(`/toi/phan-anh/${r.id}`), enabled: ct });

@@ -5,6 +5,7 @@ import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { KhoiLichSu } from "../components/LichSu";
+import { EO_NHAN, eoTip, NhanEo, type EoCa } from "../components/EoDt";
 import { ThanhViec } from "../components/ThanhViec";
 import { MaCaDvbh, NutMoCaDvbh } from "../components/MoCaDvbh";
 import { ThongTinOdoo } from "../components/ThongTinOdoo";
@@ -17,22 +18,20 @@ import { ngayDu, tien, useKy } from "../lib/ky";
  * CHI KTV thuoc DS can mua (nhom thuoc "nhom phai mua"); ca da sua DT van hien.
  * Bam 1 ca -> sua DT (app dung so moi de tinh, giu qua dong bo) hoac xac nhan DT dung. DS da sua -> nut "Gui DVBH" goi API, DVBH ghi thang so sua
  * (2026-12-19); van giu xuat file + danh dau tay lam du phong.
- * TDH-059 phan 11: "Lưu DT sửa" chi lap DE NGHI SDT-n cho duyet (chua doi so tinh) — dot duyet (phan 12) moi ghi so moi + gui DVBH.
+ * TDH-059 phan 13: sua DT tinh NGAY; cot "Duyet EO" chi canh bao thay doi chua duoc EO duyet (man Duyet EO doanh thu).
  */
-interface DeNghi { id: number; pa_id: number | null; dt_sp: number; dt_lk: number; dt_dv: number; goc_sp: number; goc_lk: number; goc_dv: number;
-  ghi_chu: string | null; nguoi: string; luc: string }
 interface XuLy { trang_thai: "sua" | "dung"; dt_sp: number | null; dt_lk: number | null; dt_dv: number | null; goc_sp: number; goc_lk: number; goc_dv: number;
   ghi_chu: string | null; nguoi: string; luc: string; gui_dvbh_luc: string | null; gui_dvbh_nguoi: string | null }
 interface CaVD {
   id: string; ky: string; id_ktv: string; ktv: string | null; khu_vuc: string | null; tinh: string | null; huyen: string | null; hoan_thanh: string;
   dt_sp: number; dt_lk: number; dt_dv: number; goc_sp: number; goc_lk: number; goc_dv: number; ly_do: string; can_mua: number;
-  mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null; van_de: string[]; xu_ly: XuLy | null; dvbh_da_sua: boolean; de_nghi: DeNghi | null;
+  mo_ta_loi: string | null; nhom_yeu_cau: string | null; loai_yeu_cau: string | null; van_de: string[]; xu_ly: XuLy | null; dvbh_da_sua: boolean; eo: EoCa | null;
 }
-type TT = "cho" | "de_nghi" | "sua" | "gui" | "dvbh" | "dung";
+type TT = "cho" | "sua" | "gui" | "dvbh" | "dung";
 const TT_NHAN: Record<TT, [string, string]> = {
-  cho: ["Chờ xử lý", "b-warn"], de_nghi: ["Đề nghị sửa · chờ duyệt", "b-warn"], sua: ["Đã sửa DT · chưa gửi DVBH", "b-info"], gui: ["Đã gửi DVBH", ""], dvbh: ["DVBH đã sửa", "b-ok"], dung: ["Xác nhận DT đúng", "b-ok"],
+  cho: ["Chờ xử lý", "b-warn"], sua: ["Đã sửa DT · chưa gửi DVBH", "b-info"], gui: ["Đã gửi DVBH", ""], dvbh: ["DVBH đã sửa", "b-ok"], dung: ["Xác nhận DT đúng", "b-ok"],
 };
-const ttCa = (r: CaVD): TT => r.de_nghi ? "de_nghi" : !r.xu_ly ? "cho" : r.xu_ly.trang_thai === "dung" ? "dung" : r.dvbh_da_sua ? "dvbh" : r.xu_ly.gui_dvbh_luc ? "gui" : "sua";
+const ttCa = (r: CaVD): TT => !r.xu_ly ? "cho" : r.xu_ly.trang_thai === "dung" ? "dung" : r.dvbh_da_sua ? "dvbh" : r.xu_ly.gui_dvbh_luc ? "gui" : "sua";
 const gio = (s?: string | null) => (s ? `${ngayDu(s)} ${s.slice(11, 16)}` : "");
 
 export default function CaVanDe() {
@@ -46,13 +45,13 @@ export default function CaVanDe() {
   const q = useQuery({ queryKey: ["ca-van-de", ky], queryFn: () => api.get<{ rows: CaVD[]; so_ca_ngoai_ds: number }>(`/ca-van-de?ky=${ky}`), enabled: !!ky });
   useThanhTren({ tieuDe: "Ca doanh thu có vấn đề" }, []);
   const tat = q.data?.rows ?? [];
-  const dem = useMemo(() => { const d: Record<TT, number> = { cho: 0, de_nghi: 0, sua: 0, gui: 0, dvbh: 0, dung: 0 }; for (const r of tat) d[ttCa(r)]++; return d; }, [tat]);
+  const dem = useMemo(() => { const d: Record<TT, number> = { cho: 0, sua: 0, gui: 0, dvbh: 0, dung: 0 }; for (const r of tat) d[ttCa(r)]++; return d; }, [tat]);
   const dong = loc ? tat.filter((r) => ttCa(r) === loc) : tat;
   const duocSua = nhap && !daChot;
   const lamMoi = () => { qc.invalidateQueries({ queryKey: ["ca-van-de"] }); qc.invalidateQueries({ queryKey: ["ca"] }); qc.invalidateQueries({ queryKey: ["tong-hop"] }); };
   const xuLy = async (ids: string[], hanh_dong: "dung" | "bo", ghi_chu?: string) => {
-    try { const r = await api.post<{ so_ca: number; bo_qua_da_sua: number }>("/ca-van-de/xu-ly", { ids, hanh_dong, ghi_chu });
-      toast(`${hanh_dong === "dung" ? "Đã xác nhận đúng" : "Đã bỏ xử lý"} ${r.so_ca} ca` + (r.bo_qua_da_sua ? ` · bỏ qua ${r.bo_qua_da_sua} ca đã sửa DT (đổi số phải lập đề nghị chờ duyệt)` : "")); setChon(new Set()); lamMoi(); }
+    try { const r = await api.post<{ so_ca: number; ve_so_dvbh: number }>("/ca-van-de/xu-ly", { ids, hanh_dong, ghi_chu });
+      toast(`${hanh_dong === "dung" ? "Đã xác nhận đúng" : "Đã bỏ xử lý"} ${r.so_ca} ca` + (r.ve_so_dvbh ? ` · ${r.ve_so_dvbh} ca trả về số DVBH` : "")); setChon(new Set()); lamMoi(); }
     catch (e) { toast(loiVN(e)); }
   };
   const guiDvbh = async (ids: string[], huy = false) => {
@@ -86,6 +85,7 @@ export default function CaVanDe() {
   const cot: CotBang<CaVD>[] = [
     { k: "id", l: "Mã ca", t: "text", m: "title", r: (r) => <MaCaDvbh id={r.id} /> },
     { k: "tt", l: "Trạng thái", t: "set", m: "badge", v: (r) => TT_NHAN[ttCa(r)][0], r: (r) => <span className={`badge ${TT_NHAN[ttCa(r)][1]}`}>{TT_NHAN[ttCa(r)][0]}</span> },
+    { k: "eo", l: "Duyệt EO", t: "set", m: "badge", v: (r) => (r.eo ? EO_NHAN[r.eo.tt][0] : ""), r: (r) => (r.eo ? <NhanEo e={r.eo} /> : "") },
     { k: "van_de", l: "Vấn đề", t: "set", v: (r) => r.van_de, r: (r) => r.van_de.join(" · ") },
     { k: "id_ktv", l: "ID KTV", t: "text", m: "sub" },
     { k: "tinh", l: "Tỉnh", t: "set" },
@@ -94,7 +94,6 @@ export default function CaVanDe() {
     { k: "goc_sp", l: "DT SP (DVBH)", t: "num", al: "r", r: (r) => tien(r.goc_sp) },
     { k: "goc_lk", l: "DT LK (DVBH)", t: "num", al: "r", r: (r) => tien(r.goc_lk) },
     { k: "goc_dv", l: "DT DV (DVBH)", t: "num", al: "r", r: (r) => tien(r.goc_dv) },
-    { k: "de_nghi_lk", l: "DT LK đề nghị", t: "num", al: "r", v: (r) => r.de_nghi?.dt_lk ?? "", r: (r) => (r.de_nghi ? <b>{tien(r.de_nghi.dt_lk)}</b> : "") },
     { k: "dt_lk", l: "DT LK đang tính", t: "num", al: "r", m: "amt", r: (r) => (r.dt_lk !== r.goc_lk ? <b>{tien(r.dt_lk)}</b> : tien(r.dt_lk)) },
     { k: "can_mua", l: "Cần mua", t: "num", al: "r", r: (r) => tien(r.can_mua) },
     { k: "ly_do", l: "Cần mua?", t: "set", v: (r) => r.ly_do || "Cần mua" },
@@ -120,7 +119,7 @@ export default function CaVanDe() {
       {!!q.data?.so_ca_ngoai_ds && <p className="ghichu" style={{ marginTop: 8 }}>Chỉ xét KTV thuộc danh sách cần mua (danh bạ KTV có nhóm thuộc "nhóm phải mua" ở Danh mục ›
         Cấu hình). Đã ẩn {q.data.so_ca_ngoai_ds.toLocaleString("vi-VN")} ca có vấn đề của KTV ngoài danh sách.</p>}
       <ThanhViec buoc={chon.size ? `Đã chọn ${chon.size} ca` : "Soát doanh thu"} buocXanh={chon.size > 0} vaiTro={<VaiTroToi />}
-        moTa={daChot ? "Kỳ đã chốt — chỉ xem." : chon.size ? "Xác nhận DT đúng / gửi DVBH cho các ca đã tick" : "Bấm 1 ca để đề nghị sửa DT (chờ duyệt) hoặc xác nhận đúng · DS đã duyệt gửi thẳng sang DVBH"}
+        moTa={daChot ? "Kỳ đã chốt — chỉ xem." : chon.size ? "Xác nhận DT đúng / gửi DVBH cho các ca đã tick" : "Bấm 1 ca để sửa DT hoặc xác nhận đúng · DS đã sửa gửi thẳng sang DVBH"}
         chinh={!duocSua ? { label: "Xuất DS sửa gửi DVBH", onClick: xuatDsSua } : chon.size ? { label: `Xác nhận DT đúng (${chon.size})`, onClick: () => xuLy(ids, "dung") }
           : { label: dangGui ? "Đang gửi DVBH…" : `Gửi DVBH (${dem.sua} ca đã sửa)`, onClick: () => { if (!dangGui) guiApi(); } }}
         phu={!duocSua ? [] : chon.size ? [
@@ -139,32 +138,28 @@ export default function CaVanDe() {
 function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: boolean; onClose: () => void; onXong: () => void;
   onXuLy: (ids: string[], h: "dung" | "bo", ghi?: string) => Promise<void> }) {
   const toast = useToast();
-  const x = r.xu_ly, dn = r.de_nghi;
+  const x = r.xu_ly, eo = r.eo;
   const fmt = (n: number | null | undefined) => (n == null ? "" : Number(n).toLocaleString("vi-VN"));
-  const [f, setF] = useState(dn ? { sp: fmt(dn.dt_sp), lk: fmt(dn.dt_lk), dv: fmt(dn.dt_dv) }
-    : { sp: fmt(x?.trang_thai === "sua" ? x.dt_sp : r.goc_sp), lk: fmt(x?.trang_thai === "sua" ? x.dt_lk : r.goc_lk), dv: fmt(x?.trang_thai === "sua" ? x.dt_dv : r.goc_dv) });
-  const [ghi, setGhi] = useState(dn ? "" : x?.ghi_chu ?? "");
+  const [f, setF] = useState({ sp: fmt(x?.trang_thai === "sua" ? x.dt_sp : r.goc_sp), lk: fmt(x?.trang_thai === "sua" ? x.dt_lk : r.goc_lk), dv: fmt(x?.trang_thai === "sua" ? x.dt_dv : r.goc_dv) });
+  const [ghi, setGhi] = useState(x?.ghi_chu ?? "");
   const [ct, setCt] = useState(false);
   const [dang, setDang] = useState(false);
   const so = (s: string) => Number(s.replace(/[^\d]/g, "") || 0);
   const tt = ttCa(r);
   const luong: MocLuong[] = [
     { k: "Phát hiện", l: r.van_de.join(", ") || "—", tt: "done", ngay: ngayDu(r.hoan_thanh), tip: `Hoàn thành ca ${gio(r.hoan_thanh)} · ${r.van_de.join(", ")}` },
-    { k: "Xử lý", l: dn ? `Đề nghị SDT-${dn.id}` : x ? (x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng") : "Chờ sửa / xác nhận", tt: dn || x ? "done" : "cur",
-      ngay: dn ? ngayDu(dn.luc) : x ? ngayDu(x.luc) : undefined,
-      tip: dn ? `Đề nghị SDT-${dn.id} · ${dn.nguoi} · ${gio(dn.luc)}` : x ? `${x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng"} · ${x.nguoi} · ${gio(x.luc)}` : "Đang chờ xử lý" },
-    { k: "Duyệt", l: tt === "dung" ? "Không cần" : "Duyệt đợt sửa DT", tt: dn ? "cur" : x?.trang_thai === "sua" ? "done" : "",
-      tip: dn ? "Chờ Quản trị duyệt trong đợt (gom thứ Sáu 16:00 / ngày 25)" : x?.trang_thai === "sua" ? "Đã có hiệu lực" : "Chưa có đề nghị" },
-    { k: "Gửi DVBH", l: tt === "dung" ? "Không cần (DT đúng)" : "Gửi DS sửa", tt: dn ? "" : tt === "dvbh" || tt === "gui" ? "done" : tt === "sua" ? "cur" : "",
+    { k: "Xử lý", l: x ? (x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng") : "Chờ sửa / xác nhận", tt: x ? "done" : "cur", ngay: x ? ngayDu(x.luc) : undefined,
+      tip: x ? `${x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng"} · ${x.nguoi} · ${gio(x.luc)}` : "Đang chờ xử lý" },
+    { k: "Gửi DVBH", l: tt === "dung" ? "Không cần (DT đúng)" : "Gửi DS sửa", tt: tt === "dvbh" || tt === "gui" ? "done" : tt === "sua" ? "cur" : "",
       ngay: x?.gui_dvbh_luc ? ngayDu(x.gui_dvbh_luc) : undefined, tip: x?.gui_dvbh_luc ? `${x.gui_dvbh_nguoi} · ${gio(x.gui_dvbh_luc)}` : tt === "dung" ? "Bỏ qua — DT đúng" : "Chưa gửi" },
-    { k: "DVBH sửa", l: tt === "dung" ? "Không cần" : "DVBH cập nhật DT gốc", tt: dn ? "" : tt === "dvbh" ? "done" : tt === "gui" ? "cur" : "",
+    { k: "DVBH sửa", l: tt === "dung" ? "Không cần" : "DVBH cập nhật DT gốc", tt: tt === "dvbh" ? "done" : tt === "gui" ? "cur" : "",
       tip: tt === "dvbh" ? "Số DVBH đã trùng số sửa" : "Lần đồng bộ sau sẽ tự nhận" },
   ];
   const luu = async () => {
+    if (!ghi.trim()) return toast("Ghi lý do sửa DT");
     setDang(true);
-    if (!ghi.trim()) { toast("Ghi lý do đề nghị sửa DT"); return; }
-    try { const k = await api.post<{ de_nghi: string }>("/ca-van-de/xu-ly", { ids: [r.id], hanh_dong: "sua", dt_sp: so(f.sp), dt_lk: so(f.lk), dt_dv: so(f.dv), ghi_chu: ghi });
-      toast(`Đã lập đề nghị ${k.de_nghi} — chờ duyệt, chưa đổi số tính`); onXong(); }
+    try { const k = await api.post<{ sdt: string | null }>("/ca-van-de/xu-ly", { ids: [r.id], hanh_dong: "sua", dt_sp: so(f.sp), dt_lk: so(f.lk), dt_dv: so(f.dv), ghi_chu: ghi });
+      toast(`Đã sửa DT, app tính theo số mới${k.sdt ? " · nhớ xin duyệt EO" : ""}`); onXong(); }
     catch (e) { toast(loiVN(e)); } finally { setDang(false); }
   };
   const o = (k: "sp" | "lk" | "dv", l: string, goc: number) => (
@@ -175,13 +170,13 @@ function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: bool
   return (
     <TamTruot tieuDe={`Ca ${r.id} · ${r.id_ktv}`} onClose={onClose} rong={640}
       ft={<div style={{ display: "flex", gap: 8, flexWrap: "wrap", width: "100%" }}>
-        {duocSua && (x?.trang_thai === "dung" || (dn && !dn.pa_id)) && <button className="btn" onClick={() => onXuLy([r.id], "bo").then(onXong)}>{dn ? "Huỷ đề nghị" : "Bỏ xử lý"}</button>}
+        {duocSua && !!x && <button className="btn" onClick={() => onXuLy([r.id], "bo").then(onXong)}>{x?.trang_thai === "sua" ? "Bỏ sửa (về số DVBH)" : "Bỏ xử lý"}</button>}
         <button className="btn" onClick={onClose}>Đóng</button><span style={{ flex: 1 }} />
-        {duocSua && x?.trang_thai !== "sua" && !dn?.pa_id && <button className="btn" onClick={() => onXuLy([r.id], "dung", ghi).then(onXong)}>Xác nhận DT đúng</button>}
-        {duocSua && <button className="btn pri" disabled={dang} onClick={luu}>{dang ? "Đang lưu…" : dn ? "Lập lại đề nghị" : "Đề nghị sửa DT"}</button>}
+        {duocSua && <button className="btn" onClick={() => onXuLy([r.id], "dung", ghi).then(onXong)}>Xác nhận DT đúng</button>}
+        {duocSua && <button className="btn pri" disabled={dang} onClick={luu}>{dang ? "Đang lưu…" : "Lưu DT sửa"}</button>}
       </div>}>
       <LuongMoc ds={luong} />
-      <div style={{ display: "flex", alignItems: "center", margin: "6px 0 10px" }}>
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, margin: "6px 0 10px" }}>
         <span className="badge">{TT_NHAN[tt][0]}</span><span style={{ flex: 1 }} />
         <NutMoCaDvbh id={r.id} />
         <button className="lnk" onClick={() => setCt(!ct)}>{ct ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button>
@@ -196,8 +191,8 @@ function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: bool
         {x && <div><b>Xử lý:</b> {x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng"} · {x.nguoi} · {gio(x.luc)} · DVBH lúc đó SP {tien(x.goc_sp)} / LK {tien(x.goc_lk)} / DV {tien(x.goc_dv)}</div>}
         <KhoiLichSu loai="ca" ma={r.id} moSan />
       </div>}
-      {dn && <p className="ghichu" style={{ color: "var(--cam, #ff9500)" }}>⏳ Đề nghị <b>SDT-{dn.id}</b>{dn.pa_id ? ` (từ phản ánh PA-${dn.pa_id})` : ""} · SP {tien(dn.dt_sp)} / LK <b>{tien(dn.dt_lk)}</b> / DV {tien(dn.dt_dv)}
-        · {dn.nguoi} · {gio(dn.luc)}{dn.ghi_chu ? ` — ${dn.ghi_chu}` : ""}. Chờ duyệt đợt — app vẫn tính theo số đang tính.</p>}
+      {eo && eo.tt !== "da_duyet" && <p className="ghichu" style={{ color: "var(--amber-700, #9c4f00)" }}>⚠ <b>{EO_NHAN[eo.tt][0]}</b> — {eoTip(eo)}{eo.pa_id ? ` (từ phản ánh PA-${eo.pa_id})` : ""}. Số đang dùng vẫn tính bình thường.</p>}
+      {eo?.tt === "da_duyet" && <p className="ghichu">✓ EO đã duyệt · {eoTip(eo)}</p>}
       <div className="form-luoi">
         {o("sp", "DT sản phẩm", r.goc_sp)}
         {o("lk", "DT linh kiện", r.goc_lk)}
@@ -205,8 +200,8 @@ function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: bool
         <label style={{ gridColumn: "1 / -1" }}>Ghi chú<textarea value={ghi} disabled={!duocSua} onChange={(e) => setGhi(e.target.value)}
           placeholder="Vd: KTV nhập nhầm DT dịch vụ sang sản phẩm / DT 8đ là ca test" /></label>
       </div>
-      <p className="ghichu">Vấn đề: <b>{r.van_de.join(" · ") || "—"}</b>. "Đề nghị sửa DT": lưu đề nghị SDT-… chờ Quản trị duyệt trong đợt — <b>chưa đổi số tính</b>; duyệt xong app mới dùng số mới
-        (giữ qua các lần đồng bộ) và gửi DVBH. Lập lại đề nghị thì đề nghị cũ bị thay. "Xác nhận DT đúng": giữ số DVBH (ca đã sửa thì không dùng được — đổi số phải qua đề nghị). Kỳ đã chốt không sửa được. Mỗi lần lưu ghi nhật ký.</p>
+      <p className="ghichu">Vấn đề: <b>{r.van_de.join(" · ") || "—"}</b>. "Lưu DT sửa": app dùng số mới để tính <b>ngay</b> (giữ qua các lần đồng bộ), bấm "Gửi DVBH" để DVBH sửa bên gốc; ca được đưa vào danh sách cần duyệt EO.
+        "Xác nhận DT đúng": giữ số DVBH. Kỳ đã chốt không sửa được. Mỗi lần lưu ghi nhật ký.</p>
     </TamTruot>
   );
 }

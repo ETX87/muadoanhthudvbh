@@ -95,6 +95,11 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   `lib/khoanDieuChinh.ts` (`taoDeNghiKhoan`, `kyMoSau`, `chuanIdKtv`, `kyDaChot`); `thamDinh` rẽ nhánh theo kỳ của PA. `dotDuyet.ts`: `laGioTuGom` / `tuGomTheoLich` (gọi trong `scheduled` ở
   `index.ts`), `guiDvbhDot`, `POST /dot-duyet/:id/gui-dvbh`. Khoản ghi bằng `INSERT … WHERE EXISTS (đề nghị còn 'cho')`. `/chot-ky` chặn chốt lại khi còn khoản điều chỉnh.
   Mã lỗi `DA_CO_KHOAN_DIEU_CHINH`, `KHOAN_BANG_0`, `CAN_SO_DE_NGHI`, `KTV_DUNG_SAI`, `KHONG_CON_CA_CHUA_GHI`, `KY_CO_KHOAN_DIEU_CHINH`. `so_de_nghi.id_ktv_dung` = KTV đúng.
+- **Phần 13 (30/12) — THAY luồng chờ duyệt của phần 11 – 12** (chủ hệ thống: "duyệt EO là phụ, không ảnh hưởng đến hệ thống chung"). Migration `0018` (`de_nghi_dt.can_eo`; `dot_duyet.mo`, `ghi_chu`, `huy`; mã EO = `dot_duyet.viec_eo`).
+  `lib/eoDt.ts` thay `deNghiDt.ts`: `suaDt` ghi `ca_sua_dt` NGAY + sổ EO (`lenhGhiEo`), `EO_TT` tính nhãn, `docCaTinh`, `guiDvbhKyChot`. `lib/khoanDieuChinh.ts` `ghiKhoanDieuChinh` ghi khoản ngay, chỉ `sai_dt` có `can_eo = 1`.
+  `routes/dotDuyet.ts`: `GET /dot-duyet`, `/dem`, `/:id`; `POST /dot-duyet/chot {ids, ghi_chu}`, `/:id/mo-lai`, `/:id/chot-lai {ids}`, `/:id/huy`, `/:id/ma-eo {ma_eo, khong_duyet[], ly_do}`, `/gui-dvbh` (ca kỳ đã chốt) — đều Quản trị.
+  Bỏ: tự gom theo cron, `/gom`, `/duyet`, `/tu-choi` của đợt, nối App Nhiệm vụ. `/ca-van-de` trả `eo` mỗi ca, `/tong-hop` trả `eo` {chua_gui, cho_eo, khong_duyet}. `trang_thai` sổ EO: cho · da_duyet · tu_choi (EO không duyệt) · tra_ve (đã sửa lại) · huy.
+  FE: `components/EoDt.tsx` (`EO_NHAN` khớp `EO_TT`, `NhanEo`, `NhacEo`), `pages/DotDuyet.tsx` (route giữ `/dot-duyet`), `taiExcelEo` (`lib/excelCanMua.ts`). Trạng thái PA P3 = "Chờ văn phòng xử lý".
 
 ## Gửi mail nhân viên (2026-12-20)
 

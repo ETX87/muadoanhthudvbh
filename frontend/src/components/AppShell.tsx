@@ -10,7 +10,7 @@ import { coQuyen, laCongKtv, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quy
 import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
-interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; /** Ke toan cung thay (TDH-059: import MISA) */ keToan?: boolean; dem?: "nhac" | "duyet" | "mail_loi" | "phan_hoi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
+interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; /** Ke toan cung thay (TDH-059: import MISA) */ keToan?: boolean; dem?: "nhac" | "duyet" | "mail_loi" | "phan_hoi" | "eo"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
 interface MucGoc { to: string; label: string; icon: keyof typeof I; con: MucCon[] }
 export const NAV: MucGoc[] = [
   { to: "/", label: "Số liệu", icon: "trend", con: [
@@ -19,6 +19,7 @@ export const NAV: MucGoc[] = [
     { to: "/theo-tuan", label: "Theo tuần", icon: "calendar" },
     { to: "/ca", label: "Ca DVBH", icon: "list" },
     { to: "/ca-van-de", label: "Ca DT có vấn đề", icon: "filter" },
+    { to: "/dot-duyet", label: "Duyệt EO doanh thu", icon: "clipboard", dem: "eo" },   // phan 13: chi theo doi, khong chan so
     { to: "/tien-ve", label: "Tiền về", icon: "file" },
   ] },
   { to: "/nhap", label: "Nhập liệu", icon: "upload", con: [
@@ -45,7 +46,6 @@ export const NAV: MucGoc[] = [
   // Phan hoi KTV (TDH-059 phan 9): phan anh cua KTV / GS gui tu cong KTV — so do = moi + qua han
   { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", con: [
     { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", dem: "phan_hoi" },
-    { to: "/dot-duyet", label: "Đợt duyệt sửa DT", icon: "clipboard" },   // phan 12
   ] },
 ];
 
@@ -94,7 +94,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: { trang_thai: string }[] }>(`/mail?ky=${ky}`), enabled: false });
   const mailLoi = (hd.data?.rows ?? []).filter((x) => x.trang_thai === "loi").length;
   const ph = useQuery({ queryKey: ["phan-hoi-dem"], queryFn: () => api.get<{ moi: number; qua_han: number }>("/phan-hoi/dem"), enabled: !congKtv, staleTime: 60_000 });
-  const demMuc = (c: MucCon) => (c.dem === "phan_hoi" ? (ph.data?.moi ?? 0) + (ph.data?.qua_han ?? 0) : c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
+  const eo = useQuery({ queryKey: ["eo-dem"], queryFn: () => api.get<{ chua_gui: number; khong_duyet: number }>("/dot-duyet/dem"), enabled: !congKtv, staleTime: 60_000 });
+  const demMuc = (c: MucCon) => (c.dem === "eo" ? (eo.data?.chua_gui ?? 0) + (eo.data?.khong_duyet ?? 0) : c.dem === "phan_hoi" ? (ph.data?.moi ?? 0) + (ph.data?.qua_han ?? 0) : c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
   const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen) || (!!c.keToan && me.vai_tro === "Ke toan");
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
@@ -138,7 +139,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               {c2An && <button className="icb c2t" onClick={() => { localStorage.setItem("c2-an", "0"); setC2An(false); }} title="Mở cột menu">»</button>}
               {tren?.back && <button className="icb" onClick={tren.back} aria-label="Quay lại">‹</button>}
               <div className="ttl" title={tieuDe}>{tieuDe}{tren?.phu && <small>{tren.phu}</small>}</div>
-              {loc.pathname !== "/nhat-ky" && <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/khoan-tay"} />}
+              {!["/nhat-ky", "/dot-duyet"].includes(loc.pathname) && <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/khoan-tay"} />}
               {tren?.truoc}
               {tren?.tabs && (
                 <div className="tabs">{tren.tabs.map((t) => (

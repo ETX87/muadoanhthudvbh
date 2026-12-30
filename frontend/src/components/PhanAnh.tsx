@@ -23,7 +23,7 @@ export const LOAI_PA: { k: string; nhom: NhomPA; l: string; goiY: string }[] = [
 ];
 export const TEN_LOAI_PA = Object.fromEntries(LOAI_PA.map((x) => [x.k, x.l]));
 export const TT_PA: Record<string, [string, string]> = {
-  P1: ["Mới", "b-warn"], P2: ["Đang thẩm định", "b-warn"], P3: ["Chờ duyệt", "b-info"], P4: ["Đã xử lý", "b-ok"], P5: ["Từ chối", "b-err"],
+  P1: ["Mới", "b-warn"], P2: ["Đang thẩm định", "b-warn"], P3: ["Chờ văn phòng xử lý", "b-info"], P4: ["Đã xử lý", "b-ok"], P5: ["Từ chối", "b-err"],
 };
 
 const soTien = (s: string) => Number(s.replace(/[^\d]/g, "") || 0);

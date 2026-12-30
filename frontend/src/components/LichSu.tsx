@@ -12,9 +12,9 @@ const TEN: Record<string, string> = { ngay_ht: "Ngày hạch toán", ngay_ct: "N
   thay_de_nghi: "Thay đề nghị", duyet: "Duyệt", tra_ve: "Trả về", tu_choi: "Từ chối", ly_do_tra_ve: "Lý do trả về", ma: "Mã", so_ct: "Số chứng từ", ky: "Kỳ", ghi: "Đã ghi", hen_gio: "Hẹn gửi", so_file_kem: "File kèm", so_dung: "Số KTV báo", so_de_nghi: "Số đề nghị", gui_thay: "Gửi thay KTV", so_anh: "Số ảnh", truoc_day: "Số phiếu trước đó",
   xoa_phieu_khong_con: "Xoá phiếu không còn trong file", bo_qua: "Bỏ qua", sua_tay_bi_ghi_de: "Phiếu sửa tay bị ghi đè", dvbh: "Ghi DVBH", da_ghi: "Đã ghi", khong_doi: "Không đổi", chua_ghi: "Chưa ghi", loi: "Lỗi",
   khong_tim_thay: "Không tìm thấy", lech_goc: "Lệch số gốc", chua_xong: "Chưa xong", bo_qua_da_gui: "Bỏ người đã nhận", bo_qua_dang_cho: "Bỏ người đang chờ", bo_qua_khong_doi: "Bỏ người không đổi", thieu_email: "Thiếu email",
-  gui_lai: "Gửi lại người đã nhận", khong_gui: "Không gửi", che_do: "Chế độ", huy_de_nghi: "Huỷ đề nghị", bo_qua_da_sua: "Bỏ ca đã sửa", kq: "Kết quả" };
+  gui_lai: "Gửi lại người đã nhận", khong_gui: "Không gửi", che_do: "Chế độ", huy_de_nghi: "Huỷ đề nghị", bo_qua_da_sua: "Bỏ ca đã sửa", kq: "Kết quả", ma_eo: "Mã EO", sdt: "Các thay đổi", tien_tang: "Phải mua tăng", tien_giam: "Phải mua giảm", can_gd: "Trên 20 triệu", so_ca_cap_nhat: "Ca cập nhật số mới", khong_duyet: "EO không duyệt", ve_so_dvbh: "Ca về số DVBH", ktv_dung: "KTV đúng" };
 const BO = new Set(["id", "dong", "lan_import", "sua_boi", "sua_luc", "them_tay", "tao_boi", "tao_luc", "de_nghi_id"]);
-const P: Record<string, string> = { P1: "Mới", P2: "Đang thẩm định", P3: "Chờ duyệt", P4: "Đã xử lý", P5: "Từ chối" };
+const P: Record<string, string> = { P1: "Mới", P2: "Đang thẩm định", P3: "Chờ văn phòng xử lý", P4: "Đã xử lý", P5: "Từ chối" };
 const TIEN = /^(so_tien|dt_|tien_|khoan|goc_)/;
 function doc(s: string | null): unknown { if (s == null) return undefined; try { return JSON.parse(s); } catch { return s; } }
 const laDoiTuong = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);

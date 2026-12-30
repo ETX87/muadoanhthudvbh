@@ -59,19 +59,19 @@ của KTV đó). GS chọn KTV (chọn nhiều) trên thanh trên, giữ qua cá
 (tiền về thiếu · sai trừ lương · khác). KTV gửi cho mình; GS gửi thay KTV khu vực (ghi "GS gửi thay"). Đối tượng phải trong phạm vi. **Hạn phản ánh**: kỳ đang mở được;
 kỳ đã chốt được tới hết 5 ngày làm việc kể từ lần đầu gửi mail Báo cáo kỳ cho KTV đó (chưa gửi ⇒ vẫn được); quá hạn ⇒ `QUA_HAN_PHAN_ANH`. Sai DT trên ca B2B /
 có hoá đơn không nhận (không đổi tiền mua). Cùng đối tượng + loại đang mở ⇒ gửi lại là **bổ sung** vào phản ánh cũ. Trạng thái P1 Mới → P2 Đang thẩm định →
-P3 Chờ duyệt → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả lời = 2 ngày làm việc. Ngày làm việc hiện chỉ bỏ Chủ nhật.
-**Xử lý phản ánh** (menu văn phòng "Phản hồi KTV", số trên menu = PA mới P1 mọi kỳ): Tiếp nhận P1 → P2 (tick nhiều); Thẩm định đúng ⇒ P3 (chờ Quản trị duyệt, kèm số đề nghị),
+P3 Chờ văn phòng xử lý → P4 Đã xử lý / P5 Từ chối; hạn văn phòng trả lời = 2 ngày làm việc. Ngày làm việc hiện chỉ bỏ Chủ nhật.
+**Xử lý phản ánh** (menu văn phòng "Phản hồi KTV", số trên menu = PA mới P1 mọi kỳ): Tiếp nhận P1 → P2 (tick nhiều); văn phòng xác nhận đúng: "Sai doanh thu" ⇒ **sửa DT ngay** (3 số SP / LK / DV), kỳ đã chốt ⇒ **ghi khoản điều chỉnh ngay**, PA sang P4 kèm câu trả lời; loại khác ⇒ P3. GS xác nhận đúng ⇒ P3, **GS không đổi số** — văn phòng bấm áp dụng;
 không đúng ⇒ P5 (bắt buộc ghi chú); Trả lời KTV & đóng ⇒ P4 (bắt buộc câu trả lời, dùng cho loại không cần đổi số trong app); Từ chối chỉ Quản trị (bắt buộc lý do) ⇒ P5.
 Chỉ đổi được PA đang mở (P1–P3), khác ⇒ `TRANG_THAI_KHONG_HOP_LE`. GS thẩm định trong cổng, chỉ PA của KTV khu vực mình. Mỗi bước ghi `phan_anh_log` + nhật ký.
 **Phản ánh tiền về** (sai / thừa / thiếu) do **Kế toán** xử lý (Quản trị, Nhập liệu cũng làm được): sửa / xoá phiếu được phản ánh hoặc thêm phiếu thu ngay trong chi tiết PA —
 cùng luật sửa tiền về (kỳ đang mở, bắt buộc lý do), nhật ký ghi kèm `PA-n`, nhật ký phản ánh ghi ô đổi; PA Mới ⇒ tự sang Đang thẩm định; xong thì "Trả lời KTV & đóng".
-Kế toán chỉ tiếp nhận / thẩm định / trả lời PA tiền về, không từ chối. Kỳ đã chốt: không sửa phiếu ⇒ thẩm định đúng, chờ đợt duyệt (khoản điều chỉnh ở kỳ đang mở).
+Kế toán chỉ tiếp nhận / thẩm định / trả lời PA tiền về, không từ chối. Kỳ đã chốt: không sửa phiếu ⇒ khoản điều chỉnh ở kỳ đang mở (văn phòng áp dụng).
 **Ảnh kèm phản ánh** (cùng cách app Linh kiện, không dùng R2): lưu Google Drive của 1 tài khoản công ty Quản trị kết nối (Tài khoản & phân quyền › Kho ảnh Google Drive;
 quyền chỉ file app tạo, thư mục riêng, chia sẻ theo link). Tải từng ảnh `POST /api/toi/anh` (≤ 10 MB, kiểm nội dung đúng là ảnh JPG / PNG / WEBP / GIF / HEIC, không SVG;
 KTV / GS ≤ 30 ảnh / ngày, văn phòng 100, Quản trị không giới hạn; lỗi thì trả lượt). Phản ánh lưu tối đa 5 link (bổ sung gộp tối đa 10), chỉ nhận link Drive.
 **Giao diện phản ánh** (cổng KTV / GS): màn Ca › chi tiết › "Báo sai ca này"; màn Phiếu thu › bấm phiếu (tiền về sai / thừa); mục **Phản ánh** (menu cổng) › "+ Phản ánh chung"
 (tiền về thiếu kèm ngày chuyển, sai trừ lương, khác; GS chọn KTV). Tấm gửi dùng chung `components/PhanAnh.tsx`: chọn loại, số đúng theo loại, nội dung bắt buộc, chọn / chụp
-≤ 5 ảnh (tải từng ảnh trước khi gửi). Chi tiết phản ánh: luồng ngang Gửi → Thẩm định → Duyệt → Trả lời (mốc đang chờ cam + hạn) + "▾ Xem chi tiết" (nhật ký), ảnh bấm mở to.
+≤ 5 ảnh (tải từng ảnh trước khi gửi). Chi tiết phản ánh: luồng ngang Gửi → Thẩm định → Áp dụng → Trả lời (mốc đang chờ cam + hạn) + "▾ Xem chi tiết" (nhật ký), ảnh bấm mở to.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.
@@ -84,24 +84,19 @@ Kỳ đã chốt tính như lúc chốt (không áp danh sách). Số dư kỳ t
 **Ca doanh thu có vấn đề** (v0.008, menu Số liệu › Ca DT có vấn đề): ca của kỳ có số DVBH gốc **tiền < 1.000đ** (DT SP / LK / DV > 0 và < 1.000, hoặc âm),
 **có DT sản phẩm > 0**, hoặc **DT dịch vụ > 150.000đ** — **chỉ KTV thuộc danh sách cần mua** (danh bạ KTV có nhóm thuộc cấu hình "nhóm phải mua":
 Tỉnh MN, Tỉnh MB, BH HCM, BH HN, CTV 24h; so khớp đúng tên nhóm như khi tính tiền về; KTV chưa có trong danh bạ / chưa có nhóm = ngoài danh sách). Ca của KTV
-ngoài danh sách bị ẩn (màn ghi số ca đã ẩn), sửa / xác nhận bị chặn (`KTV_NGOAI_DS_CAN_MUA`); ca **đã sửa** DT vẫn hiện để gửi DVBH. Mỗi ca: **Đề nghị sửa DT**
-(TDH-059: chỉ lưu đề nghị `SDT-n` ở bảng `de_nghi_dt` 'cho', **chưa đổi số tính**; đợt duyệt duyệt xong mới ghi `ca_sua_dt` 'sua' — app dùng DT SP / LK / DV mới thay
-số DVBH khi tính, giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về Chờ. Chỉ khi kỳ của ca chưa chốt.
-Mỗi ca tối đa 1 đề nghị đang chờ (lập lại = đề nghị cũ chuyển 'huy', giữ liên kết phản ánh nếu có); số đề nghị trùng số đang tính ⇒ `DT_KHONG_DOI`. Ca có đề nghị
-luôn hiện trên màn (kể cả không "có vấn đề"), trạng thái "Đề nghị sửa · chờ duyệt". Xác nhận đúng / Bỏ xử lý: huỷ đề nghị văn phòng đang chờ; **bỏ qua ca đã sửa**
-(đổi số ca đã sửa phải qua đề nghị). Phản ánh "Sai doanh thu" thẩm định đúng (văn phòng hoặc GS) ⇒ tự lập đề nghị gắn PA (3 số SP / LK / DV, mặc định LK = số KTV báo,
-SP / DV = số đang tính); kỳ của ca đã chốt ⇒ không lập đề nghị (khoản điều chỉnh ở đợt duyệt). PA bị từ chối / trả lời & đóng ⇒ huỷ đề nghị đang chờ của PA.
-**Đợt duyệt sửa DT** (menu Phản hồi KTV › Đợt duyệt sửa DT, bảng `dot_duyet`): Nhập liệu / Quản trị gom mọi đề nghị đang chờ chưa vào đợt ⇒ 1 tờ trình `ĐD-<yymm>-<nn>`,
-hạn duyệt 2 ngày làm việc; mỗi dòng tính tiền phải mua đổi = tỷ lệ (HN/HCM hoặc tỉnh) × (DT LK đề nghị − DT LK đang tính), ca không cần mua = 0; tổng tăng + |giảm|
-> 20.000.000đ ⇒ đợt cần thêm Giám đốc duyệt. **Quản trị** duyệt: dòng tick ⇒ ghi `ca_sua_dt` 'sua' (từ đây app tính số mới) + gửi DVBH qua cổng Gửi DS sửa DT + phản ánh
-P4 kèm câu trả lời; dòng bỏ tick ⇒ trả về (bắt buộc lý do — phản ánh về P2 thẩm định lại, đề nghị văn phòng về hàng chờ đợt sau); ca / phiếu thuộc kỳ đã chốt ⇒ khoản điều chỉnh (dưới).
-Từ chối dòng (bắt buộc lý do) ⇒ phản ánh P5. Hết dòng chờ ⇒ đợt "xong". Gửi DVBH lỗi ⇒ bấm "Gửi lại DVBH" ở tờ trình
-(ca kỳ đang mở gửi lại được cả ở màn Ca DT có vấn đề). Cờ "cần Giám đốc" hiện chỉ báo, chưa chặn hiệu lực (phần 13). **Tự gom**: cron mỗi phút, 16:00–16:59 thứ Sáu và ngày 25, tối đa
-1 đợt tự động / ngày, chỉ khi có đề nghị lập trước 16:00.
-**Khoản điều chỉnh kỳ đã chốt** (`lib/khoanDieuChinh.ts`): phản ánh thẩm định đúng mà kỳ đã chốt ⇒ đề nghị loại `khoan`, duyệt trong đợt ⇒ ghi `khoan_khac` 'dieu_chinh' vào kỳ đang mở gần nhất
+ngoài danh sách bị ẩn (màn ghi số ca đã ẩn), sửa / xác nhận bị chặn (`KTV_NGOAI_DS_CAN_MUA`); ca **đã sửa** DT vẫn hiện để gửi DVBH. Mỗi ca: **Sửa DT** (ghi
+`ca_sua_dt` 'sua', **app tính số mới ngay**, giữ qua các lần đồng bộ, như sheet FIX DT Excel cũ) hoặc **Xác nhận DT đúng** ('dung' — giữ số DVBH); "Bỏ xử lý" về số DVBH. Chỉ khi kỳ của ca chưa chốt.
+Số sửa trùng số đang tính ⇒ `DT_KHONG_DOI`. Ca đã sửa luôn hiện trên màn (kể cả không "có vấn đề").
+**Duyệt EO doanh thu** (menu Số liệu › Duyệt EO doanh thu, `lib/eoDt.ts` + `routes/dotDuyet.ts`) là **lớp theo dõi phụ**: chỉ cho sửa doanh thu, **không chặn và không đổi số nào** (tính tiền, gửi DVBH, gửi mail, chốt kỳ).
+Mỗi lần sửa DT tự ghi 1 dòng sổ EO `de_nghi_dt` (`SDT-n`); sửa nhiều lần trước khi gửi = 1 dòng, số gốc ⇒ số mới nhất; sửa về đúng số gốc ⇒ hết dòng. Nhãn: Chưa duyệt EO · Đang chờ EO · Cần duyệt lại EO
+(sửa tiếp khi đợt cũ đang chờ) · Đợt EO đang mở · EO đã duyệt · EO không duyệt. Nhắc ở: số trên menu, dòng cảnh báo Tổng hợp KTV, cột Duyệt EO ở Ca DT có vấn đề.
+**Chỉ Quản trị**: tick ca ⇒ Chốt đợt `ĐD-<yymm>-<nn>` ⇒ tải Excel trình EO ⇒ EO duyệt thì điền **mã EO** (không trùng đợt khác). EO không duyệt một số ca ⇒ tick + lý do: số giữ nguyên, cảnh báo tới khi sửa lại.
+Ca đang chờ ở đợt này không gom được vào đợt khác (`CA_DANG_CHO_EO`): **Mở lại đợt** (tự lấy số mới nhất, thêm / bớt ca) ⇒ Chốt lại, hoặc chờ duyệt rồi gửi đợt mới; đợt đang mở huỷ được (ca về Chưa duyệt EO).
+Tiền phải mua đổi = tỷ lệ × (DT LK mới − cũ), ca không cần mua = 0; tổng tăng + |giảm| > 20.000.000đ ⇒ nhãn "Trên 20 triệu" (chỉ nhắc). Không tự gom theo lịch, không nối App Nhiệm vụ EO.
+Ca sửa DT trước khi có tính năng này không tự vào danh sách EO.
+**Khoản điều chỉnh kỳ đã chốt** (`lib/khoanDieuChinh.ts`): văn phòng xác nhận phản ánh đúng mà kỳ đã chốt ⇒ **ghi ngay** `khoan_khac` 'dieu_chinh' vào kỳ đang mở gần nhất
 (dương = phải mua thêm). Sai DT = tỷ lệ × (DT LK đúng − đã tính); B2B / có hoá đơn / không phải ca của tôi = − tiền phải mua của ca; tiền về thiếu = − số thiếu; tiền về thừa = + tiền phiếu
-đã tính; tiền về sai = đã tính − đúng; sai trừ lương = đã nhập − đúng. KTV đúng (ca / phiếu của người khác, nếu biết) nhận khoản ngược dấu. Đề nghị sửa DT mà kỳ bị chốt trong lúc chờ duyệt
-cũng thành khoản (số tính lúc gom). Không ghi `ca_sua_dt`, số chốt kỳ cũ giữ nguyên. Chống tính 2 lần: 1 ca / phiếu / kỳ trừ lương chỉ 1 khoản còn hiệu lực; chốt lại kỳ đang có khoản điều
+đã tính; tiền về sai = đã tính − đúng; sai trừ lương = đã nhập − đúng. KTV đúng (ca / phiếu của người khác, nếu biết) nhận khoản ngược dấu. Chỉ khoản của loại "Sai doanh thu" mới vào danh sách duyệt EO. Không ghi `ca_sua_dt`, số chốt kỳ cũ giữ nguyên. Chống tính 2 lần: 1 ca / phiếu / kỳ trừ lương chỉ 1 khoản còn hiệu lực; chốt lại kỳ đang có khoản điều
 chỉnh ⇒ `KY_CO_KHOAN_DIEU_CHINH` (xoá khoản ở Khoản tay trước). Khoản tính ra 0đ ⇒ không lập, trả lời & đóng.
 DS đã sửa → nút **"Gửi DVBH"** (thanh việc đáy; không tick = mọi ca đã sửa chưa gửi của kỳ, có tick = các ca đã tick, tối đa 2.000) gọi
 `POST /api/partner/mua-lk/sua-dt` bên DVBH qua service binding (cùng khoá `DVBH_MUA_LK_API_KEY`). DVBH **ghi thẳng** số sửa vào doanh thu ca (như import

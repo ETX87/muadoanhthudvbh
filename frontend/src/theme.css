@@ -53,3 +53,6 @@
   .gd .side .it.nhanh::after{content:"";position:absolute;left:-7px;top:-2px;bottom:-2px;width:1.5px;background:var(--line2)}
 }
 @media (max-width:979px){.gd .side .it.cha{display:none}}
+
+/* thanh viec day: man hep thi cat chu, khong de nut chinh de len nhan */
+.gd .dinfo{overflow:hidden}

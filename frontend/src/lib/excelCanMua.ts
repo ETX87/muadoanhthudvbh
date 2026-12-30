@@ -6,6 +6,7 @@
 import type { Worksheet } from "exceljs";
 import { api } from "../api/client";
 import type { DongKtv } from "../pages/TongHop";
+import type { DongEo, DotEo } from "../pages/DotDuyet";
 import { kyCong, kyNhan, ngayDu, thamSo } from "./ky";
 
 interface Ca { id: string; id_ktv: string; hoan_thanh: string; tinh: string | null; huyen: string | null; loai_yeu_cau: string | null; mo_ta_loi: string | null;
@@ -118,4 +119,20 @@ export async function taiExcelCanMua(ky: string, den: string, ids: string[]) {
   const a = document.createElement("a"); a.href = url; a.download = `can-mua-linh-kien-${ky}${den ? `-den-${den}` : ""}.xlsx`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   return { ktv: ktv.length, ca: ca.length, tien_ve: tv.length };
+}
+
+/** Excel 1 dot gui EO: danh sach ca sua doanh thu de dinh kem khi trinh duyet (phan 13) */
+export async function taiExcelEo(d: DotEo, ds: DongEo[]) {
+  const ExcelJS = (await import("exceljs/dist/exceljs.min.js").then((m: any) => m.default ?? m)) as typeof import("exceljs");
+  const wb = new ExcelJS.Workbook(); wb.creator = "Mua doanh thu DVBH"; wb.created = new Date();
+  const ws = wb.addWorksheet("Doanh thu sửa", { properties: { tabColor: { argb: XANH } }, views: [{ state: "frozen", xSplit: 2, ySplit: 5, showGridLines: false }] });
+  dungSheet(ws, `Đề nghị duyệt sửa doanh thu — ${d.ma}`, [`${ds.length} ca  ·  Người lập ${d.nguoi_gom}  ·  Chốt lúc ${ngayDu(d.gom_luc)} ${d.gom_luc.slice(11, 16)}${d.viec_eo ? `  ·  Mã EO ${d.viec_eo}` : ""}`,
+    "Tiền phải mua đổi = tỷ lệ × (DT linh kiện mới − cũ); ca không phải mua linh kiện = 0. Số đỏ = phải mua thêm, số xanh = giảm"], [
+    { l: "STT", w: 12, t: "so" }, { l: "Mã ca", w: 18, dam: true }, { l: "ID KTV", w: 20 }, { l: "Tên KTV", w: 34 }, { l: "Kỳ", w: 13, t: "giua" }, { l: "Hoàn thành", w: 13, t: "ngay" }, { l: "Tỉnh", w: 18 },
+    { l: "DT linh kiện cũ", w: 15, t: "tien", cong: true }, { l: "DT linh kiện mới", w: 15, t: "tien", cong: true, dam: true }, { l: "DT sản phẩm cũ", w: 14, t: "tien", cong: true }, { l: "DT sản phẩm mới", w: 14, t: "tien", cong: true },
+    { l: "DT dịch vụ cũ", w: 14, t: "tien", cong: true }, { l: "DT dịch vụ mới", w: 14, t: "tien", cong: true }, { l: "TIỀN PHẢI MUA ĐỔI", w: 18, t: "no", cong: true, dam: true }, { l: "Lý do sửa", w: 48, t: "dai" }, { l: "Nguồn", w: 16, t: "giua" }, { l: "Người sửa", w: 28 },
+  ], ds.map((x, i) => [i + 1, x.id_ca, x.id_ktv, tenGon(x.ten_ktv), kyNhan(x.ky).replace("Kỳ ", ""), ngayX(x.hoan_thanh), x.tinh, x.goc_lk, x.dt_lk, x.goc_sp, x.dt_sp, x.goc_dv, x.dt_dv, Number(x.tien_doi) || 0, x.ghi_chu, x.pa_id ? `Phản ánh PA-${x.pa_id}` : "Văn phòng", x.nguoi]));
+  const url = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const a = document.createElement("a"); a.href = url; a.download = `duyet-EO-doanh-thu-${d.ma.replace("Đ", "D")}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
