@@ -14,7 +14,7 @@ import { ChotKy, NhatKy } from "./pages/ChotKy";
 import TaiKhoan from "./pages/TaiKhoan";
 import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
-import { MeCtx, VAI_TRO, TEN_TRANG_THAI, useQuyen } from "./lib/quyen";
+import { MeCtx, VAI_TRO, TEN_TRANG_THAI, TEN_VAI_TRO, laCongKtv, useQuyen } from "./lib/quyen";
 
 import type { Me } from "./lib/quyen";
 
@@ -35,6 +35,12 @@ export default function App() {
   if (u.trang_thai_duyet !== "Da duyet" || !VAI_TRO.includes(u.vai_tro as any)) {
     return <div className="dang-nhap"><div className="the"><h3>{u.trang_thai_duyet === "Khoa" ? "Tài khoản đã bị khoá" : "Đang chờ Quản trị duyệt"}</h3>
       <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. Báo Quản trị app vào Danh mục › Tài khoản để cấp vai trò.</div>
+      <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>Đăng xuất</a></div></div>;
+  }
+  if (laCongKtv(u.vai_tro)) {
+    // Cong KTV / GS: dang xay (TDH-059 phan 5) - may chu da chan moi man van phong voi vai tro nay
+    return <div className="dang-nhap"><div className="the"><h3>Cổng KTV đang được xây dựng</h3>
+      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_VAI_TRO[u.vai_tro ?? ""]}. Màn xem số liệu và phản ánh sẽ mở trong bản tới.</div>
       <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>Đăng xuất</a></div></div>;
   }
   return (

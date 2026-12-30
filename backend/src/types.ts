@@ -24,6 +24,8 @@ export interface AppUser {
   ten: string | null;
   vai_tro: string | null;
   trang_thai_duyet: string;
+  id_ktv?: string | null;      // KTV: JSON mảng mã KTV
+  khu_vuc_gs?: string | null;  // GS: JSON mảng mã khu vực
 }
 
 declare module "hono" {

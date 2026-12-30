@@ -11,8 +11,9 @@ import { tinhKy } from "../lib/tinh";
 type C = Context<{ Bindings: Env }>;
 const nguoi = (c: C) => c.get("user").email;
 async function ghiNhatKy(db: D1Database, nguoi: string, hanh_dong: string, doi_tuong: string | null, truoc: unknown, sau: unknown, ly_do?: string | null) {
-  await db.prepare("INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, truoc, sau, ly_do) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(nowVN(), nguoi, hanh_dong, doi_tuong, truoc === undefined ? null : JSON.stringify(truoc), sau === undefined ? null : JSON.stringify(sau), ly_do ?? null).run();
+  await db.prepare(`INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, truoc, sau, ly_do, vai_tro)
+    VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT vai_tro FROM users WHERE email = ?))`)
+    .bind(nowVN(), nguoi, hanh_dong, doi_tuong, truoc === undefined ? null : JSON.stringify(truoc), sau === undefined ? null : JSON.stringify(sau), ly_do ?? null, nguoi).run();
 }
 const TRANG_THAI = ["Cho duyet", "Da duyet", "Khoa"];
 

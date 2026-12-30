@@ -38,6 +38,15 @@ khoá `LINHKIEN_API_KEY` (khoá đối tác id 6 "Mua doanh thu DVBH" bên app L
 Bỏ qua nhắc nhở (v0.005): `POST /nhac-nho/bo-qua` {rows:[{id,ten}], ly_do} · `POST /nhac-nho/bo-qua/khoi-phuc` {ids} (đường `/nhac-nho/` = quản trị),
 bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong bảng, trả thêm `bo_qua[]` (so_ca, so_tien của kỳ).
 
+## Cổng KTV — 3TNV-2601401 · TDH-059 (triển khai từ 31/12/2026, BRD `thiet-ke/cong-ktv.html` bản 12)
+
+- Phần 1 (31/12): migration `0011_vai_tro_ktv_gs.sql` — `users.id_ktv` (JSON mã KTV), `users.khu_vuc_gs` (JSON mã khu vực), `users.gan_tu_dong`, `nhat_ky.vai_tro`,
+  index `lk_danh_ba(email)`, `(khu_vuc_ma)`. `session.ts`: `VAI_TRO` 6 vai, `duocGoi(vai, method, duong)` (GS / KTV chỉ `^/(toi(/|$)|ky$)`; `/toi/*` cấm vai văn phòng;
+  Kế toán ghi chỉ `^/(tien-ve/(sua|them|xoa)|import/misa)$`), `tuGanKtv()` (gọi ở `daDuyet` + `/auth/me`), `phamViKtv(c)` (Set mã KTV chữ thường, null = tất cả).
+  ghiNhatKy (api.ts, quanTri.ts) chèn `vai_tro` bằng truy vấn con theo email người ghi. `/auth/dev-login?email=` (CHỈ local) để thử vai trò.
+  FE `quyen.tsx`: `TEN_VAI_TRO`, `laCongKtv`, `useQuyen().suaTienVe`; App: GS / KTV tạm thấy màn "Cổng KTV đang được xây dựng".
+  Thử local: ma trận 7 đường × 6 tài khoản đúng (KTV / GS 403 ở màn văn phòng, Kế toán ghi được tiền về + MISA, Xem không ghi, email lạ + KTV nghỉ 403); KTV tự gắn ở lần /me đầu.
+
 ## Gửi mail nhân viên (2026-12-20)
 
 - Yêu cầu: "thêm tính năng gửi mail cho nhân viên (tham khảo app tính lương)". Chốt: 2 loại (báo cáo kỳ + nhắc đặt hàng) · email "kéo từ app đặt hàng" ·

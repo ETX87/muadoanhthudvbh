@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import type { Env } from "../types";
 import { signSession } from "../lib/jwt";
-import { verifySessionMiddleware, SESSION_COOKIE, SESSION_TTL_SECONDS, cookieOpts } from "../middleware/session";
+import { verifySessionMiddleware, SESSION_COOKIE, SESSION_TTL_SECONDS, cookieOpts, tuGanKtv } from "../middleware/session";
+import type { AppUser } from "../types";
 
 const app = new Hono<{ Bindings: Env }>();
 const STATE = "muadt_oauth_state";
@@ -39,11 +40,14 @@ app.get("/callback", async (c) => {
   return c.redirect(c.env.FRONTEND_URL);
 });
 
-/** Chi chay local (.dev.vars LOCAL_DEV_BYPASS_AUTH=true): dang nhap thang bang tai khoan bootstrap. */
+/** Chi chay local (.dev.vars LOCAL_DEV_BYPASS_AUTH=true): dang nhap thang bang tai khoan bootstrap.
+ *  ?email=... (local, TDH-059): dang nhap bang 1 email bat ky de thu vai tro (KTV tu gan theo danh ba, GS / Ke toan do Quan tri gan). */
 app.get("/dev-login", async (c) => {
   if (c.env.LOCAL_DEV_BYPASS_AUTH !== "true") return c.json({ error: "NOT_FOUND" }, 404);
-  const email = c.env.BOOTSTRAP_ADMIN_EMAIL;
-  await c.env.DB.prepare("INSERT OR IGNORE INTO users (email, ten, vai_tro, trang_thai_duyet) VALUES (?, 'Admin (local)', 'Admin', 'Da duyet')").bind(email).run();
+  const thu = (c.req.query("email") ?? "").trim().toLowerCase();
+  const email = thu && /^[^@\s]+@[^@\s]+$/.test(thu) ? thu : c.env.BOOTSTRAP_ADMIN_EMAIL;
+  if (email === c.env.BOOTSTRAP_ADMIN_EMAIL) await c.env.DB.prepare("INSERT OR IGNORE INTO users (email, ten, vai_tro, trang_thai_duyet) VALUES (?, 'Admin (local)', 'Admin', 'Da duyet')").bind(email).run();
+  else await c.env.DB.prepare("INSERT OR IGNORE INTO users (email, ten, vai_tro, trang_thai_duyet) VALUES (?, ?, NULL, 'Cho duyet')").bind(email, `Thử ${email}`).run();
   setCookie(c, SESSION_COOKIE, await signSession({ email }, c.env.SESSION_SECRET, SESSION_TTL_SECONDS), cookieOpts(c));
   return c.redirect(c.req.query("ve") ?? "/");
 });
@@ -51,7 +55,9 @@ app.get("/dev-login", async (c) => {
 app.post("/logout", (c) => { deleteCookie(c, SESSION_COOKIE, { path: "/" }); return c.json({ ok: true }); });
 
 app.get("/me", verifySessionMiddleware, async (c) => {
-  const u = await c.env.DB.prepare("SELECT email, ten, vai_tro, trang_thai_duyet FROM users WHERE email = ?").bind(c.get("email")).first();
+  let u = await c.env.DB.prepare("SELECT email, ten, vai_tro, trang_thai_duyet, id_ktv, khu_vuc_gs FROM users WHERE email = ?").bind(c.get("email")).first<AppUser>();
+  // KTV mo app lan dau: tu gan vai KTV theo danh ba Linh kien ngay (khong de hien "Cho duyet") - TDH-059
+  if (u && u.trang_thai_duyet === "Cho duyet") u = (await tuGanKtv(c.env.DB, u)) ?? u;
   return c.json({ user: u ?? { email: c.get("email"), ten: null, vai_tro: null, trang_thai_duyet: "Cho duyet" } });
 });
 

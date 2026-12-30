@@ -15,6 +15,10 @@
   (13) nối App Nhiệm vụ EO (cần BOD cấp khoá) — 1 dòng thẩm định / người, 1 việc / đợt, Giám đốc khi đợt > 20 triệu.
 - **E. Hoàn thiện:** (14) mail thêm đường dẫn riêng "Xem chi tiết & phản ánh" · (15) Nhật ký lọc theo người / vai trò + lịch sử từng đối tượng · (16) thử người thật, deploy, hướng dẫn.
 
+**Phần 1 — xong (31/12):** migration `0011` (vai trò mới, liên kết tài khoản ↔ mã KTV, khu vực GS, vai trò trong nhật ký); phân quyền 6 vai trò + phạm vi dữ liệu GS / KTV
+chặn ở máy chủ; KTV mở app lần đầu tự gắn theo Gmail danh bạ Linh kiện (có log); Kế toán ghi được tiền về + import MISA; mọi dòng nhật ký có vai trò.
+Kiểm thử: typecheck + build; local 6 tài khoản thử (`@example.test`) × 7 đường đúng ma trận; đã xoá dữ liệu thử. Chưa deploy (deploy khi đủ các phần).
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

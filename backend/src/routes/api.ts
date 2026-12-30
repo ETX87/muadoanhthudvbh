@@ -23,9 +23,11 @@ dangKyQuanTri(r);
 const nguoi = (c: C) => c.get("user").email;
 const denHopLe = (s: string | undefined) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
 async function ghiNhatKy(db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) {
-  await db.prepare("INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, ky, truoc, sau, ly_do) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+  // vai_tro: vai trò người thao tác lúc ghi (TDH-059 — mọi thay đổi lưu người, vai trò, lúc, trước / sau, lý do)
+  await db.prepare(`INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, ky, truoc, sau, ly_do, vai_tro)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT vai_tro FROM users WHERE email = ?))`)
     .bind(nowVN(), x.nguoi, x.hanh_dong, x.doi_tuong ?? null, x.ky ?? null,
-      x.truoc === undefined ? null : JSON.stringify(x.truoc), x.sau === undefined ? null : JSON.stringify(x.sau), x.ly_do ?? null).run();
+      x.truoc === undefined ? null : JSON.stringify(x.truoc), x.sau === undefined ? null : JSON.stringify(x.sau), x.ly_do ?? null, x.nguoi).run();
 }
 
 /**
