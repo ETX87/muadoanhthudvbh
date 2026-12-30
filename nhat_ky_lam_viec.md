@@ -1,5 +1,17 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 30/12/2026 — TDH-059 · BRD "Cổng KTV" bản 11: thêm vai trò GS · Kế toán · KTV báo tiền về · log mọi thay đổi
+
+**Yêu cầu (nguyên văn):** "Thêm vai trò GS (tương tự ktv nhưng cho toàn bộ ktv khu vực), view, KTV (xem được các đơn, tiền về của bản thân - báo tiền về sai,
+thiếu, thừa , báo sai doanh thu,), Kế toán xem tổng + có thể sửa tiền về. tất cả chỉnh sửa, thay đổi đều phải có lưu log."
+
+**Đã làm** (`thiet-ke/cong-ktv.html` + `.spec.py`; bản 10 giữ ở `thiet-ke/cong-ktv-v10.html`): 6 vai trò (Quản trị · Nhập liệu · Chỉ xem đang có + Kế toán · GS · KTV mới),
+mục mới **"Vai trò & phạm vi dữ liệu"** (ai thấy dữ liệu của ai, xem gì, sửa gì, vào app thế nào) + khối **lưu log mọi thay đổi** (người, vai trò, lúc, trước ⇒ sau, lý do,
+không xoá được; Nhật ký lọc theo người / vai trò / loại / ngày; lịch sử từng phiếu / ca / phản ánh). Bước 2 thêm GS (bảng tổng khu vực + chọn KTV); bước 3 thêm
+phản ánh **tiền về sai / thiếu / thừa**; bảng xử lý theo loại: tiền về do Kế toán xử lý. Bảng phân quyền viết lại; thời gian ~7,5 ngày.
+**Còn cần chốt 4 câu**: (1) Kế toán sửa tiền về — đề xuất A sửa trực tiếp có log; (2) GS gửi phản ánh thay KTV — đề xuất Có; (3) khu vực GS — đề xuất A tự động
+theo app Linh kiện (cần app Linh kiện trả thêm Gmail GS khu vực — session repo Linh kiện); (4) Kế toán import MISA — đề xuất Có. Chưa sửa code.
+
 ## 29/12/2026 — TDH-064 (chủ hệ thống đồng ý ghi chung mã 29/12) · v0.025 (không cần mã Mây: thêm ô ghi chú nội bộ, không đổi luồng, quy trình, cách tính) · Tiêu đề / lý do cho từng lượt gửi mail
 
 **Yêu cầu (nguyên văn):** "bổ sung thêm tiêu đề cho các lượt gửi, để khi gửi có thể thêm tại sao lại gửi để sau này dễ xác định tại sao lại gửi lúc đó".
