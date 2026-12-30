@@ -9,8 +9,9 @@
 **Sửa kèm:** (1) GS nằm trong danh bạ Linh kiện sẽ bị tự gắn thành KTV khi đăng nhập ⇒ nay chờ Quản trị gán khu vực; (2) đổi Gmail / thêm mã bên Linh kiện trước đây không cập nhật vào tài khoản đã có ⇒ nay cập nhật khi đồng bộ;
 (3) danh bạ trả về rỗng trước đây sẽ xoá sạch danh bạ (khoá oan mọi KTV) ⇒ nay giữ bản cũ và báo lỗi.
 **Kiểm thử (bản sao dữ liệu thật + app Linh kiện giả lập):** 15 / 15 tình huống API (hồ sơ 8 KTV × 2 kỳ khớp Tổng hợp, KTV bị chặn, đổi Gmail, thêm mã, đồng bộ 2 lần không đổi) + GS chờ duyệt + danh bạ rỗng bị chặn; trình duyệt máy tính + 375px; typecheck + build.
-Chưa thử đồng bộ với app Linh kiện thật.
 **Deploy:** v0.027, commit `af3e66f`, Worker `1778c4bb-4448-414a-94ce-933f30f3b6fb`, không migration, không gửi mail. Bản thật: trang mở được, 7 API mới / cũ chưa đăng nhập đều 401, đăng nhập thử bị chặn (404), lịch cron giữ nguyên. Chưa kiểm màn sau đăng nhập. Quay lui: Worker `0bdebb14` (v0.026).
+**Kiểm bản thật (chủ hệ thống, 30/12 23:09):** bấm ↻ Đồng bộ ngay chạy được với app Linh kiện thật — 1.386 KTV, 1.319 có Gmail, thêm 1, bớt 1, 0 tài khoản đổi mã. Sau đồng bộ: 1.207 KTV đang làm, 1.173 có Gmail, 34 thiếu Gmail.
+Còn chờ kiểm: hồ sơ KTV, gán khu vực GS, KTV đăng nhập thật (chưa có tài khoản KTV / GS nào), màn đồng ý Google đã mở cho mọi Gmail chưa, kết nối Drive.
 
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 · Triển khai Cổng KTV theo BRD bản 12 (đang làm — kế hoạch chia phần; mục trước ghi nhầm ngày 31/12)
 
