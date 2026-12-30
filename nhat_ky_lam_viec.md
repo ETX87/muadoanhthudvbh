@@ -123,9 +123,17 @@ duyệt EO để cập nhật lại hoặc chờ EO đó được duyệt rồi 
   phản ánh GS đã xác nhận ⇒ văn phòng áp dụng ⇒ số đổi, PA Đã xử lý, ca vào danh sách EO; máy tính + điện thoại 375px không tràn trang. Typecheck + build sạch. Chưa deploy, migration 0011 – 0018 chưa chạy trên D1 thật.
 - Lưu ý: ca đã sửa DT trên bản thật trước khi có tính năng này không tự vào danh sách EO. Hướng này thay ý "đều phải chảy qua EO" Giám đốc nêu 26/12, theo quyết định của chủ hệ thống 30/12.
 
-**Phần 16 — đang làm (30/12), v0.026:** chuẩn bị + deploy + hướng dẫn. Sao lưu D1 thật (33 MB, để ở máy, không commit), nạp lại được đủ số dòng; chạy 0011 – 0018 trên bản sao: sạch.
+**Phần 16 — đã deploy v0.026 (30/12), chờ người thật thử:** chuẩn bị + deploy + hướng dẫn. Sao lưu D1 thật (33 MB, để ở máy, không commit), nạp lại được đủ số dòng; chạy 0011 – 0018 trên bản sao: sạch.
 So v0.025 với v0.026 trên cùng bản sao dữ liệu thật, kỳ 11 + 12 × 6 màn (Tổng hợp, Ca, Tiền về, Ca vấn đề, Nhắc nhở, Theo tuần): **0 chỗ lệch**. Đóng vai 12 KTV thật trên bản sao: số khớp màn văn phòng 12 / 12,
 không lọt ca người khác, 9 đường dẫn văn phòng / mã người khác đều 403. Hướng dẫn 5W1H có hình: `huong-dan/cong-ktv.html` (dữ liệu mẫu).
+- **Deploy:** commit `192932f`, Worker `0bdebb14-5369-4a30-8b9b-ed3697553952`; migration 0011 – 0018 đã chạy trên D1 thật (0013 báo ECONNRESET nhưng đã chạy đủ, kiểm lại cột rồi chạy tiếp); số dòng ca / tiền về / khoản tay giữ nguyên;
+  cập nhật lịch cron lỗi mạng 2 lần, chạy lại được, đã thấy cron chạy "ok". Bản thật: trang mở được, API chưa đăng nhập đều 401, đường đăng nhập thử bị chặn (404). Không gửi mail nào.
+- **Chưa kiểm trên bản thật:** mọi màn sau đăng nhập, ảnh kèm phản ánh (chưa kết nối Drive).
+- **Kịch bản người thật thử:** (1) Quản trị: Tổng hợp KTV kỳ 12 mở bình thường, Duyệt EO doanh thu trống; (2) 2 KTV đăng nhập Gmail của mình ⇒ vào thẳng Của tôi, số khớp Tổng hợp KTV, không thấy ca của nhau;
+  (3) 1 KTV gửi "Sai doanh thu" ⇒ menu Phản hồi KTV hiện số đỏ; (4) Quản trị gán 1 GS ⇒ GS thẩm định ⇒ văn phòng áp dụng ⇒ KTV thấy trả lời; (5) chốt 1 đợt EO, tải Excel, điền mã.
+- **Việc cài đặt còn lại (chủ hệ thống làm):** kết nối Google Drive (thêm đường dẫn `/api/drive/callback` vào OAuth Client trước); gán khu vực GS, vai Kế toán; kiểm màn đồng ý Google đã mở cho mọi Gmail.
+  Đăng nhập hiện vẫn dùng OAuth Client riêng của app, chưa chuyển sang client của app Linh kiện như BRD (cần khoá + thêm đường dẫn trả về; đổi client phải kết nối lại Gmail gửi thư).
+- **Quay lui nếu cần:** deploy lại phiên bản Worker `62ebd2b3` (v0.025); migration chỉ thêm cột / bảng nên bản cũ vẫn chạy được.
 
 **Phụ thuộc ngoài app:** (phần 13 không cần nữa) khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).

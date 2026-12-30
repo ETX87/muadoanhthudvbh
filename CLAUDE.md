@@ -5,7 +5,7 @@
 ## Hệ thống là gì
 
 App Cloudflare Workers (Hono) + D1 + React tính **tiền linh kiện KTV / CTV / Trạm phải mua theo doanh thu DVBH**, so với tiền đã mua
-(file kế toán MISA) → số còn thiếu cần đặt hàng. Thay file Excel "BC mua LK" làm tay. Vai trò: Quản trị / Nhập liệu / Kế toán / Chỉ xem + cổng GS / KTV (TDH-059, đang làm).
+(file kế toán MISA) → số còn thiếu cần đặt hàng. Thay file Excel "BC mua LK" làm tay. Vai trò: Quản trị / Nhập liệu / Kế toán / Chỉ xem + cổng GS / KTV (TDH-059, lên bản thật v0.026 ngày 30/12/2026).
 Địa chỉ: `muadoanhthudvbh.dichvu3t.workers.dev`. Repo: `ETX87/muadoanhthudvbh` (remote `etx87`).
 
 ## Lệnh
