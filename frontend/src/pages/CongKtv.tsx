@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, loiVN } from "../api/client";
@@ -8,7 +8,7 @@ import { ThanhViec } from "../components/ThanhViec";
 import { TamPhanAnh, TEN_LOAI_PA, TT_PA, type NhomPA } from "../components/PhanAnh";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ChonNhieu, noiDs, tachDs } from "../components/ChonNhieu";
-import { kyNhan, ngayDu, tien, useKy } from "../lib/ky";
+import { kyCong, kyNhan, ngayDu, tien, useKy } from "../lib/ky";
 import { useQuyen } from "../lib/quyen";
 
 /**
@@ -39,9 +39,27 @@ function usePhamVi() {
   const datChon = (v: string[]) => { const n = new URLSearchParams(sp); if (v.length) n.set("ktv", noiDs(v)); else n.delete("ktv"); setSp(n, { replace: true }); };
   const laGs = me?.vai_tro === "GS";
   const loc = chon.length ? `&id_ktv=${encodeURIComponent(noiDs(chon))}` : "";
-  const oChon = laGs ? <ChonNhieu value={chon} onChange={datChon} width={220} placeholder={`Mọi KTV khu vực (${pv.data?.ktv.length ?? 0})`}
+  // KTV co nhieu ma cung can o chon: duong dan trong mail loc san 1 ma, phai doi / bo loc duoc
+  const oChon = laGs || (pv.data?.ktv.length ?? 0) > 1 ? <ChonNhieu value={chon} onChange={datChon} width={220} placeholder={`${laGs ? "Mọi KTV khu vực" : "Mọi mã của tôi"} (${pv.data?.ktv.length ?? 0})`}
     options={(pv.data?.ktv ?? []).map((k) => ({ v: k.ma_ktv, l: `${k.ma_ktv} · ${k.ten ?? ""}${k.dang_lam ? "" : " (nghỉ)"}` }))} /> : undefined;
   return { pv, chon, datChon, laGs, loc, oChon };
+}
+
+/** Mo duong dan cua KTV khac (vd mail chuyen tiep, dang nhap nham Gmail): bao ro + loi ra, thay vi "Ban khong co ca nao". May chu da chan du lieu (403 NGOAI_PHAM_VI). */
+export function CanhPhamVi({ children }: { children: ReactNode }) {
+  const { me } = useQuyen();
+  const { pv, chon, datChon } = usePhamVi();
+  const co = new Set((pv.data?.ktv ?? []).map((k) => k.ma_ktv.toLowerCase()));
+  const la = pv.data ? chon.filter((x) => !co.has(x.toLowerCase())) : [];
+  if (!la.length) return <>{children}</>;
+  return (
+    <div className="gd-p"><div className="empty">
+      <b>Đường dẫn này dành cho KTV {la.join(", ")}</b>
+      <div style={{ margin: "6px 0 14px" }}>Bạn đang đăng nhập bằng {me?.email}, không xem được số liệu của người khác.</div>
+      <button className="btn pri" onClick={() => datChon([])}>Xem trang của tôi</button>{" "}
+      <button className="btn" onClick={() => { void api.post("/auth/logout").then(() => location.reload()); }}>Đổi tài khoản Google</button>
+    </div></div>
+  );
 }
 
 function NhanKy({ chot }: { chot: boolean }) {
@@ -65,6 +83,8 @@ export function CuaToi() {
     { k: "da_mua", l: "Đã mua", t: "num", al: "r", r: (r) => tien(r.da_mua) }, { k: "tru_luong", l: "Trừ lương", t: "num", al: "r", r: (r) => tien(r.tru_luong) },
     { k: "can_dat", l: "Cần đặt", t: "num", al: "r", m: "amt", r: (r) => <b style={{ color: r.can_dat > 0 ? "var(--coral-600, #d70015)" : undefined }}>{tien(r.can_dat)}</b> },
   ];
+  // chua co so thi KHONG hien 0 / "Da du" (KTV mo tu mail de hieu nham)
+  if (!q.data) return <div className="gd-p"><div className="empty">{q.isError ? <>{loiVN(q.error)} <button className="lnk" onClick={() => void q.refetch()}>Tải lại</button></> : "Đang tải số liệu…"}</div></div>;
   return (
     <div className="gd-p">
       <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 2px 10px" }}><b>{ky ? kyNhan(ky) : ""}</b>{q.data && <NhanKy chot={q.data.chinh_thuc} />}</div>
@@ -91,7 +111,7 @@ export function CuaToi() {
                 <span className="muted">Tổng phải mua</span><span>{tien(r.tong_can_mua)}</span>
                 <span className="muted">Đã mua (tiền về + cắt mã)</span><span>{tien(r.da_mua)}</span>
                 {!!r.tru_luong && <><span className="muted">Trừ lương</span><span>{tien(r.tru_luong)}</span></>}
-                <span className="muted">Còn thiếu (âm = mua dư)</span><span>{tien(r.no_chot)}</span>
+                <span className="muted">Tiền lũy kế sang tháng {ky ? kyNhan(kyCong(ky, 1)).replace("Kỳ ", "") : "sau"}</span><span>{tien(r.no_chot)}</span>
                 <span className="muted">Cần đặt hàng</span><b>{tien(r.can_dat)}</b>
               </div>))}
           </div>}

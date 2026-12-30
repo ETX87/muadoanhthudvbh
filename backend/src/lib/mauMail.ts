@@ -15,7 +15,7 @@ const thang = (ky: string) => `${ky.slice(4)}/${ky.slice(0, 4)}`;
 const ngay = (s: string | null | undefined) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "");
 const MAU = "#0071e3";
 
-function khung(tieuDe: string, chao: string, bang: [string, string, boolean?][], cuoi: string, them = "", link?: string, nutLink = "Mở app đặt linh kiện") {
+function khung(tieuDe: string, chao: string, bang: [string, string, boolean?][], cuoi: string, them = "", link?: string, nutLink = "Mở app đặt linh kiện", riengKtv?: string) {
   const dong = bang.map(([a, b, dam]) =>
     `<tr><td style="padding:7px 0;color:#515154;border-bottom:1px solid #f0f0f3">${esc(a)}</td>` +
     `<td style="padding:7px 0;text-align:right;border-bottom:1px solid #f0f0f3;${dam ? "font-weight:700;color:#1d1d1f;font-size:16px" : "color:#1d1d1f"}">${esc(b)}</td></tr>`).join("");
@@ -26,9 +26,9 @@ function khung(tieuDe: string, chao: string, bang: [string, string, boolean?][],
 <h2 style="margin:6px 0 10px;font-size:20px;color:#1d1d1f">${esc(tieuDe)}</h2>
 <p style="margin:0 0 12px;color:#3a3a3c;font-size:14px;line-height:1.5">${chao}</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px">${dong}</table>
-${link && /^https:\/\//.test(link) ? `<p style="margin:16px 0 4px;text-align:center"><a href="${esc(link)}" style="display:inline-block;background:${MAU};color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:11px 22px;border-radius:999px">${esc(nutLink)}</a></p>` : ""}${them}<p style="margin:14px 0 6px;color:#3a3a3c;font-size:13.5px;line-height:1.55">${cuoi}</p>
+${riengKtv ? `<p style="margin:16px 0 4px;text-align:center"><a href="${esc(riengKtv)}" style="display:inline-block;background:${MAU};color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:11px 22px;border-radius:999px">Xem chi tiết &amp; phản ánh</a></p><p style="margin:4px 0 10px;text-align:center;color:#6e6e73;font-size:12.5px;line-height:1.5">Có sai sót? Bấm nút để xem và phản ánh trên app, đăng nhập bằng chính Gmail nhận thư này.</p>` : ""}${link && /^https:\/\//.test(link) ? `<p style="margin:${riengKtv ? "6px" : "16px"} 0 4px;text-align:center"><a href="${esc(link)}" style="display:inline-block;background:${riengKtv ? "#e8f1fc" : MAU};color:${riengKtv ? MAU : "#fff"};text-decoration:none;font-weight:600;font-size:15px;padding:11px 22px;border-radius:999px">${esc(nutLink)}</a></p>` : ""}${them}<p style="margin:14px 0 6px;color:#3a3a3c;font-size:13.5px;line-height:1.55">${cuoi}</p>
 </div>
-<p style="text-align:center;color:#86868b;font-size:11.5px;margin:12px 0 0">Mail gửi tự động từ App Mua doanh thu DVBH. Thắc mắc vui lòng trả lời trực tiếp mail này.</p>
+<p style="text-align:center;color:#86868b;font-size:11.5px;margin:12px 0 0">Mail gửi tự động từ App Mua doanh thu DVBH. ${riengKtv ? "Thư trả lời vào mail này không có người đọc — vui lòng phản ánh trên app." : "Thắc mắc vui lòng trả lời trực tiếp mail này."}</p>
 </div></body></html>`;
 }
 
@@ -49,6 +49,7 @@ export interface NguoiMail {
   tep?: TepKem[];
 }
 export interface ThongTinGui { ky: string; khoang_dt: [string, string]; khoang_tv: [string, string]; link?: string;
+  /** dia chi app nay - de dung duong dan rieng cua tung KTV (phan 14) */ app?: string;
   /** ngay moi nhat THAT SU co du lieu trong ky (ca CRM hoan thanh / phieu thu hach toan) - khong lay "hom nay": sau ngay 25 van con tien ve den cuoi thang */
   ca_den?: string | null; tv_den?: string | null }
 /** Quy tac khoang ngay cua ky - ghi ro trong moi mail (chu he thong 2026-12-26: "can viet ro de khong hieu lam") */
@@ -71,6 +72,8 @@ const dongKet = (g: ThongTinGui, d: NguoiMail["dong"]): [string, string, boolean
   ["Còn thiếu cần đặt hàng", tien(d.can_dat), true],
   [`Tiền lũy kế sang tháng ${thang(kyCong(g.ky, 1))}`, tien(Math.round(d.no_chot) || 0), true],   // || 0: khong hien "-0"
 ];
+/** Duong dan rieng cua KTV: mo man "Cua toi" dung ky cua mail. Chi CHI DUONG - van phai dang nhap dung Gmail, pham vi chan o may chu */
+const linkRieng = (g: ThongTinGui, n: NguoiMail) => (g.app && /^https:\/\//.test(g.app) ? `${g.app.replace(/\/+$/, "")}/toi?ky=${g.ky}&ktv=${encodeURIComponent(n.id_ktv)}` : undefined);
 export function mauBaoCaoKy(g: ThongTinGui, n: NguoiMail) {
   const d = n.dong;
   const tieu_de = `Tiền linh kiện cần mua kỳ ${thang(g.ky)} — ${n.id_ktv}`;
@@ -87,7 +90,7 @@ export function mauBaoCaoKy(g: ThongTinGui, n: NguoiMail) {
   const cuoi = d.can_dat > 0
     ? `Anh/chị vui lòng đặt mua thêm linh kiện trị giá <b>${tien(d.can_dat)}</b>. Số còn thiếu sẽ chuyển sang kỳ ${thang(kyCong(g.ky, 1))}.`
     : "Kỳ này anh/chị đã mua đủ linh kiện theo doanh thu. Tiền lũy kế âm được trừ vào tiền phải mua kỳ sau.";
-  return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} Trung tâm gửi số liệu tiền linh kiện phải mua theo doanh thu DVBH kỳ <b>${thang(g.ky)}</b> (đã chốt).<br><br>${quyTacKy(g)}`, bang, cuoi, khoiTep(n) + bangCa(n) + bangTv(n), g.link) };
+  return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} Trung tâm gửi số liệu tiền linh kiện phải mua theo doanh thu DVBH kỳ <b>${thang(g.ky)}</b> (đã chốt).<br><br>${quyTacKy(g)}`, bang, cuoi, khoiTep(n) + bangCa(n) + bangTv(n), g.link, undefined, linkRieng(g, n)) };
 }
 
 export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
@@ -107,7 +110,7 @@ export function mauNhacDatHang(g: ThongTinGui, n: NguoiMail) {
   const loiNhac = thieu ? `Anh/chị vui lòng đặt mua thêm và chuyển tiền trước hết ngày <b>${ngay(g.khoang_tv[1])}</b> để được tính vào kỳ ${thang(g.ky)}.`
     : `Đến nay anh/chị đã mua đủ linh kiện theo doanh thu, chưa cần đặt thêm.${d.no_chot < 0 ? " Tiền lũy kế âm khi chốt kỳ được trừ vào tiền phải mua kỳ sau." : ""}`;
   return { tieu_de, so_tien: d.can_dat, html: khung(tieu_de, `${chao(n)} đây là số <b>tạm tính</b> tiền linh kiện phải mua kỳ <b>${thang(g.ky)}</b>.<br><br>${quyTacKy(g)}`, bang,
-    `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, khoiTep(n) + bangCa(n), g.link) };
+    `${loiNhac} ${g.tv_den ? `Khoản chuyển sau ngày ${ngay(g.tv_den)} chưa có trong mail này, sẽ được cộng khi kế toán cập nhật.` : ""} Số liệu là tạm tính, có thể đổi khi có thêm ca / phiếu thu.`, khoiTep(n) + bangCa(n), g.link, undefined, linkRieng(g, n)) };
 }
 
 export function mauThu(email: string) {

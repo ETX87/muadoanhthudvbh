@@ -7,18 +7,27 @@ import type { AppUser } from "../types";
 
 const app = new Hono<{ Bindings: Env }>();
 const STATE = "muadt_oauth_state";
+const VE = "muadt_ve";
+/** Trang quay ve sau dang nhap (phan 14: nut trong mail mo /toi?ky=..&ktv=..). CHI nhan duong dan trong app nay; khac => trang chu (chong chuyen huong ra web la) */
+export function duongVe(ve: string | undefined, goc: string): string {
+  const trangChu = new URL("/", goc);
+  if (!ve || ve.length > 500 || !/^\/(?![\/\\])[^\\\x00-\x1f]*$/.test(ve) || /^\/api(\/|$)/i.test(ve)) return trangChu.toString();
+  try { const u = new URL(ve, goc); return u.origin === trangChu.origin ? u.toString() : trangChu.toString(); } catch { return trangChu.toString(); }
+}
 
 app.get("/login", (c) => {
   const state = crypto.randomUUID();
   setCookie(c, STATE, state, { ...cookieOpts(c), maxAge: 600 });
+  const ve = c.req.query("ve");
+  if (ve) setCookie(c, VE, ve.slice(0, 500), { ...cookieOpts(c), maxAge: 600 }); else deleteCookie(c, VE, { path: "/" });
   const p = new URLSearchParams({ client_id: c.env.GOOGLE_CLIENT_ID, redirect_uri: c.env.GOOGLE_REDIRECT_URI, response_type: "code",
     scope: "openid email profile", state, access_type: "online", prompt: "select_account" });
   return c.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${p}`);
 });
 
 app.get("/callback", async (c) => {
-  const code = c.req.query("code"), state = c.req.query("state"), saved = getCookie(c, STATE);
-  deleteCookie(c, STATE, { path: "/" });
+  const code = c.req.query("code"), state = c.req.query("state"), saved = getCookie(c, STATE), ve = getCookie(c, VE);
+  deleteCookie(c, STATE, { path: "/" }); deleteCookie(c, VE, { path: "/" });
   if (!code || !state || state !== saved) return c.json({ error: "INVALID_OAUTH_STATE" }, 400);
   const tok = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -37,7 +46,7 @@ app.get("/callback", async (c) => {
   await c.env.DB.prepare("INSERT INTO login_log (email, ip, user_agent) VALUES (?, ?, ?)")
     .bind(p.email, c.req.header("CF-Connecting-IP") ?? null, c.req.header("User-Agent") ?? null).run();
   setCookie(c, SESSION_COOKIE, await signSession({ email: p.email }, c.env.SESSION_SECRET, SESSION_TTL_SECONDS), cookieOpts(c));
-  return c.redirect(c.env.FRONTEND_URL);
+  return c.redirect(duongVe(ve, c.env.FRONTEND_URL));
 });
 
 /** Chi chay local (.dev.vars LOCAL_DEV_BYPASS_AUTH=true): dang nhap thang bang tai khoan bootstrap.

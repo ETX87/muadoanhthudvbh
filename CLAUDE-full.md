@@ -215,3 +215,8 @@ Lỗi: `KHOAN_TRUNG` (409, gửi lại kèm `xac_nhan_trung`), `KHONG_CO_KTV`, `
 ## Tiêu đề lượt gửi mail (v0.025, 29/12/2026)
 
 Bảng `mail_dot` (migration 0010, chạy TRƯỚC khi deploy). `POST /mail/len-lich` nhận `tieu_de_dot?`; `PUT /mail/dot/:dot {tieu_de}` (trống = xoá); `GET /mail/dot` trả `tieu_de`. Tối đa 200 ký tự, 1 dòng.
+
+## Đường dẫn riêng trong mail (TDH-059 phần 14, 30/12/2026)
+
+`mauMail.ts` `linkRieng()` = `FRONTEND_URL/toi?ky=&ktv=`. `auth.ts` `duongVe()`: `/auth/login?ve=` cất cookie `muadt_ve`, callback chỉ chuyển về đường dẫn cùng app (chặn `//`, `\`, `/api`, > 500 ký tự).
+`CongKtv.tsx` `CanhPhamVi`: `?ktv` ngoài phạm vi ⇒ báo rõ (dữ liệu đã chặn ở máy chủ: 403 `NGOAI_PHAM_VI`).

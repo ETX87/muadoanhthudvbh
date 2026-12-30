@@ -97,6 +97,13 @@ rồi gom lại mãi ⇒ nay thành khoản điều chỉnh. Thêm chặn tính 
 không sinh trùng. Kiểm thử trên BẢN SAO D1 local, DVBH giả: 33 / 33 đúng (giờ gom, mỗi ngày 1 đợt, 7 loại phản ánh kỳ đã chốt, duyệt 6 trả về 1, tổng điều chỉnh kỳ 12 khớp, gửi DVBH lỗi
 rồi gửi lại, duyệt đồng thời); trình duyệt xem tờ trình + chi tiết PA kỳ đã chốt. Chưa thử: DVBH thật, cron trên Cloudflare. Còn hở: đợt > 20 triệu mới gắn cờ, CHƯA chặn chờ Giám đốc (phần 13).
 
+**Phần 14 — xong (30/12, làm trước phần 13 vì phần 13 chờ khoá EO):** mail Nhắc đặt hàng + Báo cáo kỳ có nút **"Xem chi tiết & phản ánh"** = đường dẫn riêng từng KTV
+(`/toi?ky=…&ktv=…`, mở đúng kỳ của mail), kèm câu "Có sai sót? Bấm nút để xem và phản ánh trên app…" thay cho trả lời thư. Đăng nhập Google xong quay lại đúng trang đang mở
+(trước đây luôn về trang chủ); chỉ nhận đường dẫn trong app. Mở đường dẫn của người khác ⇒ báo rõ + Xem trang của tôi / Đổi tài khoản Google; Gmail lạ ⇒ hướng dẫn đăng nhập
+đúng Gmail; KTV nhiều mã có ô chọn mã; vai văn phòng mở đường dẫn ⇒ Tổng hợp KTV, mở sẵn KTV đó. Sửa kèm: "Của tôi" lúc đang tải hiện 0 / "Đã đủ" ⇒ "Đang tải số liệu…";
+"âm = mua dư" ⇒ "Tiền lũy kế sang tháng …" cho khớp mail. Kiểm thử trên bản sao D1 local: 2 loại mail đúng đường dẫn; 12 đường dẫn xấu (web lạ, `//`, `/api`, quá dài…) đều về trang chủ;
+KTV 1 mã, KTV 2 mã, KTV mở của người khác (API 403), Gmail lạ, Quản trị; 375px không tràn. Chưa thử: đăng nhập Google thật (phần 16).
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

@@ -56,7 +56,7 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
   }
   ds.sort((a, b) => b.dong.can_dat - a.dong.can_dat || a.id_ktv.localeCompare(b.id_ktv));
   const link = /^https:\/\//.test(env.LINHKIEN_API_BASE ?? "") ? env.LINHKIEN_API_BASE : undefined;
-  return { ds, chan, kq, g: { ky, khoang_dt: khoangDoanhThu(ky), khoang_tv: khoangTienVe(ky), link,
+  return { ds, chan, kq, g: { ky, khoang_dt: khoangDoanhThu(ky), khoang_tv: khoangTienVe(ky), link, app: env.FRONTEND_URL,
     ca_den: moiNhat(kq.ca.map((x) => x.hoan_thanh.slice(0, 10))), tv_den: moiNhat(kq.tien_ve.map((x) => x.ngay_ht)) } };
 }
 /** Pham vi gui (chu he thong 2026-12-20: "an gui co 4 lua chon"): tat ca · chi nguoi can dat > 0 · nguoi co phat sinh doanh thu / tien ve trong ky · nguoi dang tick */

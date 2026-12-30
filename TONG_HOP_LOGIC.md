@@ -141,6 +141,8 @@ Import khoản tay: đọc được "1.500.000", ID không phân biệt hoa / th
 **File Excel đính kèm mail** (v0.022): mỗi KTV nhận tối đa 2 file của chính mình — ca CRM có doanh thu khác 0, và tiền về trong tháng (phiếu thu + cắt mã / trừ lương / điều chỉnh).
 Ô "Đính kèm chi tiết Excel" trong khung gửi, mặc định bật. File chốt lúc bấm gửi, lưu ở `mail_dinh_kem`; gửi lại / tải lại là đúng file đó. Không có dữ liệu → không kèm file trống, mail ghi "không phát sinh".
 Không đưa diễn giải chuyển khoản, đối tượng, ghi chú nội bộ vào file. Lúc gửi mà thiếu file → báo lỗi, không gửi mail thiếu file.
+**Đường dẫn riêng trong mail** (TDH-059 phần 14, chưa lên bản thật): nút "Xem chi tiết & phản ánh" mở màn Của tôi đúng kỳ của mail; vẫn phải đăng nhập đúng Gmail, đường dẫn không cấp quyền.
+Đăng nhập xong quay lại đúng trang đang mở. Thư trả lời vào mail không có người đọc, KTV phản ánh trên app.
 **2 dòng kết của mail** (v0.021): "Còn thiếu cần đặt hàng" (Cần đặt, 0 nếu đã đủ) và "Tiền lũy kế sang tháng MM/YYYY" (= Nợ chốt kỳ, số âm giữ dấu trừ); không dùng chữ "mua dư".
 Báo cáo kỳ luôn có cả 2 dòng; mail nhắc cho người còn thiếu chỉ có dòng đầu.
 **File Excel cần mua** (v0.020): nút ↓ Excel ở Tổng hợp KTV, Gửi mail → Nhắc đặt hàng và Báo cáo kỳ tải 1 file 3 sheet, đúng các KTV đang lọc trên bảng: *Cần mua* (1 dòng / KTV) · *Chi tiết ca CRM*

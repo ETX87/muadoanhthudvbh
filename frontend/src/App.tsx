@@ -16,7 +16,7 @@ import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
 import PhanHoiKtv from "./pages/PhanHoiKtv";
 import DotDuyet from "./pages/DotDuyet";
-import { CaCuaToi, CuaToi, PhanAnhCuaToi, PhieuThuCuaToi } from "./pages/CongKtv";
+import { CaCuaToi, CanhPhamVi, CuaToi, PhanAnhCuaToi, PhieuThuCuaToi } from "./pages/CongKtv";
 import { MeCtx, VAI_TRO, TEN_TRANG_THAI, TEN_VAI_TRO, laCongKtv, useQuyen } from "./lib/quyen";
 
 import type { Me } from "./lib/quyen";
@@ -30,20 +30,20 @@ export default function App() {
         <img src="/icon-192.png" alt="" width={64} height={64} style={{ borderRadius: 16 }} />
         <h2 style={{ margin: "12px 0 4px" }}>Mua doanh thu DVBH</h2>
         <div style={{ color: "#6e6e73" }}>Tiền mua linh kiện theo doanh thu DVBH</div>
-        <a href="/api/auth/login">Đăng nhập bằng Google</a>
+        <a href={`/api/auth/login${location.pathname === "/" && !location.search ? "" : `?ve=${encodeURIComponent(location.pathname + location.search)}`}`}>Đăng nhập bằng Google</a>
       </div></div>
     );
   }
   const u = me.data.user;
   if (u.trang_thai_duyet !== "Da duyet" || !VAI_TRO.includes(u.vai_tro as any)) {
     return <div className="dang-nhap"><div className="the"><h3>{u.trang_thai_duyet === "Khoa" ? "Tài khoản đã bị khoá" : "Đang chờ Quản trị duyệt"}</h3>
-      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. Báo Quản trị app vào Danh mục › Tài khoản để cấp vai trò.</div>
-      <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>Đăng xuất</a></div></div>;
+      <div style={{ color: "#6e6e73" }}>{u.email} — {TEN_TRANG_THAI[u.trang_thai_duyet] ?? u.trang_thai_duyet}. {location.pathname.startsWith("/toi") ? "Gmail này chưa khớp danh bạ KTV bên app Linh kiện. Hãy đăng nhập đúng Gmail nhận được mail, hoặc nhờ văn phòng gán mã KTV." : "Báo Quản trị app vào Danh mục › Tài khoản để cấp vai trò."}</div>
+      <a href="#" onClick={(e) => { e.preventDefault(); api.post("/auth/logout").then(() => location.reload()); }}>{location.pathname.startsWith("/toi") ? "Đổi tài khoản Google" : "Đăng xuất"}</a></div></div>;
   }
   if (laCongKtv(u.vai_tro)) {
     // Cong KTV / GS (TDH-059): menu + man rieng; may chu chan moi man van phong voi vai tro nay
     return (
-      <MeCtx.Provider value={u}><AppShell me={u}>
+      <MeCtx.Provider value={u}><AppShell me={u}><CanhPhamVi>
         <Routes>
           <Route path="/toi" element={<CuaToi />} />
           <Route path="/toi/ca" element={<CaCuaToi />} />
@@ -51,7 +51,7 @@ export default function App() {
           <Route path="/toi/phan-anh" element={<PhanAnhCuaToi />} />
           <Route path="*" element={<Navigate to="/toi" replace />} />
         </Routes>
-      </AppShell></MeCtx.Provider>
+      </CanhPhamVi></AppShell></MeCtx.Provider>
     );
   }
   return (
