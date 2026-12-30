@@ -42,7 +42,7 @@ export function coQuyen(vaiTro: string | null | undefined, q: Quyen): boolean {
   return false;
 }
 /** Thao tac (khong phai GET) can quyen quan tri - con lai can quyen nhap. */
-const CAN_QUAN_TRI = /^\/(danh-muc|cau-hinh|so-du-dau-ky|chot-ky|tai-khoan|nhac-nho\/)/;
+const CAN_QUAN_TRI = /^\/(danh-muc|cau-hinh|so-du-dau-ky|chot-ky|tai-khoan|nhac-nho\/|phan-hoi\/\d+\/tu-choi)/;   // tu choi phan anh: Quan tri (BRD TDH-059)
 /** Ke toan duoc ghi: sua / them / xoa phieu thu + import file MISA (da chot 30/12). */
 const KE_TOAN_GHI = /^\/(tien-ve\/(sua|them|xoa)|import\/misa)$/;
 /** GS / KTV chi vao cong KTV + danh sach ky (chon ky). Moi duong khac bi chan o may chu. */

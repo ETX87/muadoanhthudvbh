@@ -1,12 +1,12 @@
 import { Fragment, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { api } from "../api/client";
+import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
 import { ThanhViec } from "../components/ThanhViec";
 import { TamPhanAnh, TEN_LOAI_PA, TT_PA, type NhomPA } from "../components/PhanAnh";
-import { TamTruot, useThanhTren } from "../gd/ThanhTren";
+import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ChonNhieu, noiDs, tachDs } from "../components/ChonNhieu";
 import { kyNhan, ngayDu, tien, useKy } from "../lib/ky";
 import { useQuyen } from "../lib/quyen";
@@ -230,11 +230,24 @@ export function PhanAnhCuaToi() {
 
 function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong: MocLuong[]; doiTuong: string; onClose: () => void }) {
   const [ct, setCt] = useState(false);
+  // GS tham dinh phan anh cua KTV khu vuc (da chot: GS khu vuc tham dinh) - TDH-059 phan 9
+  const { me } = useQuyen();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [ghiTd, setGhiTd] = useState("");
+  const gsThamDinh = me?.vai_tro === "GS" && ["P1", "P2"].includes(r.trang_thai);
+  const thamDinh = async (ket_luan: "dung" | "sai") => {
+    if (!ghiTd.trim()) return toast("Ghi nhận xét thẩm định");
+    try { await api.post(`/toi/phan-anh/${r.id}/tham-dinh`, { ket_luan, ghi_chu: ghiTd }); toast(ket_luan === "dung" ? "Đã thẩm định đúng → chờ duyệt" : "Đã ghi không đúng → từ chối");
+      qc.invalidateQueries({ queryKey: ["toi-pa"] }); onClose(); } catch (e) { toast(loiVN(e)); }
+  };
   const log = useQuery({ queryKey: ["toi-pa-ct", r.id], queryFn: () => api.get<{ log: { luc: string; nguoi: string; hanh_dong: string; ghi_chu: string | null }[] }>(`/toi/phan-anh/${r.id}`), enabled: ct });
   const anh = mangAnh(r.anh);
   let so: Record<string, unknown> = {}; try { so = JSON.parse(r.so_dung ?? "{}"); } catch { /* */ }
   return (
-    <TamTruot tieuDe={`PA-${r.id} · ${TEN_LOAI_PA[r.loai] ?? r.loai}`} onClose={onClose}>
+    <TamTruot tieuDe={`PA-${r.id} · ${TEN_LOAI_PA[r.loai] ?? r.loai}`} onClose={onClose}
+      ft={gsThamDinh ? <div style={{ display: "flex", gap: 8, width: "100%" }}><button className="btn" onClick={onClose}>Đóng</button><span style={{ flex: 1 }} />
+        <button className="btn" onClick={() => thamDinh("sai")}>Không đúng</button><button className="btn pri" onClick={() => thamDinh("dung")}>Thẩm định: đúng</button></div> : undefined}>
       <LuongMoc ds={luong} />
       <div style={{ display: "flex", alignItems: "center", margin: "6px 0 10px" }}>
         <span className={`badge ${TT_PA[r.trang_thai]?.[1] ?? ""}`}>{TT_PA[r.trang_thai]?.[0] ?? r.trang_thai}</span><span style={{ flex: 1 }} />
@@ -250,6 +263,8 @@ function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong:
       {!!anh.length && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
         {anh.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Ảnh ${i + 1}`} referrerPolicy="no-referrer"
           style={{ width: 84, height: 84, objectFit: "cover", borderRadius: 10, background: "#f5f5f7" }} /></a>)}</div>}
+      {gsThamDinh && <label style={{ display: "block", marginTop: 12 }}>Nhận xét thẩm định (GS)<textarea value={ghiTd} onChange={(e) => setGhiTd(e.target.value)}
+        placeholder="Vd: Đúng theo phiếu sửa chữa / KTV báo sai, ca có thay bo mạch" style={{ width: "100%" }} /></label>}
       {ct && <div className="ghichu" style={{ marginTop: 12 }}>
         <b>Nhật ký</b>{r.gui_thay ? " · GS gửi thay KTV" : ""}
         {(log.data?.log ?? []).map((l, i) => <div key={i}>{gioNgan(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}

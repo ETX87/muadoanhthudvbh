@@ -52,6 +52,9 @@ chi tiết có luồng ngang + nhật ký + ảnh), tấm gửi dùng chung có 
 "Sai doanh thu" (DT LK đúng 1.200.000) ⇒ hiện PA ở mục Phản ánh, chi tiết luồng: Gửi xong · Thẩm định đang chờ (hạn 01/01/2027) · nhật ký; điện thoại 375px không tràn.
 Chưa thử tải ảnh thật (cần kết nối Drive thật — phần 16). Đã xoá dữ liệu thử.
 
+**Phần 9 — đang làm (30/12):** đã viết API `/phan-hoi` (đếm, danh sách, chi tiết, tiếp nhận, thẩm định đúng / sai, trả lời, từ chối — Quản trị) + GS thẩm định trong cổng,
+màn "Phản hồi KTV" (số chờ trên menu, tick tiếp nhận, chi tiết có luồng ngang). Typecheck + build qua; chưa thử local.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

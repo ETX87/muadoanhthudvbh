@@ -14,6 +14,7 @@ import { ChotKy, NhatKy } from "./pages/ChotKy";
 import TaiKhoan from "./pages/TaiKhoan";
 import NhacNho from "./pages/NhacNho";
 import GuiMail from "./pages/GuiMail";
+import PhanHoiKtv from "./pages/PhanHoiKtv";
 import { CaCuaToi, CuaToi, PhanAnhCuaToi, PhieuThuCuaToi } from "./pages/CongKtv";
 import { MeCtx, VAI_TRO, TEN_TRANG_THAI, TEN_VAI_TRO, laCongKtv, useQuyen } from "./lib/quyen";
 
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/chot-ky" element={<ChotKy />} />
         <Route path="/nhat-ky" element={<NhatKy />} />
         <Route path="/gui-mail/:nhanh?" element={<GuiMail />} />
+        <Route path="/phan-hoi" element={<PhanHoiKtv />} />
         <Route path="/danh-muc" element={<DanhMuc />} />
         <Route path="/danh-muc/:bang" element={<DanhMuc />} />
         <Route path="/nhac-nho" element={<NhacNho />} />

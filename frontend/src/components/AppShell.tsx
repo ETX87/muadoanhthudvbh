@@ -10,7 +10,7 @@ import { coQuyen, laCongKtv, TEN_VAI_TRO, type Me, type Quyen } from "../lib/quy
 import { useNhacNho } from "../pages/NhacNho";
 
 /** Menu 2 cap: cot 1 = nhom (icon), cot 2 = muc con. Giu ?ky=&den= khi chuyen man. */
-interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; /** Ke toan cung thay (TDH-059: import MISA) */ keToan?: boolean; dem?: "nhac" | "duyet" | "mail_loi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
+interface MucCon { to: string; label: string; icon: keyof typeof I; nhom?: string; quyen?: Quyen; /** Ke toan cung thay (TDH-059: import MISA) */ keToan?: boolean; dem?: "nhac" | "duyet" | "mail_loi" | "phan_hoi"; /** menu nhanh (cap 3), hien thut vao duoi muc cha */ nhanh?: MucCon[] }
 interface MucGoc { to: string; label: string; icon: keyof typeof I; con: MucCon[] }
 export const NAV: MucGoc[] = [
   { to: "/", label: "Số liệu", icon: "trend", con: [
@@ -41,6 +41,10 @@ export const NAV: MucGoc[] = [
     { to: "/danh-muc/vung-khong-can-mua", label: "Vùng không cần mua", icon: "filter" },
     { to: "/danh-muc/cau-hinh", label: "Tỷ lệ & cấu hình", icon: "gear" },
     { to: "/tai-khoan", label: "Tài khoản & phân quyền", icon: "shield", quyen: "quan_tri", dem: "duyet" },
+  ] },
+  // Phan hoi KTV (TDH-059 phan 9): phan anh cua KTV / GS gui tu cong KTV — so do = moi + qua han
+  { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", con: [
+    { to: "/phan-hoi", label: "Phản hồi KTV", icon: "send", dem: "phan_hoi" },
   ] },
 ];
 
@@ -88,7 +92,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   // so mail loi: doc lai du lieu man Gui mail da tai (enabled: false = khong goi them API)
   const hd = useQuery({ queryKey: ["mail-hang-doi", ky], queryFn: () => api.get<{ rows: { trang_thai: string }[] }>(`/mail?ky=${ky}`), enabled: false });
   const mailLoi = (hd.data?.rows ?? []).filter((x) => x.trang_thai === "loi").length;
-  const demMuc = (c: MucCon) => (c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
+  const ph = useQuery({ queryKey: ["phan-hoi-dem"], queryFn: () => api.get<{ moi: number; qua_han: number }>("/phan-hoi/dem"), enabled: !congKtv, staleTime: 60_000 });
+  const demMuc = (c: MucCon) => (c.dem === "phan_hoi" ? (ph.data?.moi ?? 0) + (ph.data?.qua_han ?? 0) : c.dem === "mail_loi" ? mailLoi : c.dem === "nhac" ? soNhac : c.dem === "duyet" ? nn.data?.cho_duyet ?? 0 : 0);
   const hien = (c: MucCon) => !c.quyen || coQuyen(me.vai_tro, c.quyen) || (!!c.keToan && me.vai_tro === "Ke toan");
 
   const tim = useQuery({ queryKey: ["tim-nhanh", q], queryFn: () => api.get<{ nhom: { l: string; ds: any[] }[] }>(`/tim-nhanh?q=${encodeURIComponent(q.trim())}`),
