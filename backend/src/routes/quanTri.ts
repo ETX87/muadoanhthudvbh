@@ -16,36 +16,70 @@ async function ghiNhatKy(db: D1Database, nguoi: string, hanh_dong: string, doi_t
     .bind(nowVN(), nguoi, hanh_dong, doi_tuong, truoc === undefined ? null : JSON.stringify(truoc), sau === undefined ? null : JSON.stringify(sau), ly_do ?? null, nguoi).run();
 }
 const TRANG_THAI = ["Cho duyet", "Da duyet", "Khoa"];
+const mangChuoi = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map((x) => String(x ?? "").trim()).filter(Boolean))] : []);
+const docMang = (s: string | null | undefined): string[] => { try { const a = JSON.parse(s ?? "[]"); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } };
+/**
+ * Pham vi theo vai tro (TDH-059 phan 2): KTV can >= 1 ma KTV co trong danh ba Linh kien; GS can >= 1 khu vuc co trong danh ba (gan tay du phong -
+ * tu dong theo Gmail GS cua app Linh kien khi app do tra them). Vai khac => xoa ca 2. Tra { id_ktv, khu_vuc_gs } (JSON) hoac { loi }.
+ */
+async function phamViVaiTro(db: D1Database, vai: string | null, idKtv: string[], khuVuc: string[]) {
+  if (vai === "KTV") {
+    if (!idKtv.length) return { loi: "CAN_MA_KTV" };
+    const co = (await db.prepare("SELECT ma_ktv FROM lk_danh_ba WHERE ma_ktv IN (SELECT value FROM json_each(?))").bind(JSON.stringify(idKtv)).all<{ ma_ktv: string }>()).results.map((x) => x.ma_ktv);
+    const thieu = idKtv.filter((x) => !co.includes(x));
+    if (thieu.length) return { loi: "MA_KTV_KHONG_CO", chi_tiet: thieu.join(", ") };
+    return { id_ktv: JSON.stringify(idKtv), khu_vuc_gs: null };
+  }
+  if (vai === "GS") {
+    if (!khuVuc.length) return { loi: "CAN_KHU_VUC" };
+    const co = (await db.prepare("SELECT DISTINCT khu_vuc_ma FROM lk_danh_ba WHERE khu_vuc_ma IN (SELECT value FROM json_each(?))").bind(JSON.stringify(khuVuc)).all<{ khu_vuc_ma: string }>()).results.map((x) => x.khu_vuc_ma);
+    const thieu = khuVuc.filter((x) => !co.includes(x));
+    if (thieu.length) return { loi: "KHU_VUC_KHONG_CO", chi_tiet: thieu.join(", ") };
+    return { id_ktv: null, khu_vuc_gs: JSON.stringify(khuVuc) };
+  }
+  return { id_ktv: null, khu_vuc_gs: null };
+}
 
 export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
   // ---------- Tai khoan ----------
   r.get("/tai-khoan", async (c) => {
     const rs = await c.env.DB.prepare(
-      `SELECT u.email, u.ten, u.vai_tro, u.trang_thai_duyet, u.tao_luc, u.duyet_boi, u.duyet_luc,
+      `SELECT u.email, u.ten, u.vai_tro, u.trang_thai_duyet, u.tao_luc, u.duyet_boi, u.duyet_luc, u.id_ktv, u.khu_vuc_gs, u.gan_tu_dong,
               (SELECT MAX(luc) FROM login_log l WHERE l.email = u.email) AS dang_nhap_cuoi,
               (SELECT COUNT(*) FROM login_log l WHERE l.email = u.email) AS so_lan
        FROM users u ORDER BY CASE u.trang_thai_duyet WHEN 'Cho duyet' THEN 0 WHEN 'Da duyet' THEN 1 ELSE 2 END, u.email`).all();
     return c.json({ rows: rs.results, vai_tro: VAI_TRO });
   });
+  /** Danh ba de gan tay: ma KTV (ma, ten, khu vuc, email, dang lam) + danh sach khu vuc (so KTV dang lam) - TDH-059 phan 2 */
+  r.get("/tai-khoan/danh-ba", async (c) => {
+    const [ktv, kv] = await c.env.DB.batch([
+      c.env.DB.prepare("SELECT ma_ktv, ten, khu_vuc_ma, khu_vuc_ten, email, dang_lam FROM lk_danh_ba ORDER BY ma_ktv"),
+      c.env.DB.prepare(`SELECT khu_vuc_ma, MAX(khu_vuc_ten) AS khu_vuc_ten, SUM(dang_lam) AS so_ktv FROM lk_danh_ba
+        WHERE khu_vuc_ma IS NOT NULL AND khu_vuc_ma <> '' GROUP BY khu_vuc_ma ORDER BY khu_vuc_ma`),
+    ]);
+    return c.json({ ktv: ktv.results, khu_vuc: kv.results });
+  });
 
   r.post("/tai-khoan", async (c) => {
-    const b = await c.req.json<{ email: string; ten?: string; vai_tro: string }>();
+    const b = await c.req.json<{ email: string; ten?: string; vai_tro: string; id_ktv?: string[]; khu_vuc_gs?: string[] }>();
     const email = String(b.email ?? "").trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return c.json({ error: "EMAIL_SAI" }, 400);
     if (!VAI_TRO.includes(b.vai_tro as any)) return c.json({ error: "VAI_TRO_SAI" }, 400);
     const co = await c.env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first();
     if (co) return c.json({ error: "DA_CO_TAI_KHOAN" }, 409);
-    await c.env.DB.prepare("INSERT INTO users (email, ten, vai_tro, trang_thai_duyet, duyet_boi, duyet_luc) VALUES (?, ?, ?, 'Da duyet', ?, ?)")
-      .bind(email, b.ten?.trim() || null, b.vai_tro, nguoi(c), nowVN()).run();
-    await ghiNhatKy(c.env.DB, nguoi(c), "Thêm tài khoản", email, undefined, { vai_tro: b.vai_tro });
+    const pv = await phamViVaiTro(c.env.DB, b.vai_tro, mangChuoi(b.id_ktv), mangChuoi(b.khu_vuc_gs));
+    if ("loi" in pv) return c.json({ error: pv.loi, chi_tiet: (pv as any).chi_tiet }, 400);
+    await c.env.DB.prepare("INSERT INTO users (email, ten, vai_tro, trang_thai_duyet, duyet_boi, duyet_luc, id_ktv, khu_vuc_gs) VALUES (?, ?, ?, 'Da duyet', ?, ?, ?, ?)")
+      .bind(email, b.ten?.trim() || null, b.vai_tro, nguoi(c), nowVN(), pv.id_ktv, pv.khu_vuc_gs).run();
+    await ghiNhatKy(c.env.DB, nguoi(c), "Thêm tài khoản", email, undefined, { vai_tro: b.vai_tro, id_ktv: docMang(pv.id_ktv), khu_vuc_gs: docMang(pv.khu_vuc_gs) });
     return c.json({ ok: true });
   });
 
   r.put("/tai-khoan/:email", async (c) => {
     const email = decodeURIComponent(c.req.param("email")).toLowerCase();
-    const b = await c.req.json<{ vai_tro?: string | null; trang_thai_duyet?: string; ten?: string }>();
+    const b = await c.req.json<{ vai_tro?: string | null; trang_thai_duyet?: string; ten?: string; id_ktv?: string[]; khu_vuc_gs?: string[] }>();
     const db = c.env.DB;
-    const cu = await db.prepare("SELECT email, ten, vai_tro, trang_thai_duyet FROM users WHERE LOWER(email) = ?").bind(email).first<any>();
+    const cu = await db.prepare("SELECT email, ten, vai_tro, trang_thai_duyet, id_ktv, khu_vuc_gs FROM users WHERE LOWER(email) = ?").bind(email).first<any>();
     if (!cu) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     const moi = { ten: b.ten !== undefined ? (b.ten.trim() || null) : cu.ten, vai_tro: b.vai_tro !== undefined ? b.vai_tro : cu.vai_tro,
       trang_thai_duyet: b.trang_thai_duyet ?? cu.trang_thai_duyet };
@@ -60,10 +94,18 @@ export function dangKyQuanTri(r: Hono<{ Bindings: Env }>) {
       const n = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE vai_tro = 'Admin' AND trang_thai_duyet = 'Da duyet'").first<{ n: number }>();
       if ((n?.n ?? 0) <= 1) return c.json({ error: "CAN_IT_NHAT_1_ADMIN" }, 409);
     }
+    // pham vi: khong gui => giu cu (neu van cung vai tro)
+    const pv = await phamViVaiTro(db, moi.vai_tro, b.id_ktv !== undefined ? mangChuoi(b.id_ktv) : moi.vai_tro === cu.vai_tro ? docMang(cu.id_ktv) : [],
+      b.khu_vuc_gs !== undefined ? mangChuoi(b.khu_vuc_gs) : moi.vai_tro === cu.vai_tro ? docMang(cu.khu_vuc_gs) : []);
+    if ("loi" in pv && moi.trang_thai_duyet === "Da duyet") return c.json({ error: pv.loi, chi_tiet: (pv as any).chi_tiet }, 400);
+    const idKtv = "loi" in pv ? cu.id_ktv : pv.id_ktv, khuVuc = "loi" in pv ? cu.khu_vuc_gs : pv.khu_vuc_gs;
     const doiDuyet = moi.trang_thai_duyet !== cu.trang_thai_duyet || moi.vai_tro !== cu.vai_tro;
-    await db.prepare(`UPDATE users SET ten = ?, vai_tro = ?, trang_thai_duyet = ?${doiDuyet ? ", duyet_boi = ?, duyet_luc = ?" : ""} WHERE email = ?`)
-      .bind(...[moi.ten, moi.vai_tro, moi.trang_thai_duyet, ...(doiDuyet ? [nguoi(c), nowVN()] : []), cu.email]).run();
-    await ghiNhatKy(db, nguoi(c), "Phân quyền tài khoản", cu.email, { vai_tro: cu.vai_tro, trang_thai_duyet: cu.trang_thai_duyet }, { vai_tro: moi.vai_tro, trang_thai_duyet: moi.trang_thai_duyet });
+    // Quan tri sua tay => bo co tu gan (lan dong bo sau khong ghi de)
+    await db.prepare(`UPDATE users SET ten = ?, vai_tro = ?, trang_thai_duyet = ?, id_ktv = ?, khu_vuc_gs = ?, gan_tu_dong = 0${doiDuyet ? ", duyet_boi = ?, duyet_luc = ?" : ""} WHERE email = ?`)
+      .bind(...[moi.ten, moi.vai_tro, moi.trang_thai_duyet, idKtv, khuVuc, ...(doiDuyet ? [nguoi(c), nowVN()] : []), cu.email]).run();
+    await ghiNhatKy(db, nguoi(c), "Phân quyền tài khoản", cu.email,
+      { vai_tro: cu.vai_tro, trang_thai_duyet: cu.trang_thai_duyet, id_ktv: docMang(cu.id_ktv), khu_vuc_gs: docMang(cu.khu_vuc_gs) },
+      { vai_tro: moi.vai_tro, trang_thai_duyet: moi.trang_thai_duyet, id_ktv: docMang(idKtv), khu_vuc_gs: docMang(khuVuc) });
     return c.json({ ok: true });
   });
 

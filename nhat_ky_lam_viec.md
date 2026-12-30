@@ -19,6 +19,10 @@
 chặn ở máy chủ; KTV mở app lần đầu tự gắn theo Gmail danh bạ Linh kiện (có log); Kế toán ghi được tiền về + import MISA; mọi dòng nhật ký có vai trò.
 Kiểm thử: typecheck + build; local 6 tài khoản thử (`@example.test`) × 7 đường đúng ma trận; đã xoá dữ liệu thử. Chưa deploy (deploy khi đủ các phần).
 
+**Phần 2 — xong (31/12):** màn Tài khoản & phân quyền: 6 vai trò, cột Phạm vi (mã KTV / khu vực GS) + Tự gắn; Quản trị gán tay mã KTV (1 Gmail nhiều mã) và khu vực GS
+bằng ô chọn nhiều có tìm (danh bạ Linh kiện); máy chủ kiểm mã / khu vực có thật; nhật ký phân quyền ghi trước / sau đủ phạm vi. Bổ sung lại câu phân quyền vai văn phòng
+trong TONG_HOP_LOGIC (bị mất ở phần 1). Kiểm thử: typecheck + build; local API (thiếu / sai khu vực, sai mã KTV ⇒ lỗi rõ; đúng ⇒ lưu + log) + mở form GS trên trình duyệt.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

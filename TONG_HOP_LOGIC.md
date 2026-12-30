@@ -42,6 +42,10 @@ chỉ được khi kỳ kế tiếp chưa chốt. Kỳ kế tiếp đã chốt �
 KTV có khu vực (`lk_danh_ba.khu_vuc_ma`) thuộc khu vực phụ trách (`users.khu_vuc_gs`). **KTV tự gắn**: tài khoản chưa có vai trò mà Gmail khớp
 `lk_danh_ba.email` của mã đang làm ⇒ tự thành KTV (1 Gmail nhiều mã ⇒ gắn đủ), ghi nhật ký "Tự gắn vai KTV"; mã nghỉ / khoá bên app Linh kiện ⇒ mất quyền
 (lỗi `KTV_DA_KHOA`). Vai trò văn phòng không bị đổi thành KTV. **Nhật ký** ghi kèm vai trò người thao tác lúc ghi (`nhat_ky.vai_tro`).
+Vai văn phòng: mọi GET = xem; thao tác khác = nhập; danh mục / cấu hình / số dư / chốt kỳ / tài khoản / nhắc nhở (kéo, áp dụng) = quản trị.
+Tài khoản khác đăng nhập lần đầu = Chờ duyệt. **Gán tay** (Danh mục › Tài khoản & phân quyền): vai KTV bắt buộc chọn ≥ 1 mã KTV có trong danh bạ Linh kiện,
+vai GS bắt buộc chọn ≥ 1 khu vực có trong danh bạ (dự phòng khi app Linh kiện chưa trả Gmail GS); Quản trị sửa tay thì bỏ cờ "tự gắn".
+Nhật ký phân quyền ghi trước / sau gồm vai trò, trạng thái, mã KTV, khu vực.
 
 **Nhắc nhở** (theo kỳ đang chọn): KTV có ca mà chưa có trong danh mục (cao) · chưa có mã MISA (cao nếu có tiền phải mua) · chưa có nhóm ·
 phiếu mua LK mã NV chưa gán KTV (cao) · ca không rõ KTV · mã MISA mới / KTV nghỉ bên app Linh kiện (tham khảo) · tài khoản chờ duyệt.

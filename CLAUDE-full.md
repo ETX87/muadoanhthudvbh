@@ -46,6 +46,9 @@ bảng `nhac_nho_bo_qua` (migration 0004); `GET /nhac-nho` lọc bỏ ID trong b
   ghiNhatKy (api.ts, quanTri.ts) chèn `vai_tro` bằng truy vấn con theo email người ghi. `/auth/dev-login?email=` (CHỈ local) để thử vai trò.
   FE `quyen.tsx`: `TEN_VAI_TRO`, `laCongKtv`, `useQuyen().suaTienVe`; App: GS / KTV tạm thấy màn "Cổng KTV đang được xây dựng".
   Thử local: ma trận 7 đường × 6 tài khoản đúng (KTV / GS 403 ở màn văn phòng, Kế toán ghi được tiền về + MISA, Xem không ghi, email lạ + KTV nghỉ 403); KTV tự gắn ở lần /me đầu.
+- Phần 2 (31/12): `quanTri.ts` `phamViVaiTro(db, vai, idKtv, khuVuc)` (KTV cần mã có trong `lk_danh_ba` → `MA_KTV_KHONG_CO` / `CAN_MA_KTV`; GS cần khu vực có trong danh bạ →
+  `KHU_VUC_KHONG_CO` / `CAN_KHU_VUC`; vai khác xoá cả 2), `GET /tai-khoan/danh-ba` (mã KTV + khu vực có số KTV đang làm), POST / PUT `/tai-khoan` nhận `id_ktv[]`, `khu_vuc_gs[]`
+  (PUT không gửi = giữ nếu cùng vai), sửa tay đặt `gan_tu_dong = 0`, nhật ký trước / sau đủ phạm vi. FE `TaiKhoan.tsx`: cột Phạm vi + Tự gắn, ô `ChonNhieu` mã KTV / khu vực.
 
 ## Gửi mail nhân viên (2026-12-20)
 
