@@ -14,7 +14,7 @@ import { docCaTinh, taoDeNghiDt, huyDeNghiDt, maSdt } from "../lib/deNghiDt";
 import { kyDaChot, taoDeNghiKhoan, LOAI_CO_KHOAN } from "../lib/khoanDieuChinh";
 
 type C = Context<{ Bindings: Env }>;
-type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
+type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null; lien_quan?: { loai: "ca" | "phieu"; ma: string[] } }) => Promise<void>;
 
 async function docPa(db: D1Database, id: number) { return db.prepare("SELECT * FROM phan_anh WHERE id = ?").bind(id).first<any>(); }
 /** Loai phan anh tien ve - Ke toan xu ly (da chot BRD ban 12) */
@@ -52,7 +52,8 @@ async function chuyen(c: C, ghiNhatKy: GhiNhatKy, pa: any, moi: { trang_thai: st
       .bind(pa.id, luc, u.email, u.vai_tro, hanhDong, pa.trang_thai, moi.trang_thai, ghiChu),
   ]);
   await ghiNhatKy(db, { nguoi: u.email, hanh_dong: `Phản ánh: ${hanhDong}`, doi_tuong: `PA-${pa.id} · ${pa.id_ktv}`, ky: pa.ky,
-    truoc: { trang_thai: pa.trang_thai }, sau: { trang_thai: moi.trang_thai, so_de_nghi: moi.so_de_nghi ? JSON.parse(moi.so_de_nghi) : undefined }, ly_do: ghiChu });
+    truoc: { trang_thai: pa.trang_thai }, sau: { trang_thai: moi.trang_thai, so_de_nghi: moi.so_de_nghi ? JSON.parse(moi.so_de_nghi) : undefined }, ly_do: ghiChu,
+    lien_quan: pa.id_ca ? { loai: "ca", ma: [pa.id_ca] } : pa.so_ct ? { loai: "phieu", ma: [`${pa.so_ct}#${pa.dong ?? 1}`] } : undefined });
 }
 
 /** Tham dinh (dung cho ca van phong va GS): dung => P3 Cho duyet (so de nghi), sai => P5 Tu choi (ly do) */

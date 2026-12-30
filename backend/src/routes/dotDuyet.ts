@@ -18,7 +18,7 @@ import { maSdt } from "../lib/deNghiDt";
 import { congNgayLamViec } from "./toi";
 
 type C = Context<{ Bindings: Env }>;
-type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
+type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null; lien_quan?: { loai: "ca" | "phieu"; ma: string[] } }) => Promise<void>;
 export const NGUONG_GD = 20_000_000;
 
 /** Ghi 1 buoc vao nhat ky phan anh + doi trang thai PA */
@@ -84,6 +84,7 @@ export async function tuGomTheoLich(env: Env, luc = nowVN()) {
   if (!(await db.prepare("SELECT 1 FROM de_nghi_dt WHERE trang_thai = 'cho' AND dot IS NULL AND luc <= ? LIMIT 1").bind(`${ngay} 16:00:00`).first())) return null;
   const kq = await gomDot(env, "Tự gom theo lịch", "lich", luc);
   if (kq) await db.prepare("INSERT INTO nhat_ky (luc, nguoi, hanh_dong, doi_tuong, sau) VALUES (?, 'Tự gom theo lịch', 'Gom đợt duyệt sửa DT', ?, ?)").bind(luc, kq.ma, JSON.stringify(kq)).run();
+  if (kq) await db.prepare("INSERT OR IGNORE INTO nhat_ky_doi_tuong (nhat_ky_id, loai, ma) SELECT (SELECT MAX(id) FROM nhat_ky WHERE doi_tuong = ?1 AND nguoi = 'Tự gom theo lịch'), 'ca', id_ca FROM de_nghi_dt WHERE dot = ?1 AND id_ca <> ''").bind(kq.ma).run();
   return kq;
 }
 
@@ -105,6 +106,9 @@ async function guiDvbhDot(env: Env, ma: string, nguoi: string): Promise<Record<s
     return { so_ca: ds.length, da_ghi: kq.da_ghi.length, khong_doi: kq.khong_doi.length, chua_ghi: ds.length - daXong };
   } catch (e) { return { so_ca: ds.length, loi: String((e as Error).message) }; }
 }
+
+/** Moi ma ca cua 1 dot - de lich su tung ca co ca luc gom / gui lai */
+const caCuaDot = async (db: D1Database, ma: string) => ({ loai: "ca" as const, ma: (await db.prepare("SELECT DISTINCT id_ca FROM de_nghi_dt WHERE dot = ? AND id_ca <> ''").bind(ma).all<{ id_ca: string }>()).results.map((x) => x.id_ca) });
 
 export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
   /** So de nghi cho gom + danh sach dot */
@@ -129,7 +133,7 @@ export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy)
     const ai = c.get("user").email;
     const kq = await gomDot(c.env, ai, "tay");
     if (!kq) return c.json({ error: "KHONG_CO_DE_NGHI_CHO_GOM" }, 400);
-    await ghiNhatKy(c.env.DB, { nguoi: ai, hanh_dong: "Gom đợt duyệt sửa DT", doi_tuong: kq.ma, sau: kq });
+    await ghiNhatKy(c.env.DB, { nguoi: ai, hanh_dong: "Gom đợt duyệt sửa DT", doi_tuong: kq.ma, sau: kq, lien_quan: await caCuaDot(c.env.DB, kq.ma) });
     return c.json({ ok: true, ...kq });
   });
 
@@ -190,7 +194,7 @@ export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy)
       khoan: [...khoanCua].map(([id, k]) => ({ sdt: maSdt(id), ...k })), ly_do_tra_ve: lyDo || undefined, dvbh };
     await db.prepare("UPDATE dot_duyet SET nguoi_duyet = ?, duyet_luc = ?, ket_qua = ? WHERE id = ?").bind(u.email, luc, JSON.stringify(ketQua), dot.id).run();
     await capNhatDot(db, dot.id);
-    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Duyệt đợt sửa DT", doi_tuong: dot.ma, sau: ketQua, ly_do: lyDo || null });
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Duyệt đợt sửa DT", doi_tuong: dot.ma, sau: ketQua, ly_do: lyDo || null, lien_quan: { loai: "ca", ma: [...ghi, ...veLai].map((d) => d.id_ca) } });
     return c.json({ ok: true, ...ketQua });
   });
 
@@ -201,7 +205,7 @@ export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy)
     const dvbh = await guiDvbhDot(c.env, dot.ma, u.email);
     if (!dvbh.so_ca) return c.json({ error: "KHONG_CON_CA_CHUA_GHI" }, 400);
     await db.prepare("UPDATE dot_duyet SET ket_qua = ? WHERE id = ?").bind(JSON.stringify({ ...JSON.parse(dot.ket_qua ?? "{}"), dvbh }), dot.id).run();
-    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Gửi lại DVBH (đợt sửa DT)", doi_tuong: dot.ma, sau: dvbh });
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Gửi lại DVBH (đợt sửa DT)", doi_tuong: dot.ma, sau: dvbh, lien_quan: await caCuaDot(db, dot.ma) });
     return c.json({ ok: true, dvbh });
   });
 
@@ -220,7 +224,7 @@ export function dangKyDotDuyet(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy)
     await db.batch(ds.map((d) => db.prepare("UPDATE de_nghi_dt SET trang_thai = 'tu_choi', nguoi_xu_ly = ?, xu_ly_luc = ?, ly_do_xu_ly = ? WHERE id = ?").bind(u.email, luc, lyDo, d.id)));
     for (const d of ds) if (d.pa_id) await paBuoc(db, d.pa_id, u, "P5", `Từ chối sửa DT (${dot.ma})`, lyDo, { ly_do_tu_choi: lyDo });
     await capNhatDot(db, dot.id);
-    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Từ chối dòng đợt sửa DT", doi_tuong: dot.ma, sau: { tu_choi: ds.map((d) => maSdt(d.id)) }, ly_do: lyDo });
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Từ chối dòng đợt sửa DT", doi_tuong: dot.ma, sau: { tu_choi: ds.map((d) => maSdt(d.id)) }, ly_do: lyDo, lien_quan: { loai: "ca", ma: ds.map((d) => d.id_ca) } });
     return c.json({ ok: true, so: ds.length });
   });
 }

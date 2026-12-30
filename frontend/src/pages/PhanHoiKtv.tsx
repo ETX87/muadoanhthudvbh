@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { LuongMoc, type MocLuong } from "../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
+import { nhanVaiTro } from "../components/LichSu";
 import { ThanhViec } from "../components/ThanhViec";
 import { TEN_LOAI_PA, TT_PA } from "../components/PhanAnh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
@@ -165,7 +166,7 @@ function ChiTietPa({ id, hang, nhap, quanTri, onClose, onXong }: { id: number; h
       {r.trang_thai === "P3" && !q.data?.de_nghi?.some((d) => d.trang_thai === "cho") && <p className="ghichu">Đã thẩm định đúng — loại này không có đề nghị sửa số; xử lý xong thì trả lời KTV &amp; đóng.</p>}
       {r.trang_thai === "P3" && q.data?.de_nghi?.some((d) => d.trang_thai === "cho") && <p className="ghichu">Đã thẩm định đúng — chờ <b>đợt duyệt</b> của Quản trị (menu Đợt duyệt sửa DT). Sửa DT / khoản điều chỉnh chỉ có hiệu lực sau khi duyệt.</p>}
       {ct && <div className="ghichu" style={{ marginTop: 12 }}><b>Nhật ký</b>
-        {(q.data?.log ?? []).map((l, i) => <div key={i}>{gio(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.vai_tro ? ` (${l.vai_tro})` : ""}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
+        {(q.data?.log ?? []).map((l, i) => <div key={i}>{gio(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.vai_tro ? ` (${nhanVaiTro(l.vai_tro)})` : ""}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
       </div>}
     </TamTruot>
   );

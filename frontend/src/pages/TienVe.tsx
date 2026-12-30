@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
+import { KhoiLichSu } from "../components/LichSu";
 import { ThanhViec } from "../components/ThanhViec";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyNhan, thamSo, tien, useKy } from "../lib/ky";
@@ -28,6 +29,7 @@ export default function TienVe() {
   // sua tung phieu: chi ky DANG MO (chua chot) + vai tro Nhap lieu / Quan tri (chu he thong 2026-12-18) + Ke toan (TDH-059, bat buoc ly do)
   const duocSua = suaTienVe && !daChot;
   const [tam, setTam] = useState<Phieu | "moi" | null>(null);
+  const [xem, setXem] = useState<Phieu | null>(null);   // ky da chot / vai chi xem: xem phieu + lich su, khong sua
   const cot: CotBang<Phieu>[] = [
     { k: "so_ct", l: "Số CT", t: "text", m: "title" },
     { k: "ngay_ht", l: "Ngày HT", t: "date" },
@@ -54,7 +56,7 @@ export default function TienVe() {
   return (
     <div className="gd-p">
       <BangDemo id="tien-ve" cot={cot} dong={q.data?.tien_ve ?? []} tieuDe="Phiếu thu" khoa={(r) => `${r.so_ct}#${r.dong}`} soDongTrang={[20, 50, 100, 200]}
-        anMacDinh={["ma_dt", "ten_muc", "tuan", "nhom"]} tenFile={`tien-ve-${ky}`} bam={duocSua ? (r) => setTam(r) : undefined}
+        anMacDinh={["ma_dt", "ten_muc", "tuan", "nhom"]} tenFile={`tien-ve-${ky}`} bam={(r) => (duocSua ? setTam(r) : setXem(r))}
         chanCot={(rs) => ({ so_tien: tien(rs.reduce((s, x) => s + x.so_tien, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Chưa có phiếu — import file Sổ tiền gửi ngân hàng ở màn Nhập liệu"} />
       <div style={{ height: 16 }} />
@@ -67,6 +69,17 @@ export default function TienVe() {
         chinh={{ label: "Import file MISA", onClick: () => nav(`/nhap?${thamSo(ky ?? "", den)}`) }}
         phu={[...(nhap ? [{ label: "Quản lý khoản tay", onClick: () => nav(`/khoan-tay?ky=${ky ?? ""}`) }] : []), ...(duocSua ? [{ label: "＋ Thêm phiếu thu", onClick: () => setTam("moi") }] : []), ...(!quanTri ? [] : [{ label: "Thêm mã kế toán", onClick: () => nav(`/danh-muc/ma-ke-toan?${thamSo(ky ?? "", den)}`) },
           { label: "Công ty nộp thay", onClick: () => nav(`/danh-muc/cong-ty-nop-thay?${thamSo(ky ?? "", den)}`) }])]} />}
+      {xem && <TamTruot tieuDe={`Phiếu thu ${xem.so_ct}${xem.dong > 1 ? ` · dòng ${xem.dong}` : ""}`} onClose={() => setXem(null)}>
+        <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", fontSize: 14, overflowWrap: "anywhere" }}>
+          <span className="muted">Ngày hạch toán</span><span>{xem.ngay_ht.split("-").reverse().join("/")}</span>
+          <span className="muted">Số tiền</span><b>{tien(xem.so_tien)}</b>
+          <span className="muted">Phân loại</span><span>{LOAI_TV[xem.loai] ?? xem.loai}</span>
+          <span className="muted">KTV · Mã NV</span><span>{xem.id_ktv ?? "—"} · {xem.ma_nv ?? "—"}</span>
+          <span className="muted">Đối tượng</span><span>{[xem.ma_dt, xem.ten_dt].filter(Boolean).join(" · ") || "—"}</span>
+          <span className="muted">Diễn giải</span><span>{xem.dien_giai ?? "—"}</span>
+        </div>
+        <KhoiLichSu loai="phieu" ma={`${xem.so_ct}#${xem.dong}`} />
+      </TamTruot>}
       {tam && ky && <TamSuaPhieu p={tam === "moi" ? null : tam} ky={ky} onClose={() => setTam(null)} />}
     </div>
   );
@@ -137,6 +150,7 @@ export function TamSuaPhieu({ p, ky, onClose, paId, mau, lyDoDau, onLuu }: { p: 
       {kyMoi !== ky && <p className="ghichu" style={{ color: "var(--cam, #ff9500)" }}>⚠ Ngày hạch toán thuộc {kyNhan(kyMoi)} — phiếu sẽ chuyển sang kỳ đó (kỳ đó phải chưa chốt).</p>}
       <p className="ghichu">Phân loại (mua LK / hoá đơn / chưa có mã…) tự tính lại theo Mã NV, Mã / Tên đối tượng. Mỗi lần lưu ghi nhật ký.
         Import lại file MISA của tháng này sẽ <b>ghi đè</b> phiếu đã sửa tay (file kế toán là gốc) — nên sửa cả bên MISA.</p>
+      {p && !paId && <KhoiLichSu loai="phieu" ma={`${p.so_ct}#${p.dong}`} />}
     </TamTruot>
   );
 }

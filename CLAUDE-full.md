@@ -220,3 +220,9 @@ Bảng `mail_dot` (migration 0010, chạy TRƯỚC khi deploy). `POST /mail/len-
 
 `mauMail.ts` `linkRieng()` = `FRONTEND_URL/toi?ky=&ktv=`. `auth.ts` `duongVe()`: `/auth/login?ve=` cất cookie `muadt_ve`, callback chỉ chuyển về đường dẫn cùng app (chặn `//`, `\`, `/api`, > 500 ký tự).
 `CongKtv.tsx` `CanhPhamVi`: `?ktv` ngoài phạm vi ⇒ báo rõ (dữ liệu đã chặn ở máy chủ: 403 `NGOAI_PHAM_VI`).
+
+## Nhật ký + lịch sử từng đối tượng (TDH-059 phần 15, 30/12/2026)
+
+- `ghiNhatKy(..., lien_quan: {loai: "ca"|"phieu", ma[]})` ⇒ `nhat_ky_doi_tuong` (migration 0017). **Thao tác mới đụng ca / phiếu thu PHẢI truyền `lien_quan`** (phiếu = `so_ct#dong`), nếu không lịch sử thiếu.
+- API: `GET /nhat-ky?nguoi|vai_tro|hanh_dong=a|b&tu&den&q` (tối đa 1.000 dòng + `tong`; vai trò trống = `-`), `GET /nhat-ky/gia-tri`, `GET /lich-su?loai=ca|phieu&ma=` (gộp cả dòng cũ chỉ có `doi_tuong`). GS / KTV bị chặn.
+- `components/LichSu.tsx`: `cacThayDoi` / `cauThayDoi` (đọc JSON trước / sau), `KhoiLichSu`; `pages/NhatKy.tsx`.

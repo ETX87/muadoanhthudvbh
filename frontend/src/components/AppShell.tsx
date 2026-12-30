@@ -138,7 +138,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               {c2An && <button className="icb c2t" onClick={() => { localStorage.setItem("c2-an", "0"); setC2An(false); }} title="Mở cột menu">»</button>}
               {tren?.back && <button className="icb" onClick={tren.back} aria-label="Quay lại">‹</button>}
               <div className="ttl" title={tieuDe}>{tieuDe}{tren?.phu && <small>{tren.phu}</small>}</div>
-              <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/khoan-tay"} />
+              {loc.pathname !== "/nhat-ky" && <ChonKy anNgay={loc.pathname.startsWith("/gui-mail") || loc.pathname === "/khoan-tay"} />}
               {tren?.truoc}
               {tren?.tabs && (
                 <div className="tabs">{tren.tabs.map((t) => (

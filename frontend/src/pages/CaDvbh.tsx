@@ -4,7 +4,8 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
-import { MaCaDvbh } from "../components/MoCaDvbh";
+import { KhoiLichSu } from "../components/LichSu";
+import { MaCaDvbh, NutMoCaDvbh } from "../components/MoCaDvbh";
 import { useQuyen, VaiTroToi } from "../lib/quyen";
 import { kyCong, kyNhan, ngayDu, thamSo, tien, useKy } from "../lib/ky";
 
@@ -21,6 +22,7 @@ export default function CaDvbh() {
   const qc = useQueryClient();
   const toast = useToast();
   const [chon, setChon] = useState<Set<string | number>>(new Set());
+  const [xem, setXem] = useState<Ca | null>(null);
   const [tam, setTam] = useState<null | { loai: "van" | "bo" | "chuyen" | "ghichu" }>(null);
   const q = useQuery({ queryKey: ["ca", ky, den], queryFn: () => api.get<{ ca: Ca[] }>(`/ca?${thamSo(ky!, den)}`), enabled: !!ky });
   const ca = q.data?.ca ?? [];
@@ -58,7 +60,7 @@ export default function CaDvbh() {
   };
   return (
     <div className="gd-p">
-      <BangDemo id="ca-dvbh" cot={cot} dong={ca} tieuDe="Ca DVBH" khoa={(r) => r.id} chon={nhap ? chon : undefined} onChon={nhap ? setChon : undefined} soDongTrang={[20, 50, 100, 200]}
+      <BangDemo id="ca-dvbh" cot={cot} dong={ca} tieuDe="Ca DVBH" khoa={(r) => r.id} chon={nhap ? chon : undefined} onChon={nhap ? setChon : undefined} soDongTrang={[20, 50, 100, 200]} bam={setXem}
         anMacDinh={["khu_vuc", "tiep_nhan", "dt_sp", "dt_dv", "ty_le", "chuyen_ky"]} tenFile={`ca-dvbh-${ky}`}
         chanCot={(rs) => ({ dt_lk: tien(rs.reduce((s, x) => s + x.dt_lk, 0)), can_mua: tien(rs.reduce((s, x) => s + x.can_mua, 0)) })}
         trong={q.isLoading ? "Đang tải…" : "Chưa có ca — bấm Đồng bộ DVBH ở màn Nhập liệu"} />
@@ -67,6 +69,17 @@ export default function CaDvbh() {
         chinh={chon.size ? { label: "Vẫn cần mua", onClick: () => setTam({ loai: "van" }) } : null}
         phu={chon.size ? [{ label: "Bỏ \"vẫn cần mua\"", onClick: () => setTam({ loai: "bo" }) }, { label: "Chuyển kỳ…", onClick: () => setTam({ loai: "chuyen" }) },
           { label: "Ghi chú…", onClick: () => setTam({ loai: "ghichu" }) }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }] : []} />}
+      {xem && <TamTruot tieuDe={`Ca ${xem.id} · ${xem.id_ktv}`} onClose={() => setXem(null)} rong={640} chan={<NutMoCaDvbh id={xem.id} />}>
+        <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", fontSize: 14 }}>
+          <span className="muted">Hoàn thành</span><span>{ngayDu(xem.hoan_thanh)} · {xem.tinh ?? ""} · {xem.huyen ?? ""}</span>
+          <span className="muted">Yêu cầu</span><span>{[xem.nhom_yeu_cau, xem.loai_yeu_cau].filter(Boolean).join(" · ") || "—"}</span>
+          <span className="muted">Mô tả lỗi</span><span>{xem.mo_ta_loi ?? "—"}</span>
+          <span className="muted">DT SP / LK / DV</span><span>{tien(xem.dt_sp)} / <b>{tien(xem.dt_lk)}</b> / {tien(xem.dt_dv)}</span>
+          <span className="muted">Tiền phải mua</span><span><b>{tien(xem.can_mua)}</b>{xem.ly_do ? ` · ${xem.ly_do}` : ` · ${(xem.ty_le * 100).toLocaleString("vi-VN")}%`}</span>
+          {xem.ghi_chu && <><span className="muted">Ghi chú</span><span>{xem.ghi_chu}</span></>}
+        </div>
+        <KhoiLichSu loai="ca" ma={xem.id} />
+      </TamTruot>}
       {tam && ky && <TamDieuChinh loai={tam.loai} ky={ky} daChot={daChot} soCa={ids.length} onClose={() => setTam(null)} onLuu={luu} />}
     </div>
   );

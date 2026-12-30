@@ -4,6 +4,7 @@ import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
+import { KhoiLichSu } from "../components/LichSu";
 import { ThanhViec } from "../components/ThanhViec";
 import { MaCaDvbh, NutMoCaDvbh } from "../components/MoCaDvbh";
 import { ThongTinOdoo } from "../components/ThongTinOdoo";
@@ -193,6 +194,7 @@ function TamCa({ r, duocSua, onClose, onXong, onXuLy }: { r: CaVD; duocSua: bool
         <div><b>Mô tả lỗi:</b> {r.mo_ta_loi ?? "—"}</div>
         <div><b>Đang tính:</b> DT LK {tien(r.dt_lk)} → cần mua {tien(r.can_mua)} {r.ly_do ? `(${r.ly_do})` : ""}</div>
         {x && <div><b>Xử lý:</b> {x.trang_thai === "sua" ? "Sửa DT" : "Xác nhận đúng"} · {x.nguoi} · {gio(x.luc)} · DVBH lúc đó SP {tien(x.goc_sp)} / LK {tien(x.goc_lk)} / DV {tien(x.goc_dv)}</div>}
+        <KhoiLichSu loai="ca" ma={r.id} moSan />
       </div>}
       {dn && <p className="ghichu" style={{ color: "var(--cam, #ff9500)" }}>⏳ Đề nghị <b>SDT-{dn.id}</b>{dn.pa_id ? ` (từ phản ánh PA-${dn.pa_id})` : ""} · SP {tien(dn.dt_sp)} / LK <b>{tien(dn.dt_lk)}</b> / DV {tien(dn.dt_dv)}
         · {dn.nguoi} · {gio(dn.luc)}{dn.ghi_chu ? ` — ${dn.ghi_chu}` : ""}. Chờ duyệt đợt — app vẫn tính theo số đang tính.</p>}

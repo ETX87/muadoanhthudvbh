@@ -44,17 +44,3 @@ export function ChotKy() {
     </div>
   );
 }
-
-export function NhatKy() {
-  useThanhTren({ tieuDe: "Nhật ký sửa" }, []);
-  const q = useQuery({ queryKey: ["nhat-ky"], queryFn: () => api.get<{ rows: any[] }>("/nhat-ky") });
-  return (
-    <div className="gd-p">
-      <BangDemo id="nhat-ky" dong={q.data?.rows ?? []} tieuDe="Nhật ký" khoa={(r: any) => r.id} soDongTrang={[20, 50, 100]}
-        cot={[{ k: "luc", l: "Lúc", t: "date", r: (r: any) => `${ngayDu(r.luc)} ${r.luc.slice(11, 16)}` }, { k: "nguoi", l: "Người", t: "set" },
-          { k: "hanh_dong", l: "Hành động", t: "set", m: "title" }, { k: "ky", l: "Kỳ", t: "set" }, { k: "doi_tuong", l: "Đối tượng", t: "text" },
-          { k: "ly_do", l: "Lý do", t: "text" }, { k: "truoc", l: "Trước", t: "text", r: (r: any) => <span className="o-gon" title={r.truoc}>{r.truoc}</span> },
-          { k: "sau", l: "Sau", t: "text", r: (r: any) => <span className="o-gon" title={r.sau}>{r.sau}</span> }]} />
-    </div>
-  );
-}

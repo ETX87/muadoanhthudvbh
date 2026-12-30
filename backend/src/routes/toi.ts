@@ -13,7 +13,7 @@ import { tinhKy, type DongKtv } from "../lib/tinh";
 import { laUrlAnhDrive, nhanAnhTaiLen } from "../lib/anhUpload";
 
 type C = Context<{ Bindings: Env }>;
-type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null }) => Promise<void>;
+type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null; lien_quan?: { loai: "ca" | "phieu"; ma: string[] } }) => Promise<void>;
 
 // ---------- Phan anh (phan 7) ----------
 export const LOAI_PA: Record<string, { nhom: "ca" | "phieu" | "chung"; ten: string }> = {
@@ -188,7 +188,8 @@ export function dangKyToi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
         .bind(id, luc, u.email, u.vai_tro, guiThay ? "Gửi (GS gửi thay KTV)" : "Gửi", soDung, noiDung).run();
     }
     await ghiNhatKy(db, { nguoi: u.email, hanh_dong: cu ? "Bổ sung phản ánh" : "Gửi phản ánh", doi_tuong: `PA-${id} · ${idKtv} · ${doiTuong}`, ky,
-      sau: { loai: b.loai, so_dung: soDung ? JSON.parse(soDung) : null, gui_thay: !!guiThay, so_anh: anhMoi.length }, ly_do: noiDung });
+      sau: { loai: b.loai, so_dung: soDung ? JSON.parse(soDung) : null, gui_thay: !!guiThay, so_anh: anhMoi.length }, ly_do: noiDung,
+      lien_quan: loai.nhom === "ca" ? { loai: "ca", ma: [String(b.id_ca).trim()] } : loai.nhom === "phieu" ? { loai: "phieu", ma: [`${String(b.so_ct).trim()}#${Number(b.dong) || 1}`] } : undefined });
     return c.json({ ok: true, id, bo_sung: !!cu });
   });
 

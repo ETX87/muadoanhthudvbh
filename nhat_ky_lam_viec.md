@@ -104,6 +104,13 @@ rồi gửi lại, duyệt đồng thời); trình duyệt xem tờ trình + chi
 "âm = mua dư" ⇒ "Tiền lũy kế sang tháng …" cho khớp mail. Kiểm thử trên bản sao D1 local: 2 loại mail đúng đường dẫn; 12 đường dẫn xấu (web lạ, `//`, `/api`, quá dài…) đều về trang chủ;
 KTV 1 mã, KTV 2 mã, KTV mở của người khác (API 403), Gmail lạ, Quản trị; 375px không tràn. Chưa thử: đăng nhập Google thật (phần 16).
 
+**Phần 15 — xong (30/12):** màn **Nhật ký**: ≡ Bộ lọc theo người, vai trò, hành động (chọn nhiều), từ – đến ngày, tìm mã ca / số phiếu / PA- / KTV / lý do — lọc ở máy chủ trên toàn bộ
+nhật ký, hiện 1.000 dòng mới nhất + báo tổng; cột "Thay đổi" đọc thành câu (Số tiền: 601.000 → 600.000), bấm dòng xem bảng Trước / Sau. **"▾ Lịch sử sửa"** trong chi tiết ca (Ca DVBH — nay bấm dòng
+mở được chi tiết, Ca DT có vấn đề) và phiếu thu (Tiền về; kỳ đã chốt / vai chỉ xem mở được bản chỉ đọc). Phản ánh đã có nhật ký riêng từ phần 8 – 9, nay ghi tên vai trò tiếng Việt. Vá 2 lỗ hổng lưu vết:
+(1) thao tác hàng loạt chỉ ghi 5 – 20 mã đầu ⇒ migration `0017` `nhat_ky_doi_tuong` lưu đủ mọi mã; (2) import MISA ghi đè / xoá phiếu sửa tay không để lại dấu ở phiếu ⇒ nay ghi từng phiếu, số trước / sau.
+Kiểm thử trên bản sao D1 local: 28 tình huống đúng (ca thứ 30 của lô 30 ca, dòng nhật ký cũ, mã gần giống không dính nhau, MISA ghi đè, gom / duyệt / trả về đợt, nhiều vai trò = HOẶC, ký tự lạ,
+KTV gọi nhật ký ⇒ 403, không có đường xoá); trình duyệt 1440 + 375 không tràn. Giới hạn: thao tác hàng loạt TRƯỚC phần 15 chỉ tra được các mã đã ghi trong nhật ký cũ.
+
 **Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 

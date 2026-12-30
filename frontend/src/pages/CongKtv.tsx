@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, loiVN } from "../api/client";
 import { BangDemo, type CotBang } from "../gd/Bang";
 import { Kpi, LuongMoc, type MocLuong } from "../gd/Khoi";
+import { nhanVaiTro } from "../components/LichSu";
 import { ThanhViec } from "../components/ThanhViec";
 import { TamPhanAnh, TEN_LOAI_PA, TT_PA, type NhomPA } from "../components/PhanAnh";
 import { TamTruot, useThanhTren, useToast } from "../gd/ThanhTren";
@@ -261,7 +262,7 @@ function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong:
     try { await api.post(`/toi/phan-anh/${r.id}/tham-dinh`, { ket_luan, ghi_chu: ghiTd }); toast(ket_luan === "dung" ? "Đã thẩm định đúng → chờ duyệt" : "Đã ghi không đúng → từ chối");
       qc.invalidateQueries({ queryKey: ["toi-pa"] }); onClose(); } catch (e) { toast(loiVN(e)); }
   };
-  const log = useQuery({ queryKey: ["toi-pa-ct", r.id], queryFn: () => api.get<{ log: { luc: string; nguoi: string; hanh_dong: string; ghi_chu: string | null }[] }>(`/toi/phan-anh/${r.id}`), enabled: ct });
+  const log = useQuery({ queryKey: ["toi-pa-ct", r.id], queryFn: () => api.get<{ log: { luc: string; nguoi: string; vai_tro: string | null; hanh_dong: string; ghi_chu: string | null }[] }>(`/toi/phan-anh/${r.id}`), enabled: ct });
   const anh = mangAnh(r.anh);
   let so: Record<string, unknown> = {}; try { so = JSON.parse(r.so_dung ?? "{}"); } catch { /* */ }
   return (
@@ -287,7 +288,7 @@ function ChiTietPhanAnh({ r, luong, doiTuong, onClose }: { r: PhanAnhRow; luong:
         placeholder="Vd: Đúng theo phiếu sửa chữa / KTV báo sai, ca có thay bo mạch" style={{ width: "100%" }} /></label>}
       {ct && <div className="ghichu" style={{ marginTop: 12 }}>
         <b>Nhật ký</b>{r.gui_thay ? " · GS gửi thay KTV" : ""}
-        {(log.data?.log ?? []).map((l, i) => <div key={i}>{gioNgan(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
+        {(log.data?.log ?? []).map((l, i) => <div key={i}>{gioNgan(l.luc)} · {l.hanh_dong} · {l.nguoi}{l.vai_tro ? ` (${nhanVaiTro(l.vai_tro)})` : ""}{l.ghi_chu ? ` — ${l.ghi_chu}` : ""}</div>)}
         {log.isLoading && <div>Đang tải…</div>}
       </div>}
     </TamTruot>
