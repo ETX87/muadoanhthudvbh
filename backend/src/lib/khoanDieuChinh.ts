@@ -1,6 +1,6 @@
 /**
  * KHOAN DIEU CHINH tu phan anh cua ky DA CHOT (3TNV-2601401 · TDH-059 phan 12b, BRD cong-ktv ban 12 bang "Xu ly theo loai phan anh").
- * Khoan cong vao "can mua" cua ky dang mo: DUONG = phai mua them, AM = giam. Cho duyet trong dot nhu de nghi sua DT.
+ * Khoan cong vao "can mua" cua ky dang mo: DUONG = phai mua them, AM = giam. Van phong xac nhan dung => GHI NGAY vao Khoan tay ky dang mo (phan 13); chi loai sai_dt (doanh thu) can duyet EO.
  *   sai_dt                              = ty le x (DT LK dung - DT LK da tinh)
  *   b2b / co_hoa_don / khong_phai_ca_toi = - tien phai mua cua ca
  *   tien_ve_thieu = - so tien thieu · tien_ve_thua = + tien phieu da tinh · tien_ve_sai = tien da tinh - tien dung
@@ -9,7 +9,7 @@
  */
 import { kyCong, nowVN } from "./ky";
 import { tinhKy } from "./tinh";
-import { docCaTinh } from "./deNghiDt";
+import { docCaTinh } from "./eoDt";
 
 export const LOAI_CO_KHOAN = ["sai_dt", "b2b", "co_hoa_don", "khong_phai_ca_toi", "tien_ve_thieu", "tien_ve_thua", "tien_ve_sai", "sai_tru_luong"];
 export const LOAI_CO_KTV_DUNG = ["khong_phai_ca_toi", "tien_ve_thua"];
@@ -31,17 +31,16 @@ export async function chuanIdKtv(db: D1Database, id: unknown) {
   return (await db.prepare("SELECT id_ktv FROM (SELECT id_ktv FROM ktv UNION SELECT id_ktv FROM ma_ke_toan) WHERE LOWER(id_ktv) = ? LIMIT 1").bind(s).first<{ id_ktv: string }>())?.id_ktv ?? null;
 }
 
-type Kq = { loi: string; ma: 400 | 404 | 409; chi_tiet?: string } | { id: number; so: number };
-/** Tinh so + tao de nghi khoan cho 1 phan anh. so = so KTV bao gop so tham dinh. */
-export async function taoDeNghiKhoan(db: D1Database, pa: any, so: Record<string, unknown>, ghiChu: string, u: { email: string; vai_tro: string | null }): Promise<Kq> {
+type Kq = { loi: string; ma: 400 | 404 | 409; chi_tiet?: string } | { id: number; so: number; ky: string; ktv_dung: string | null; dt: { sp: number; lk: number; dv: number }; goc: { sp: number; lk: number; dv: number } };
+/** Tinh so + ghi khoan dieu chinh vao ky dang mo cho 1 phan anh. so = so KTV bao gop so tham dinh. giu(): giu cho phan anh ngay truoc khi ghi (2 nguoi bam cung luc) */
+export async function ghiKhoanDieuChinh(db: D1Database, pa: any, so: Record<string, unknown>, ghiChu: string, u: { email: string; vai_tro: string | null }, giu: () => Promise<boolean>): Promise<Kq> {
   const idKtv = await chuanIdKtv(db, pa.id_ktv);
   if (!idKtv) return { loi: "KHONG_CO_KTV", ma: 400, chi_tiet: pa.id_ktv };
-  // cung ca / phieu / khoan tru luong da co khoan (da duyet con hieu luc, hoac dang cho o phan anh khac) => chan, tranh dieu chinh 2 lan
+  // cung ca / phieu / khoan tru luong da co khoan con hieu luc => chan, tranh dieu chinh 2 lan
   const nhom = pa.id_ca ? "p.id_ca = ?1" : pa.so_ct ? "p.so_ct = ?1 AND p.dong = ?2" : pa.loai === "sai_tru_luong" ? "p.loai = 'sai_tru_luong' AND p.ky = ?1 AND LOWER(p.id_ktv) = LOWER(?2)" : "";
   if (nhom) {
     const bind = pa.id_ca ? [pa.id_ca] : pa.so_ct ? [pa.so_ct, pa.dong ?? 1] : [pa.ky, pa.id_ktv];
-    const cu = await db.prepare(`SELECT d.id FROM de_nghi_dt d JOIN phan_anh p ON p.id = d.pa_id WHERE ${nhom} AND d.khoan_so IS NOT NULL
-      AND ((d.trang_thai = 'cho' AND d.pa_id <> ${Number(pa.id)}) OR (d.trang_thai = 'da_duyet' AND EXISTS (SELECT 1 FROM khoan_khac k WHERE k.de_nghi_id = d.id))) LIMIT 1`).bind(...bind).first<{ id: number }>();
+    const cu = await db.prepare(`SELECT d.id FROM de_nghi_dt d JOIN phan_anh p ON p.id = d.pa_id WHERE ${nhom} AND EXISTS (SELECT 1 FROM khoan_khac k WHERE k.de_nghi_id = d.id) LIMIT 1`).bind(...bind).first<{ id: number }>();
     if (cu) return { loi: "DA_CO_KHOAN_DIEU_CHINH", ma: 409, chi_tiet: `SDT-${cu.id}` };
   }
   const kq = await tinhKy(db, pa.ky, null);
@@ -80,10 +79,13 @@ export async function taoDeNghiKhoan(db: D1Database, pa: any, so: Record<string,
     if (!ktvDung || ktvDung === idKtv) return { loi: "KTV_DUNG_SAI", ma: 400, chi_tiet: String(so.id_ktv_dung) };
   }
   const luc = nowVN();
-  const [, ins] = await db.batch([
-    db.prepare("UPDATE de_nghi_dt SET trang_thai = 'huy', nguoi_xu_ly = ?, xu_ly_luc = ?, ly_do_xu_ly = 'Thay bằng đề nghị mới' WHERE pa_id = ? AND trang_thai = 'cho'").bind(u.email, luc, pa.id),
-    db.prepare(`INSERT INTO de_nghi_dt (loai, id_ca, ky, id_ktv, pa_id, dt_sp, dt_lk, dt_dv, goc_sp, goc_lk, goc_dv, khoan_so, khoan_ktv_dung, ghi_chu, nguoi, vai_tro, luc)
-      VALUES ('khoan', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(pa.id_ca ?? "", pa.ky, idKtv, pa.id, dt.sp, dt.lk, dt.dv, goc.sp, goc.lk, goc.dv, khoan, ktvDung, ghiChu, u.email, u.vai_tro, luc),
-  ]);
-  return { id: Number(ins.meta.last_row_id), so: khoan };
+  const kyGhi = await kyMoSau(db, pa.ky), eo = pa.loai === "sai_dt" ? 1 : 0;
+  if (!(await giu())) return { loi: "TRANG_THAI_KHONG_HOP_LE", ma: 409 };
+  const id = (await db.prepare(`INSERT INTO de_nghi_dt (loai, id_ca, ky, id_ktv, pa_id, dt_sp, dt_lk, dt_dv, goc_sp, goc_lk, goc_dv, khoan_so, khoan_ktv_dung, khoan_ky, ghi_chu, nguoi, vai_tro, luc, can_eo, trang_thai)
+      VALUES ('khoan', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(pa.id_ca ?? "", pa.ky, idKtv, pa.id, dt.sp, dt.lk, dt.dv, goc.sp, goc.lk, goc.dv, khoan, ktvDung, kyGhi, ghiChu, u.email, u.vai_tro, luc,
+      eo, eo ? "cho" : "da_duyet").first<{ id: number }>())!.id;
+  const them = (ktv: string, n: number) => db.prepare("INSERT INTO khoan_khac (loai, ky, id_ktv, so_tien, ngay, ghi_chu, tao_boi, tao_luc, de_nghi_id) VALUES ('dieu_chinh', ?, ?, ?, NULL, ?, ?, ?, ?)")
+    .bind(kyGhi, ktv, n, `SDT-${id} · ${ghiChu}`.slice(0, 500), u.email, luc, id);
+  await db.batch([them(idKtv, khoan), ...(ktvDung ? [them(ktvDung, -khoan)] : [])]);
+  return { id, so: khoan, ky: kyGhi, ktv_dung: ktvDung, dt, goc };
 }

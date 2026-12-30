@@ -111,7 +111,15 @@ mở được chi tiết, Ca DT có vấn đề) và phiếu thu (Tiền về; k
 Kiểm thử trên bản sao D1 local: 28 tình huống đúng (ca thứ 30 của lô 30 ca, dòng nhật ký cũ, mã gần giống không dính nhau, MISA ghi đè, gom / duyệt / trả về đợt, nhiều vai trò = HOẶC, ký tự lạ,
 KTV gọi nhật ký ⇒ 403, không có đường xoá); trình duyệt 1440 + 375 không tràn. Giới hạn: thao tác hàng loạt TRƯỚC phần 15 chỉ tra được các mã đã ghi trong nhật ký cũ.
 
-**Phụ thuộc ngoài app:** khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
+**Phần 13 — đang làm (30/12), đổi hướng theo yêu cầu (nguyên văn):** "EO chỉ dành cho trường hợp sửa doanh thu => sẽ tổng hợp thành 1 danh sách rồi gửi EO phê duyệt 1 lần. ko cần khóa, sẽ cho admin 1 giao
+diện tổng những phát sinh doanh thu cần gửi EO trong đợt => admin vào chốt đợt gửi, điền mã EO sau khi được duyệt. (trong khi chờ duyệt thì doanh thu được sửa vẫn tính bt, chỉ là hiện nhắc nhở, doanh thu chưa duyệt EO
+thôi - không ảnh hưởng cả luồng) => khi đợt chờ duyệt EO chưa duyệt thì các đơn đang chờ duyệt sẽ vẫn cho sửa doanh thu, chỉ là hiện lại trạng thái cảnh báo doanh thu cần duyệt lại EO => admin có thể mở lại đợt chờ
+duyệt EO để cập nhật lại hoặc chờ EO đó được duyệt rồi lại tạo lại đợt duyệt EO mới => như vậy duyệt EO là phụ, không ảnh hưởng đến hệ thống chung".
+- **13a — xong, phần máy chủ:** sửa DT ghi số NGAY (thay "chờ duyệt mới đổi số" của phần 11 – 12); sổ theo dõi EO `lib/eoDt.ts`, migration `0018`; đợt EO: chốt / mở lại / chốt lại / huỷ / điền mã EO / đánh dấu dòng EO không duyệt;
+  bỏ tự gom theo lịch, bỏ nối App Nhiệm vụ. GS thẩm định đúng ⇒ văn phòng bấm áp dụng mới đổi số. Kiểm thử bản sao D1 local 30 tình huống đúng (có 3 người bấm cùng lúc).
+- **13b — đang làm:** giao diện Duyệt EO doanh thu, cảnh báo ở Ca DT có vấn đề / Tổng hợp, Excel gửi kèm EO, BRD bản 13. Chưa có 13b thì màn Đợt duyệt cũ không dùng được (chưa deploy).
+
+**Phụ thuộc ngoài app:** (phần 13 không cần nữa) khoá Cổng nhiệm vụ EO (BOD cấp, cần trước phần 13); app Linh kiện trả Gmail GS khu vực (session repo Linh kiện, trước khi GS tự nhận khu vực —
 trong lúc chờ dùng gán tay ở phần 2); đăng nhập dùng chung OAuth app Linh kiện (thêm đường dẫn trả về vào OAuth Client đó — làm khi deploy).
 
 ## 30/12/2026 — TDH-059 · BRD "Cổng KTV" bản 12: chốt đủ 4 câu vai trò — chờ mã MAY + khoá EO

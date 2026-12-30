@@ -10,8 +10,8 @@ import type { Env } from "../types";
 import { nowVN, kyHopLe } from "../lib/ky";
 import { phamViKtv } from "../middleware/session";
 import { LOAI_PA, PA_MO } from "./toi";
-import { docCaTinh, taoDeNghiDt, huyDeNghiDt, maSdt } from "../lib/deNghiDt";
-import { kyDaChot, taoDeNghiKhoan, LOAI_CO_KHOAN } from "../lib/khoanDieuChinh";
+import { docCaTinh, guiDvbhKyChot, maSdt, suaDt } from "../lib/eoDt";
+import { kyDaChot, ghiKhoanDieuChinh, LOAI_CO_KHOAN } from "../lib/khoanDieuChinh";
 
 type C = Context<{ Bindings: Env }>;
 type GhiNhatKy = (db: D1Database, x: { nguoi: string; hanh_dong: string; doi_tuong?: string | null; ky?: string | null; truoc?: unknown; sau?: unknown; ly_do?: string | null; lien_quan?: { loai: "ca" | "phieu"; ma: string[] } }) => Promise<void>;
@@ -56,41 +56,61 @@ async function chuyen(c: C, ghiNhatKy: GhiNhatKy, pa: any, moi: { trang_thai: st
     lien_quan: pa.id_ca ? { loai: "ca", ma: [pa.id_ca] } : pa.so_ct ? { loai: "phieu", ma: [`${pa.so_ct}#${pa.dong ?? 1}`] } : undefined });
 }
 
-/** Tham dinh (dung cho ca van phong va GS): dung => P3 Cho duyet (so de nghi), sai => P5 Tu choi (ly do) */
+/**
+ * Tham dinh. Sai => P5 Tu choi. Dung:
+ *  - "Sai doanh thu" (ky mo) hoac moi loai co khoan (ky DA CHOT): VAN PHONG xac nhan => DOI SO NGAY (sua DT ca / khoan dieu chinh ky dang mo), tra loi KTV => P4;
+ *    doanh thu doi thi vao so theo doi duyet EO (chi nhac nho, khong giu so) — chu he thong 30/12/2026.
+ *  - GS xac nhan dung => P3 cho van phong ap dung (GS khong tu doi so tinh tien).
+ *  - loai khac o ky mo (tien ve, B2B...) => P3, van phong / Ke toan xu ly roi tra loi & dong.
+ */
 async function thamDinh(c: C, ghiNhatKy: GhiNhatKy, pa: any) {
   const b = await c.req.json<{ ket_luan: "dung" | "sai"; so_de_nghi?: Record<string, unknown>; ghi_chu?: string }>();
-  const ghi = String(b.ghi_chu ?? "").trim();
+  const db = c.env.DB, u = c.get("user"), ghi = String(b.ghi_chu ?? "").trim();
   if (!["dung", "sai"].includes(b.ket_luan)) return c.json({ error: "KET_LUAN_SAI" }, 400);
-  if (!["P1", "P2"].includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
+  const chot = await kyDaChot(db, pa.ky), doiSo = u.vai_tro !== "GS" && (pa.loai === "sai_dt" || (chot && LOAI_CO_KHOAN.includes(pa.loai)));
+  const duocTu = b.ket_luan === "dung" && doiSo ? ["P1", "P2", "P3"] : ["P1", "P2"];
+  if (!duocTu.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
   if (!ghi) return c.json({ error: "CAN_GHI_CHU" }, 400);
   if (b.ket_luan === "sai") { await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ghi }, "Thẩm định: không đúng → từ chối", ghi); return c.json({ ok: true, trang_thai: "P5" }); }
   const so = b.so_de_nghi && typeof b.so_de_nghi === "object" ? JSON.stringify(Object.fromEntries(Object.entries(b.so_de_nghi).slice(0, 10).map(([k, v]) => [k.slice(0, 30), typeof v === "number" ? v : String(v).slice(0, 100)]))) : null;
-  // Phan 11: "Sai doanh thu" dung => DE NGHI SUA DT cho duyet (SDT-n gan PA). Ky DA CHOT (phan 12b) => DE NGHI KHOAN DIEU CHINH o ky dang mo
-  let sdt: string | null = null;
+  if (!doiSo) {
+    const cho = pa.loai === "sai_dt" || chot ? "chờ văn phòng áp dụng" : "chờ xử lý";
+    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P3", so_de_nghi: so }, `Thẩm định: đúng → ${cho}`, ghi);
+    return c.json({ ok: true, trang_thai: "P3" });
+  }
   const gop = { ...(JSON.parse(pa.so_dung ?? "{}") ?? {}), ...(so ? JSON.parse(so) : {}) } as Record<string, unknown>;
-  if (LOAI_CO_KHOAN.includes(pa.loai) && (await kyDaChot(c.env.DB, pa.ky))) {
-    const u = c.get("user");
-    const k = await taoDeNghiKhoan(c.env.DB, pa, gop, `PA-${pa.id}: ${ghi}`.slice(0, 500), u);
+  const vn = (n: number) => Math.round(n).toLocaleString("vi-VN"), kyT = (k: string) => `${k.slice(4)}/${k.slice(0, 4)}`;
+  // giu cho: chi 1 nguoi doi duoc phan anh nay sang "dang ap dung" => khong sinh trung khoan / sua 2 lan
+  const giu = async () => ((await db.prepare("UPDATE phan_anh SET trang_thai = 'P4' WHERE id = ? AND trang_thai = ?").bind(pa.id, pa.trang_thai).run()).meta.changes ?? 0) > 0;
+  let traLoi = "", hanhDong = "", sdt: string | null = null;
+  if (chot) {
+    const k = await ghiKhoanDieuChinh(db, pa, gop, `PA-${pa.id}: ${ghi}`.slice(0, 480), u, giu);
     if ("loi" in k) return c.json({ error: k.loi, chi_tiet: k.chi_tiet }, k.ma);
     sdt = maSdt(k.id);
-    await ghiNhatKy(c.env.DB, { nguoi: u.email, hanh_dong: "Đề nghị khoản điều chỉnh (chờ duyệt)", doi_tuong: `${pa.id_ktv} · ${sdt} · PA-${pa.id}`, ky: pa.ky, sau: { khoan: k.so, loai: pa.loai }, ly_do: ghi });
-  } else if (pa.loai === "sai_dt") {
-    const ca = pa.id_ca ? await docCaTinh(c.env.DB, pa.id_ca) : null;
+    traLoi = `Đã ghi khoản điều chỉnh (kỳ ${kyT(pa.ky)} đã chốt): tiền phải mua kỳ ${kyT(k.ky)} ${k.so > 0 ? "tăng" : "giảm"} ${vn(Math.abs(k.so))} đ.`;
+    hanhDong = `Thẩm định: đúng → khoản điều chỉnh (${sdt})`;
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Ghi khoản điều chỉnh từ phản ánh", doi_tuong: `${pa.id_ktv} · ${sdt} · PA-${pa.id}`, ky: k.ky, sau: { khoan: k.so, loai: pa.loai, ktv_dung: k.ktv_dung ?? undefined }, ly_do: ghi,
+      lien_quan: pa.id_ca ? { loai: "ca", ma: [pa.id_ca] } : pa.so_ct ? { loai: "phieu", ma: [`${pa.so_ct}#${pa.dong ?? 1}`] } : undefined });
+  } else {
+    const ca = pa.id_ca ? await docCaTinh(db, pa.id_ca) : null;
     if (!ca) return c.json({ error: "KHONG_TIM_THAY_CA" }, 404);
-    if (!(await kyDaChot(c.env.DB, ca.ky))) {
-      const so2 = gop;
-      const lay = (k: string, mac: unknown) => { const n = Number(so2[k] ?? mac); return Number.isFinite(n) && n >= 0 ? n : NaN; };
-      const moi = { sp: lay("dt_sp", ca.dt_sp), lk: lay("dt_lk", ca.dt_lk), dv: lay("dt_dv", ca.dt_dv) };
-      if ([moi.sp, moi.lk, moi.dv].some(Number.isNaN)) return c.json({ error: "SO_TIEN_SAI" }, 400);
-      const u = c.get("user");
-      const dn = await taoDeNghiDt(c.env.DB, { ca, dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv, ghi_chu: `PA-${pa.id}: ${ghi}`.slice(0, 500), nguoi: u.email, vai_tro: u.vai_tro, pa_id: pa.id });
-      sdt = maSdt(dn.id);
-      await ghiNhatKy(c.env.DB, { nguoi: u.email, hanh_dong: "Đề nghị sửa DT ca (chờ duyệt)", doi_tuong: `${ca.id} · ${sdt} · PA-${pa.id}`, ky: ca.ky,
-        truoc: { dt_sp: ca.dt_sp, dt_lk: ca.dt_lk, dt_dv: ca.dt_dv, thay_de_nghi: dn.thay.map(maSdt) }, sau: { dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv }, ly_do: ghi });
-    }
+    if (await kyDaChot(db, ca.ky)) return c.json({ error: "KY_DA_CHOT_KHONG_SUA_DT", ky: ca.ky }, 409);
+    const lay = (k: string, mac: unknown) => { const n = Number(gop[k] ?? mac); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+    const moi = { sp: lay("dt_sp", ca.dt_sp), lk: lay("dt_lk", ca.dt_lk), dv: lay("dt_dv", ca.dt_dv) };
+    if ([moi.sp, moi.lk, moi.dv].some(Number.isNaN)) return c.json({ error: "SO_TIEN_SAI" }, 400);
+    if (Number(ca.dt_sp) === moi.sp && Number(ca.dt_lk) === moi.lk && Number(ca.dt_dv) === moi.dv) return c.json({ error: "DT_KHONG_DOI" }, 400);
+    if (!(await giu())) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE" }, 409);
+    const k = await suaDt(db, { ca, moi, ghi_chu: `PA-${pa.id}: ${ghi}`.slice(0, 500), nguoi: u.email, vai_tro: u.vai_tro, pa_id: pa.id });
+    sdt = k.sdt;
+    traLoi = `Đã sửa doanh thu ca ${ca.id}: DT linh kiện ${vn(k.truoc.lk)} → ${vn(moi.lk)} đ.`;
+    hanhDong = `Thẩm định: đúng → đã sửa DT${sdt ? ` (${sdt}, chờ duyệt EO)` : ""}`;
+    await ghiNhatKy(db, { nguoi: u.email, hanh_dong: "Sửa DT ca", doi_tuong: [ca.id, sdt, `PA-${pa.id}`].filter(Boolean).join(" · "), ky: ca.ky, truoc: { dt_sp: k.truoc.sp, dt_lk: k.truoc.lk, dt_dv: k.truoc.dv },
+      sau: { dt_sp: moi.sp, dt_lk: moi.lk, dt_dv: moi.dv }, ly_do: ghi, lien_quan: { loai: "ca", ma: [ca.id] } });
   }
-  await chuyen(c, ghiNhatKy, pa, { trang_thai: "P3", so_de_nghi: so }, `Thẩm định: đúng → chờ duyệt${sdt ? ` (đề nghị ${sdt})` : ""}`, ghi);
-  return c.json({ ok: true, trang_thai: "P3", de_nghi: sdt });
+  await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", so_de_nghi: so, tra_loi: traLoi }, hanhDong, ghi);
+  // ky da chot: khong co dong ca_sua_dt de gui o man Ca DT co van de => bao DVBH luon; loi thi gui lai o man Duyet EO
+  const dvbh = chot && pa.loai === "sai_dt" && sdt ? await guiDvbhKyChot(c.env, u.email, [Number(sdt.slice(4))]) : undefined;
+  return c.json({ ok: true, trang_thai: "P4", sdt, tra_loi: traLoi, dvbh });
 }
 
 export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
@@ -146,8 +166,7 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     if (keToanCam(c, pa)) return c.json({ error: "KE_TOAN_CHI_TIEN_VE" }, 403);
     if (!PA_MO.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
-    const huy = await huyDeNghiDt(c.env.DB, { pa_id: pa.id }, c.get("user").email, "Phản ánh đã trả lời & đóng");
-    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", tra_loi: tl }, `Trả lời & đóng${huy ? " (huỷ đề nghị sửa DT đang chờ)" : ""}`, tl);
+    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P4", tra_loi: tl }, "Trả lời & đóng", tl);
     return c.json({ ok: true });
   });
   /** Tu choi (Quan tri - middleware), bat buoc ly do -> P5 */
@@ -158,8 +177,7 @@ export function dangKyPhanHoi(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) 
     const pa = await docPa(c.env.DB, Number(c.req.param("id")));
     if (!pa) return c.json({ error: "KHONG_TIM_THAY" }, 404);
     if (!PA_MO.includes(pa.trang_thai)) return c.json({ error: "TRANG_THAI_KHONG_HOP_LE", chi_tiet: pa.trang_thai }, 409);
-    const huy = await huyDeNghiDt(c.env.DB, { pa_id: pa.id }, c.get("user").email, "Phản ánh bị từ chối");
-    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ld }, `Từ chối${huy ? " (huỷ đề nghị sửa DT đang chờ)" : ""}`, ld);
+    await chuyen(c, ghiNhatKy, pa, { trang_thai: "P5", ly_do_tu_choi: ld }, "Từ chối", ld);
     return c.json({ ok: true });
   });
 
