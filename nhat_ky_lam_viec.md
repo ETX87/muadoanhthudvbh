@@ -6,6 +6,8 @@
 **Đã làm:** khung cam ở màn Gửi mail nhân viên (cả 2 loại mail) và trong khung xác nhận gửi; nút thành "Vẫn gửi N mail"; đường dẫn sang nơi nhập. Chỉ nhắc, không chặn gửi. Không migration, không đổi cách tính.
 **Hiểu theo:** 2 mục xét riêng, thiếu mục nào nhắc mục đó; chỉnh doanh thu = ca đã sửa DT + khoản điều chỉnh (kể cả khoản app tự sinh từ ca hoá đơn / phản ánh).
 **Kiểm thử (bản sao D1 ở máy, không gửi mail nào):** đủ dữ liệu ⇒ không nhắc; thiếu trừ lương; thiếu cả hai; chỉ có cắt mã ⇒ vẫn nhắc; "Xác nhận DT đúng" không tính là sửa; máy tính + 375px; typecheck + build. Loại Báo cáo kỳ (kỳ đã chốt) dùng chung code, chưa mở xem riêng.
+**Deploy:** v0.029, commit `b3f7abe`, Worker `0dd56e52-3996-4014-86cf-42ddb0c34b97` (31/12 08:17), không migration, không gửi mail. Bản thật: trang mở được, đúng 0.029, API chưa đăng nhập 401, đăng nhập thử bị chặn (404), lịch cron giữ nguyên.
+Đọc D1 thật: kỳ 11 có 17 khoản trừ lương + 19 điều chỉnh; kỳ 12 có 17 trừ lương + 15 điều chỉnh + 56 ca đã sửa DT ⇒ hiện cả 2 kỳ đều KHÔNG nhắc (đúng). Chưa kiểm màn sau đăng nhập. Quay lui: Worker `ab79ef08` (v0.028).
 
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhập ca xuất hoá đơn trong app · v0.028
 
