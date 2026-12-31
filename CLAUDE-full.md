@@ -232,6 +232,10 @@ Lỗi: `KHOAN_TRUNG` (409, gửi lại kèm `xac_nhan_trung`), `KHONG_CO_KTV`, `
 - Lần chạy đầu chưa có gì để so → chỉ lấy giờ nhập khoản tay / giờ sửa phiếu thu tay. **Chạy migration 0009 TRƯỚC khi deploy v0.024.**
 - `/mail/nguoi-nhan` trả `lech` (null = chưa gửi) + `doi {luc, gi}`; `POST /mail/len-lich` nhận `bo_khong_doi`, trả `bo_qua_khong_doi`.
 
+## Nhắc thiếu số liệu trước khi gửi mail (31/12/2026)
+
+`kiemTruocGui(kq)` (`routes/mail.ts`) ⇒ `GET /mail/nguoi-nhan` trả `kiem {tru_luong{so,tien}, dieu_chinh{so,tien}, sua_dt}`; FE `NhacTruocGui` + `thieuTruocGui` (`GuiMail.tsx`), `dayDu` = khung xác nhận (hiện cả khi đủ).
+
 ## Tiêu đề lượt gửi mail (v0.025, 29/12/2026)
 
 Bảng `mail_dot` (migration 0010, chạy TRƯỚC khi deploy). `POST /mail/len-lich` nhận `tieu_de_dot?`; `PUT /mail/dot/:dot {tieu_de}` (trống = xoá); `GET /mail/dot` trả `tieu_de`. Tối đa 200 ký tự, 1 dòng.

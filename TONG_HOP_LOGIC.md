@@ -139,6 +139,8 @@ người **có phát sinh trong kỳ** (có ca doanh thu hoặc tiền về / c�
 **Chế độ gửi**: từ 20/12/2026 `MAIL_CHE_DO = "that"` (gửi thật, chủ hệ thống cho phép); "thu" = chỉ ghi hàng đợi, không gửi tới ai.
 **Tiêu đề / lý do lượt gửi** (v0.025): nhập khi bấm gửi (không bắt buộc, có gợi ý bấm nhanh), hiện ở cột "Tiêu đề / lý do" của Báo cáo gửi; đặt / sửa lại được cho mọi lượt, kể cả lượt cũ.
 Chỉ dùng nội bộ, không hiện trong mail gửi KTV. Mỗi lần đặt / sửa ghi nhật ký.
+**Nhắc thiếu số liệu trước khi gửi mail** (31/12/2026): kỳ đang gửi chưa có khoản trừ lương nào, hoặc chưa có khoản chỉnh doanh thu nào (ca đã sửa DT + khoản điều chỉnh đều bằng 0) ⇒ khung cam ở màn gửi và khung
+xác nhận, nút thành "Vẫn gửi N mail". Hai mục xét riêng, tính trên cả kỳ (không theo từng KTV). Chỉ nhắc, không chặn.
 **Biết cần gửi mail cho ai** (v0.024): danh sách gửi mail có cột *Đổi so với mail trước* (Cần đặt hiện tại − Cần đặt trong mail đã gửi gần nhất cùng kỳ, cùng loại: Tăng / Giảm / Không đổi / Chưa gửi lần nào)
 và *Cập nhật gần nhất* (giờ + nội dung: tiền về, trừ lương, ca CRM, cắt mã, điều chỉnh, nợ kỳ trước; cam đậm = đổi sau lần gửi mail gần nhất). Giờ ghi theo từng KTV khi số của KTV đó thật sự đổi,
 không theo giờ import file. Khung gửi có ô "Không gửi lại N người có tiền cần đặt không đổi" (mặc định tắt); người bị bỏ có tên trong Báo cáo gửi. "Không đổi" chỉ xét Cần đặt, không xét lũy kế âm.

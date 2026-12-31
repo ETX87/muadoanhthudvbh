@@ -59,6 +59,13 @@ async function nguoiNhan(env: Env, ky: string, loai: string): Promise<{ ds: Nguo
   return { ds, chan, kq, g: { ky, khoang_dt: khoangDoanhThu(ky), khoang_tv: khoangTienVe(ky), link, app: env.FRONTEND_URL,
     ca_den: moiNhat(kq.ca.map((x) => x.hoan_thanh.slice(0, 10))), tv_den: moiNhat(kq.tien_ve.map((x) => x.ngay_ht)) } };
 }
+/** Du lieu hay bi quen truoc khi gui mail (chu he thong 31/12/2026): ky chua co khoan tru luong nao / chua co khoan chinh doanh thu nao => man gui canh bao, KHONG chan.
+ *  Chinh doanh thu = ca da sua DT trong app + khoan dieu chinh (Khoan tay, ke ca khoan app tu sinh) cua ky do. */
+export function kiemTruocGui(kq: Pick<KetQuaKy, "ca" | "khoan">) {
+  const tl = kq.khoan.filter((x) => x.loai === "tru_luong"), dc = kq.khoan.filter((x) => x.loai === "dieu_chinh");
+  return { tru_luong: { so: tl.length, tien: tl.reduce((s, x) => s + x.so_tien, 0) }, dieu_chinh: { so: dc.length, tien: dc.reduce((s, x) => s + x.so_tien, 0) },
+    sua_dt: kq.ca.filter((x) => x.sua_tt === "sua").length };
+}
 /** Pham vi gui (chu he thong 2026-12-20: "an gui co 4 lua chon"): tat ca · chi nguoi can dat > 0 · nguoi co phat sinh doanh thu / tien ve trong ky · nguoi dang tick */
 export const PHAM_VI = ["tat_ca", "can_dat", "phat_sinh", "chon"] as const;
 const phatSinh = (n: NguoiMail) => n.dong.so_ca > 0 || n.dong.tien_ve > 0 || n.dong.cat_ma > 0;
@@ -141,7 +148,7 @@ export function dangKyMail(r: Hono<{ Bindings: Env }>, ghiNhatKy: GhiNhatKy) {
       gm.set(k, { id: x.id, trang_thai: x.trang_thai, gui_luc: (da ? x.gui_luc : null) ?? t?.gui_luc ?? null, so_lan_gui: (t?.so_lan_gui ?? 0) + (da ? 1 : 0), dang_cho: !!t?.dang_cho || x.trang_thai === "cho",
         ngay_gui: da && x.gui_luc ? [...new Set([...(t?.ngay_gui ?? []), x.gui_luc.slice(0, 10)])] : t?.ngay_gui ?? [] });
     }
-    return c.json({ chan, che_do: cheDoThat(c.env) ? "that" : "thu", rows: ds.map((n) => ({ id_ktv: n.id_ktv, ten: n.ten, email: n.email || null, email_hop_le: emailHopLe(n.email),
+    return c.json({ chan, kiem: kiemTruocGui(kq), che_do: cheDoThat(c.env) ? "that" : "thu", rows: ds.map((n) => ({ id_ktv: n.id_ktv, ten: n.ten, email: n.email || null, email_hop_le: emailHopLe(n.email),
       so_ca: n.dong.so_ca, phat_sinh: phatSinh(n), tong_can_mua: n.dong.tong_can_mua, da_mua: n.dong.da_mua, no_chot: n.dong.no_chot, can_dat: n.dong.can_dat, lech: lechCanDat(truoc, n), doi: doi.get(n.id_ktv) ?? null, mail: gm.get(n.id_ktv.toLowerCase()) ?? null })) });
   });
   /** Xem truoc file Excel se kem cho 1 nguoi: khong co ?tep = danh sach, co = tai file (tao tai cho, khong luu) */

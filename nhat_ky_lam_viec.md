@@ -1,5 +1,12 @@
 # NHẬT KÝ LÀM VIỆC
 
+## 31/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhắc thiếu trừ lương / chỉnh doanh thu trước khi gửi mail · v0.029
+
+**Yêu cầu (nguyên văn):** "tôi muốn khi gửi mail 1 kỳ nào đó, nếu kỳ đó chưa có phí trừ lương, chưa có bất kỳ 1 khoản chỉnh doanh thu nào sẽ hiện 1 cảnh báo để khi chuẩn bị gửi mail người gửi biết được, vì có thể bị quên => nên cần nhắc nhở"
+**Đã làm:** khung cam ở màn Gửi mail nhân viên (cả 2 loại mail) và trong khung xác nhận gửi; nút thành "Vẫn gửi N mail"; đường dẫn sang nơi nhập. Chỉ nhắc, không chặn gửi. Không migration, không đổi cách tính.
+**Hiểu theo:** 2 mục xét riêng, thiếu mục nào nhắc mục đó; chỉnh doanh thu = ca đã sửa DT + khoản điều chỉnh (kể cả khoản app tự sinh từ ca hoá đơn / phản ánh).
+**Kiểm thử (bản sao D1 ở máy, không gửi mail nào):** đủ dữ liệu ⇒ không nhắc; thiếu trừ lương; thiếu cả hai; chỉ có cắt mã ⇒ vẫn nhắc; "Xác nhận DT đúng" không tính là sửa; máy tính + 375px; typecheck + build. Loại Báo cáo kỳ (kỳ đã chốt) dùng chung code, chưa mở xem riêng.
+
 ## 30/12/2026 — 3TNV-2601401 · TDH-059 (bổ sung) · Nhập ca xuất hoá đơn trong app · v0.028
 
 **Yêu cầu (nguyên văn):** "danh sách ca xuất hóa đơn tôi có thể nhập ở đâu được? đã auto kéo về từ linh kiện app chưa?" → "lên kế hoạch làm luôn không cân mã BRD vì đây vẫn là trong luồng mã MAY đang làm chưa xong (dùng mã may cũ đang có)".
